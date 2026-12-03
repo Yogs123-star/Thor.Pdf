@@ -1,0 +1,15 @@
+query "\x005CS+" regex, context 3
+hit page 1 at 0 length 3 text "ABC" context "ABC CA"
+  rect 295 670 305 700
+  quad 295 690 305 670 305 680 295 700
+hit page 1 at 4 length 2 text "CA" context "\x2026BC CA"
+  rect 275 680 285 700
+  quad 275 690 285 680 285 690 275 700
+query "e" ignoring diacritics
+query "i" default
+query "ABC CA" across lines
+hit page 1 at 0 length 6 text "ABC\x000ACA" context "ABC CA"
+  rect 295 670 305 700
+  rect 275 680 285 700
+  quad 295 690 305 670 305 680 295 700
+  quad 275 690 285 680 285 690 275 700

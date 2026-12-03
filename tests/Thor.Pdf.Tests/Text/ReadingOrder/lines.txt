@@ -1,0 +1,192 @@
+page 1
+text "first right\x000Asecond line\x000Aabcd\x000Aone\x000Atwo\x000Athree\x000Afour\x000AHello World\x000AE=mc2 ok\x000ABlowig small\x000Alower\x000Aleft col one right col one\x000Aleft col two right col two\x000Aa  b   c\x000AXY abc\x000Aa b\x000Anarrow text\x000At i g h t\x000At i n y\x000Amirror"
+map 0 1 2 3 4 -1 5 6 7 8 9 -1 10 11 12 13 14 15 16 17 18 19 20 -1 21 22 23 24 -1 25 26 27 -1 28 29 30 -1 31 32 33 34 35 -1 36 37 38 39 -1 40 41 42 43 44 -1 45 46 47 48 49 -1 50 51 52 53 54 55 56 57 -1 58 59 60 61 62 63 64 65 66 67 68 69 -1 70 71 72 73 74 -1 75 76 77 78 79 80 81 82 83 84 85 86 -1 87 88 89 90 91 92 93 94 95 96 97 98 99 -1 100 101 102 103 104 105 106 107 108 109 110 111 -1 112 113 114 115 116 117 118 119 120 121 122 123 124 -1 125 126 127 128 129 130 131 132 -1 133 134 -1 135 136 137 -1 138 139 140 -1 141 142 143 144 145 146 147 148 149 150 151 -1 152 -1 153 -1 154 -1 155 -1 156 -1 157 -1 158 -1 159 -1 160 -1 161 162 163 164 165 166
+glyph-order 16 17 18 19 20 11 12 13 14 15 0 1 2 3 4 5 6 7 8 9 10 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 67 68 69 59 60 61 62 63 64 65 66 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 137 136 135 138 139 140 141 142 143 144 145 146 147 148 149 150 151 158 159 160 161 162 163 164 165 166 152 153 154 155 156 157
+glyph-lines 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 3 3 3 4 4 4 5 5 5 5 5 6 6 6 6 7 7 7 7 7 7 7 7 7 7 8 8 8 8 8 8 8 8 9 9 9 9 9 9 9 9 9 9 9 9 10 10 10 10 10 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 13 13 13 13 13 13 13 13 14 14 14 14 14 15 15 15 16 16 16 16 16 16 16 16 16 16 16 17 17 17 17 17 18 18 18 18 19 19 19 19 19 19
+line 0 start 0 box 72 698 225 708 text "first right"
+  glyph 16 "f" box 72 698 77 708
+  glyph 17 "i" box 77 698 82 708
+  glyph 18 "r" box 82 698 87 708
+  glyph 19 "s" box 87 698 92 708
+  glyph 20 "t" box 92 698 97 708
+  glyph 11 "r" box 200 698 205 708
+  glyph 12 "i" box 205 698 210 708
+  glyph 13 "g" box 210 698 215 708
+  glyph 14 "h" box 215 698 220 708
+  glyph 15 "t" box 220 698 225 708
+line 1 start 12 box 72 678 127 688 text "second line"
+  glyph 0 "s" box 72 678 77 688
+  glyph 1 "e" box 77 678 82 688
+  glyph 2 "c" box 82 678 87 688
+  glyph 3 "o" box 87 678 92 688
+  glyph 4 "n" box 92 678 97 688
+  glyph 5 "d" box 97 678 102 688
+  glyph 6 " " box 102 678 107 688
+  glyph 7 "l" box 107 678 112 688
+  glyph 8 "i" box 112 678 117 688
+  glyph 9 "n" box 117 678 122 688
+  glyph 10 "e" box 122 678 127 688
+line 2 start 24 box 72 657.9 92 668.1 text "abcd"
+  glyph 21 "a" box 72 657.9 77 667.9
+  glyph 22 "b" box 77 657.9 82 667.9
+  glyph 23 "c" box 82 658.1 87 668.1
+  glyph 24 "d" box 87 658.1 92 668.1
+line 3 start 29 box 72 638 87 648 text "one"
+  glyph 25 "o" box 72 638 77 648
+  glyph 26 "n" box 77 638 82 648
+  glyph 27 "e" box 82 638 87 648
+line 4 start 33 box 72 626 87 636 text "two"
+  glyph 28 "t" box 72 626 77 636
+  glyph 29 "w" box 77 626 82 636
+  glyph 30 "o" box 82 626 87 636
+line 5 start 37 box 72 614 97 624 text "three"
+  glyph 31 "t" box 72 614 77 624
+  glyph 32 "h" box 77 614 82 624
+  glyph 33 "r" box 82 614 87 624
+  glyph 34 "e" box 87 614 92 624
+  glyph 35 "e" box 92 614 97 624
+line 6 start 43 box 72 602 92 612 text "four"
+  glyph 36 "f" box 72 602 77 612
+  glyph 37 "o" box 77 602 82 612
+  glyph 38 "u" box 82 602 87 612
+  glyph 39 "r" box 87 602 92 612
+line 7 start 48 box 72 578 128.2 588 text "Hello World"
+  glyph 40 "H" box 72 578 77 588
+  glyph 41 "e" box 77 578 82 588
+  glyph 42 "l" box 82 578 87 588
+  glyph 43 "l" box 87.2 578 92.2 588
+  glyph 44 "o" box 92.2 578 97.2 588
+  glyph 45 "W" box 103.2 578 108.2 588
+  glyph 46 "o" box 108.2 578 113.2 588
+  glyph 47 "r" box 113.2 578 118.2 588
+  glyph 48 "l" box 118.2 578 123.2 588
+  glyph 49 "d" box 123.2 578 128.2 588
+line 8 start 60 box 72 563 113 577 text "E=mc2 ok"
+  glyph 50 "E" box 72 563 77 573
+  glyph 51 "=" box 77 563 82 573
+  glyph 52 "m" box 82 563 87 573
+  glyph 53 "c" box 87 563 92 573
+  glyph 54 "2" box 92 567 97 577
+  glyph 55 " " box 97 563 102 573
+  glyph 56 "o" box 103 563 108 573
+  glyph 57 "k" box 108 563 113 573
+line 9 start 69 box 72 536 121 556 text "Blowig small"
+  glyph 58 "B" box 72 536 82 556
+  glyph 67 "l" box 72 536.8 75 542.8
+  glyph 68 "o" box 75 536.8 78 542.8
+  glyph 69 "w" box 78 536.8 81 542.8
+  glyph 59 "i" box 82 536 92 556
+  glyph 60 "g" box 92 536 102 556
+  glyph 61 " " box 102 538.8 105 544.8
+  glyph 62 "s" box 106 538.8 109 544.8
+  glyph 63 "m" box 109 538.8 112 544.8
+  glyph 64 "a" box 112 538.8 115 544.8
+  glyph 65 "l" box 115 538.8 118 544.8
+  glyph 66 "l" box 118 538.8 121 544.8
+line 10 start 82 box 72 533.8 87 539.8 text "lower"
+  glyph 70 "l" box 72 533.8 75 539.8
+  glyph 71 "o" box 75 533.8 78 539.8
+  glyph 72 "w" box 78 533.8 81 539.8
+  glyph 73 "e" box 81 533.8 84 539.8
+  glyph 74 "r" box 84 533.8 87 539.8
+line 11 start 88 box 72 498 387 508 text "left col one right col one"
+  glyph 75 "l" box 72 498 77 508
+  glyph 76 "e" box 77 498 82 508
+  glyph 77 "f" box 82 498 87 508
+  glyph 78 "t" box 87 498 92 508
+  glyph 79 " " box 92 498 97 508
+  glyph 80 "c" box 98 498 103 508
+  glyph 81 "o" box 103 498 108 508
+  glyph 82 "l" box 108 498 113 508
+  glyph 83 " " box 113 498 118 508
+  glyph 84 "o" box 119 498 124 508
+  glyph 85 "n" box 124 498 129 508
+  glyph 86 "e" box 129 498 134 508
+  glyph 87 "r" box 320 498 325 508
+  glyph 88 "i" box 325 498 330 508
+  glyph 89 "g" box 330 498 335 508
+  glyph 90 "h" box 335 498 340 508
+  glyph 91 "t" box 340 498 345 508
+  glyph 92 " " box 345 498 350 508
+  glyph 93 "c" box 351 498 356 508
+  glyph 94 "o" box 356 498 361 508
+  glyph 95 "l" box 361 498 366 508
+  glyph 96 " " box 366 498 371 508
+  glyph 97 "o" box 372 498 377 508
+  glyph 98 "n" box 377 498 382 508
+  glyph 99 "e" box 382 498 387 508
+line 12 start 115 box 72 486 387 497 text "left col two right col two"
+  glyph 100 "l" box 72 486 77 496
+  glyph 101 "e" box 77 486 82 496
+  glyph 102 "f" box 82 486 87 496
+  glyph 103 "t" box 87 486 92 496
+  glyph 104 " " box 92 486 97 496
+  glyph 105 "c" box 98 486 103 496
+  glyph 106 "o" box 103 486 108 496
+  glyph 107 "l" box 108 486 113 496
+  glyph 108 " " box 113 486 118 496
+  glyph 109 "t" box 119 486 124 496
+  glyph 110 "w" box 124 486 129 496
+  glyph 111 "o" box 129 486 134 496
+  glyph 112 "r" box 320 487 325 497
+  glyph 113 "i" box 325 487 330 497
+  glyph 114 "g" box 330 487 335 497
+  glyph 115 "h" box 335 487 340 497
+  glyph 116 "t" box 340 487 345 497
+  glyph 117 " " box 345 487 350 497
+  glyph 118 "c" box 351 487 356 497
+  glyph 119 "o" box 356 487 361 497
+  glyph 120 "l" box 361 487 366 497
+  glyph 121 " " box 366 487 371 497
+  glyph 122 "t" box 372 487 377 497
+  glyph 123 "w" box 377 487 382 497
+  glyph 124 "o" box 382 487 387 497
+line 13 start 142 box 72 458 117 468 text "a  b   c"
+  glyph 125 "a" box 72 458 77 468
+  glyph 126 " " box 77 458 82 468
+  glyph 127 " " box 83 458 88 468
+  glyph 128 "b" box 89 458 94 468
+  glyph 129 " " box 94 458 99 468
+  glyph 130 " " box 100 458 105 468
+  glyph 131 " " box 106 458 111 468
+  glyph 132 "c" box 112 458 117 468
+line 14 start 151 box 72 438 97 448 text "XY abc"
+  glyph 133 "X" box 72 438 77 448
+  glyph 134 "Y" box 72 438 77 448
+  glyph 137 "a" box 82 438 87 448
+  glyph 136 "b" box 87 438 92 448
+  glyph 135 "c" box 92 438 97 448
+line 15 start 158 box 72 418 94 428 text "a b"
+  glyph 138 "a" box 72 418 77 428
+  glyph 139 " " box 79 418 84 428
+  glyph 140 "b" box 89 418 94 428
+line 16 start 162 box 72 403 111 413 text "narrow text"
+  glyph 141 "n" box 72 403 74.5 413
+  glyph 142 "a" box 75.5 403 78 413
+  glyph 143 "r" box 79 403 81.5 413
+  glyph 144 "r" box 82.5 403 85 413
+  glyph 145 "o" box 86 403 88.5 413
+  glyph 146 "w" box 89.5 403 92 413
+  glyph 147 " " box 93 403 95.5 413
+  glyph 148 "t" box 98 403 100.5 413
+  glyph 149 "e" box 101.5 403 104 413
+  glyph 150 "x" box 105 403 107.5 413
+  glyph 151 "t" box 108.5 403 111 413
+line 17 start 174 box 72 369.2 90 373.2 text "t i g h t"
+  glyph 158 "t" box 72 369.2 74 373.2
+  glyph 159 "i" box 76 369.2 78 373.2
+  glyph 160 "g" box 80 369.2 82 373.2
+  glyph 161 "h" box 84 369.2 86 373.2
+  glyph 162 "t" box 88 369.2 90 373.2
+line 18 start 184 box 72 369.4 79 369.9 text "t i n y"
+  glyph 163 "t" box 72 369.4 72.25 369.9
+  glyph 164 "i" box 74.25 369.4 74.5 369.9
+  glyph 165 "n" box 76.5 369.4 76.75 369.9
+  glyph 166 "y" box 78.75 369.4 79 369.9
+line 19 start 192 box 260 388 300 398 text "mirror"
+  glyph 152 "m" box 295 388 300 398
+  glyph 153 "i" box 288 388 293 398
+  glyph 154 "r" box 281 388 286 398
+  glyph 155 "r" box 274 388 279 398
+  glyph 156 "o" box 267 388 272 398
+  glyph 157 "r" box 260 388 265 398

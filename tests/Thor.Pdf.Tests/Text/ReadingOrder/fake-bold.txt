@@ -1,0 +1,51 @@
+page 1
+text "Bold\x000AHeading  line\x000AOther\x000AW\x000AQ\x000AZZ\x000AAB\x000AM\x000Aa  b\x000ARot"
+map 0 1 2 3 -1 4 5 6 7 8 9 10 11 12 13 14 15 16 -1 17 18 19 20 21 -1 22 -1 23 -1 24 25 -1 26 27 -1 28 -1 29 30 31 32 -1 33 34 35
+glyph-order 0 1 2 3 8 9 10 11 12 13 14 15 32 16 17 18 19 20 21 22 23 24 37 39 41 42 43 44 45 53 54 57 55 47 48 49
+glyph-lines 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 3 4 5 5 6 6 7 8 8 8 8 9 9 9
+line 0 start 0 box 72 698 92 708 text "Bold"
+  glyph 0 "B" box 72 698 77 708
+  glyph 1 "o" box 77 698 82 708
+  glyph 2 "l" box 82 698 87 708
+  glyph 3 "d" box 87 698 92 708
+line 1 start 5 box 72 678 132 688.1 text "Heading  line"
+  glyph 8 "H" box 72 678 77 688
+  glyph 9 "e" box 77 678 82 688
+  glyph 10 "a" box 82 678 87 688
+  glyph 11 "d" box 87 678 92 688
+  glyph 12 "i" box 92 678 97 688
+  glyph 13 "n" box 97 678 102 688
+  glyph 14 "g" box 102 678 107 688
+  glyph 15 " " box 107 678 112 688
+  glyph 32 " " box 107.4 678.1 112.4 688.1
+  glyph 16 "l" box 112 678 117 688
+  glyph 17 "i" box 117 678 122 688
+  glyph 18 "n" box 122 678 127 688
+  glyph 19 "e" box 127 678 132 688
+line 2 start 19 box 72 658 97 668 text "Other"
+  glyph 20 "O" box 72 658 77 668
+  glyph 21 "t" box 77 658 82 668
+  glyph 22 "h" box 82 658 87 668
+  glyph 23 "e" box 87 658 92 668
+  glyph 24 "r" box 92 658 97 668
+line 3 start 25 box 79.9 638 84.9 648 text "W"
+  glyph 37 "W" box 79.9 638 84.9 648
+line 4 start 27 box 100 613.9 105 623.9 text "Q"
+  glyph 39 "Q" box 100 613.9 105 623.9
+line 5 start 29 box 72 598 79.5 608 text "ZZ"
+  glyph 41 "Z" box 72 598 77 608
+  glyph 42 "Z" box 74.5 598 79.5 608
+line 6 start 32 box 72 578 77 588 text "AB"
+  glyph 43 "A" box 72 578 77 588
+  glyph 44 "B" box 72 578 77 588
+line 7 start 35 box 100 492 120 532 text "M"
+  glyph 45 "M" box 100 492 120 532
+line 8 start 37 box 72 418 87 428 text "a  b"
+  glyph 53 "a" box 72 418 77 428
+  glyph 54 " " box 77 418 82 428
+  glyph 57 " " box 77 418 82 428
+  glyph 55 "b" box 82 418 87 428
+line 9 start 42 box 292 300 302 315 text "Rot"
+  glyph 47 "R" box 292 300 302 305
+  glyph 48 "o" box 292 305 302 310
+  glyph 49 "t" box 292 310 302 315

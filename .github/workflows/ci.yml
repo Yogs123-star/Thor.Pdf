@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # SourceLink and deterministic builds read the commit
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build Thor.Pdf.slnx -c Release
+
+      - name: Test
+        run: dotnet test tests/Thor.Pdf.Tests/Thor.Pdf.Tests.csproj -c Release --no-build
+
+      - name: Test the source generator
+        run: dotnet test tests/Thor.Pdf.Generators.Tests/Thor.Pdf.Generators.Tests.csproj -c Release --no-build
+
+      - name: Trimming smoke test
+        run: |
+          dotnet publish tests/Thor.Pdf.AotSmoke -c Release -r win-x64 -o trimmed
+          ./trimmed/Thor.Pdf.AotSmoke.exe
+
+      # Not yet run green on a machine with the MSVC linker and the Windows SDK: informative until it is.
+      - name: Native AOT smoke test
+        continue-on-error: true
+        run: |
+          dotnet publish tests/Thor.Pdf.AotSmoke -c Release -r win-x64 -p:AotSmokeNative=true -o aot
+          ./aot/Thor.Pdf.AotSmoke.exe
+
+      - name: Pack
+        run: dotnet pack src/Thor.Pdf/Thor.Pdf.csproj -c Release --no-build -o artifacts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuget
+          path: artifacts/*

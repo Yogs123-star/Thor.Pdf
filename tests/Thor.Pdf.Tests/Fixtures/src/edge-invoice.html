@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Source of edge-invoice.pdf, a test fixture of Thor.Pdf. Rebuild with scripts/build_fixtures.py,
+     which inlines the Latin Modern fonts (GUST Font License) in place of the FONT_* markers. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Facture</title>
+<style>
+@font-face { font-family: "LM"; font-weight: normal; src: url("FONT_REGULAR") format("opentype"); }
+@font-face { font-family: "LM"; font-weight: bold; src: url("FONT_BOLD") format("opentype"); }
+body { font-family: "LM"; font-size: 14px; margin: 40px; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #999; padding: 4px 8px; text-align: left; }
+.tilted { display: inline-block; transform: rotate(-30deg); margin-top: 80px; }
+</style>
+</head>
+<body>
+<h1>Facture n° 2026-0042</h1>
+<p>Client : Société Générale de l’Électronique, Lyon</p>
+<table>
+<tr><th>Désignation</th><th>Quantité</th><th>Prix</th></tr>
+<tr><td>Licence annuelle « PDF Free »</td><td>3</td><td>1 250,00 €</td></tr>
+</table>
+<p>Merci de régler avant le 30 novembre 2026. Référence de paiement : <b>FR76-3000-4000</b>.</p>
+<p class="tilted">Texte incliné à trente degrés</p>
+</body>
+</html>

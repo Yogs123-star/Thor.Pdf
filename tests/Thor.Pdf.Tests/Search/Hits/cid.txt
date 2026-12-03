@@ -1,0 +1,30 @@
+query "\x005CS+" regex, context 3
+hit page 1 at 0 length 2 text "HI" context "HI J\xFB01\x2026"
+  rect 72 699 86 709
+  quad 72 699 86 699 86 709 72 709
+hit page 1 at 3 length 5 text "J\xFB01\x00E9\xD83D\xDE00" context "HI J\xFB01\x00E9\xD83D\xDE00 HI\x2026"
+  rect 88.5 699 115.5 709
+  quad 88.5 699 115.5 699 115.5 709 88.5 709
+hit page 1 at 9 length 3 text "HIJ" context "\x2026\xD83D\xDE00 HIJ"
+  rect 72 679 93.8 689
+  quad 72 679 93.8 679 93.8 689 72 689
+query "e" ignoring diacritics
+hit page 1 at 5 length 1 text "\x00E9" context "HI J\xFB01\x00E9\xD83D\xDE00 HIJ"
+  rect 101.5 699 108.5 709
+  quad 101.5 699 108.5 699 108.5 709 101.5 709
+query "i" default
+hit page 1 at 1 length 1 text "I" context "HI J\xFB01\x00E9\xD83D\xDE00 HIJ"
+  rect 79 699 86 709
+  quad 79 699 86 699 86 709 79 709
+hit page 1 at 4 length 1 text "\xFB01" context "HI J\xFB01\x00E9\xD83D\xDE00 HIJ"
+  rect 95.5 699 101.5 709
+  quad 95.5 699 101.5 699 101.5 709 95.5 709
+hit page 1 at 10 length 1 text "I" context "HI J\xFB01\x00E9\xD83D\xDE00 HIJ"
+  rect 80.2 679 87.2 689
+  quad 80.2 679 87.2 679 87.2 689 80.2 689
+query "J\xFB01\x00E9\xD83D\xDE00 HIJ" across lines
+hit page 1 at 3 length 9 text "J\xFB01\x00E9\xD83D\xDE00\x000AHIJ" context "HI J\xFB01\x00E9\xD83D\xDE00 HIJ"
+  rect 88.5 699 115.5 709
+  rect 72 679 93.8 689
+  quad 88.5 699 115.5 699 115.5 709 88.5 709
+  quad 72 679 93.8 679 93.8 689 72 689

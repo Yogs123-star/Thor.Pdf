@@ -1,0 +1,45 @@
+query "\x005CS+" regex, context 3
+hit page 1 at 0 length 4 text "Page" context "Page Ab\x2026"
+  rect 72 698 92 708
+  quad 72 698 92 698 92 708 72 708
+hit page 1 at 5 length 5 text "Above" context "\x2026ge Above IB\x2026"
+  rect 110 518 135 528
+  quad 110 518 135 518 135 528 110 528
+hit page 1 at 11 length 4 text "IBne" context "\x2026ve IBne sf\x2026"
+  rect 110 498 120 508
+  quad 110 498 120 498 120 508 110 508
+hit page 1 at 16 length 8 text "sfiodrem" context "\x2026ne sfiodrem"
+  rect 120 498 145 508
+  quad 120 498 145 498 145 508 120 508
+query "e" ignoring diacritics
+hit page 1 at 3 length 1 text "e" context "Page Above IBne sfiodrem"
+  rect 87 698 92 708
+  quad 87 698 92 698 92 708 87 708
+hit page 1 at 9 length 1 text "e" context "Page Above IBne sfiodrem"
+  rect 130 518 135 528
+  quad 130 518 135 518 135 528 130 528
+hit page 1 at 14 length 1 text "e" context "Page Above IBne sfiodrem"
+  rect 115 498 120 508
+  quad 115 498 120 498 120 508 115 508
+hit page 1 at 22 length 1 text "e" context "Page Above IBne sfiodrem"
+  rect 135 498 140 508
+  quad 135 498 140 498 140 508 135 508
+query "i" default
+hit page 1 at 11 length 1 text "I" context "Page Above IBne sfiodrem"
+  rect 110 498 115 508
+  quad 110 498 115 498 115 508 110 508
+hit page 1 at 18 length 1 text "i" context "Page Above IBne sfiodrem"
+  rect 125 498 130 508
+  quad 125 498 130 498 130 508 125 508
+query "Page Above" across lines
+hit page 1 at 0 length 10 text "Page\x000AAbove" context "Page Above IBne sfiodrem"
+  rect 72 698 92 708
+  rect 110 518 135 528
+  quad 72 698 92 698 92 708 72 708
+  quad 110 518 135 518 135 528 110 528
+query "Above IBne" across lines
+hit page 1 at 5 length 10 text "Above\x000AIBne" context "Page Above IBne sfiodrem"
+  rect 110 518 135 528
+  rect 110 498 120 508
+  quad 110 518 135 518 135 528 110 528
+  quad 110 498 120 498 120 508 110 508

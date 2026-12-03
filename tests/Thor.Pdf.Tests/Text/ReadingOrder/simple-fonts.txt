@@ -1,0 +1,58 @@
+page 1
+text "Hello\x000AAB\x000AIt\x2019s\x000AL'\x00E9cole \x20AC"
+map 0 1 2 3 4 -1 5 6 -1 7 8 9 10 -1 11 12 13 14 15 16 17 18 19
+glyph-order 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19
+glyph-lines 0 0 0 0 0 1 1 2 2 2 2 3 3 3 3 3 3 3 3 3
+line 0 start 0 box 100 697.516 127.336 708.616 text "Hello"
+  glyph 0 "H" box 100 697.516 108.664 708.616
+  glyph 1 "e" box 108.664 697.516 115.336 708.616
+  glyph 2 "l" box 115.336 697.516 118 708.616
+  glyph 3 "l" box 118 697.516 120.664 708.616
+  glyph 4 "o" box 120.664 697.516 127.336 708.616
+line 1 start 6 box 72 678 82 688 text "AB"
+  glyph 5 "A" box 72 678 77 688
+  glyph 6 "B" box 77 678 82 688
+line 2 start 9 box 72 658 92 668 text "It\x2019s"
+  glyph 7 "I" box 72 658 77 668
+  glyph 8 "t" box 77 658 82 668
+  glyph 9 "\x2019" box 82 658 87 668
+  glyph 10 "s" box 87 658 92 668
+line 3 start 14 box 72 638 117 648 text "L'\x00E9cole \x20AC"
+  glyph 11 "L" box 72 638 77 648
+  glyph 12 "'" box 77 638 82 648
+  glyph 13 "\x00E9" box 82 638 87 648
+  glyph 14 "c" box 87 638 92 648
+  glyph 15 "o" box 92 638 97 648
+  glyph 16 "l" box 97 638 102 648
+  glyph 17 "e" box 102 638 107 648
+  glyph 18 " " box 107 638 112 648
+  glyph 19 "\x20AC" box 112 638 117 648
+page 2
+text "final\x000Aok"
+map 0 0 1 2 3 -1 4 5
+glyph-order 0 1 2 3 4 5
+glyph-lines 0 0 0 0 1 1
+line 0 start 0 box 72 698 92 708 text "final"
+  glyph 0 "fi" box 72 698 77 708
+  glyph 1 "n" box 77 698 82 708
+  glyph 2 "a" box 82 698 87 708
+  glyph 3 "l" box 87 698 92 708
+line 1 start 6 box 72 678 82 688 text "ok"
+  glyph 4 "o" box 72 678 77 688
+  glyph 5 "k" box 77 678 82 688
+page 3
+text "Still here"
+map 0 1 2 3 4 5 6 7 8 9
+glyph-order 0 1 2 3 4 5 6 7 8 9
+glyph-lines 0 0 0 0 0 0 0 0 0 0
+line 0 start 0 box 72 697.5 122 707.5 text "Still here"
+  glyph 0 "S" box 72 697.5 77 707.5
+  glyph 1 "t" box 77 697.5 82 707.5
+  glyph 2 "i" box 82 697.5 87 707.5
+  glyph 3 "l" box 87 697.5 92 707.5
+  glyph 4 "l" box 92 697.5 97 707.5
+  glyph 5 " " box 97 697.5 102 707.5
+  glyph 6 "h" box 102 697.5 107 707.5
+  glyph 7 "e" box 107 697.5 112 707.5
+  glyph 8 "r" box 112 697.5 117 707.5
+  glyph 9 "e" box 117 697.5 122 707.5

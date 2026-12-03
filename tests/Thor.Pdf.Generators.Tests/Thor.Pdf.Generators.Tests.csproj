@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1707;CA1861;CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Thor.Pdf.Generators\Thor.Pdf.Generators.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\src\Thor.Pdf\Resources\glyphlist.txt" Link="FontData\glyphlist.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\Thor.Pdf\Resources\standard14.txt" Link="FontData\standard14.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\Thor.Pdf\Resources\zapfdingbats.txt" Link="FontData\zapfdingbats.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\Thor.Pdf\Resources\CMaps\*" LinkBase="FontData\CMaps" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

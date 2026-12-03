@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Thor.Pdf.Benchmarks/Thor.Pdf.Benchmarks.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Thor.Pdf.Generators/Thor.Pdf.Generators.csproj" />
+    <Project Path="src/Thor.Pdf/Thor.Pdf.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Thor.Pdf.AotSmoke/Thor.Pdf.AotSmoke.csproj" />
+    <Project Path="tests/Thor.Pdf.Generators.Tests/Thor.Pdf.Generators.Tests.csproj" />
+    <Project Path="tests/Thor.Pdf.Tests/Thor.Pdf.Tests.csproj" />
+  </Folder>
+</Solution>

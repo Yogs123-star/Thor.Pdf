@@ -1,0 +1,282 @@
+query "\x005CS+" regex, context 3
+hit page 1 at 0 length 5 text "first" context "first ri\x2026"
+  rect 72 698 97 708
+  quad 72 698 97 698 97 708 72 708
+hit page 1 at 6 length 5 text "right" context "\x2026st right se\x2026"
+  rect 200 698 225 708
+  quad 200 698 225 698 225 708 200 708
+hit page 1 at 12 length 6 text "second" context "\x2026ht second li\x2026"
+  rect 72 678 102 688
+  quad 72 678 102 678 102 688 72 688
+hit page 1 at 19 length 4 text "line" context "\x2026nd line ab\x2026"
+  rect 107 678 127 688
+  quad 107 678 127 678 127 688 107 688
+hit page 1 at 24 length 4 text "abcd" context "\x2026ne abcd on\x2026"
+  rect 72 657.9 92 668.1
+  quad 72 657.9 92 658.1 92 668.1 72 667.9
+hit page 1 at 29 length 3 text "one" context "\x2026cd one tw\x2026"
+  rect 72 638 87 648
+  quad 72 638 87 638 87 648 72 648
+hit page 1 at 33 length 3 text "two" context "\x2026ne two th\x2026"
+  rect 72 626 87 636
+  quad 72 626 87 626 87 636 72 636
+hit page 1 at 37 length 5 text "three" context "\x2026wo three fo\x2026"
+  rect 72 614 97 624
+  quad 72 614 97 614 97 624 72 624
+hit page 1 at 43 length 4 text "four" context "\x2026ee four He\x2026"
+  rect 72 602 92 612
+  quad 72 602 92 602 92 612 72 612
+hit page 1 at 48 length 5 text "Hello" context "\x2026ur Hello Wo\x2026"
+  rect 72 578 97.2 588
+  quad 72 578 97.2 578 97.2 588 72 588
+hit page 1 at 54 length 5 text "World" context "\x2026lo World E=\x2026"
+  rect 103.2 578 128.2 588
+  quad 103.2 578 128.2 578 128.2 588 103.2 588
+hit page 1 at 60 length 5 text "E=mc2" context "\x2026ld E=mc2 ok\x2026"
+  rect 72 563 97 577
+  quad 72 563 97 567 97 577 72 573
+hit page 1 at 66 length 2 text "ok" context "\x2026c2 ok Bl\x2026"
+  rect 103 563 113 573
+  quad 103 563 113 563 113 573 103 573
+hit page 1 at 69 length 6 text "Blowig" context "\x2026ok Blowig sm\x2026"
+  rect 72 536 102 556
+  quad 72 536 102 536 102 556 72 556
+hit page 1 at 76 length 5 text "small" context "\x2026ig small lo\x2026"
+  rect 106 538.8 121 544.8
+  quad 106 538.8 121 538.8 121 544.8 106 544.8
+hit page 1 at 82 length 5 text "lower" context "\x2026ll lower le\x2026"
+  rect 72 533.8 87 539.8
+  quad 72 533.8 87 533.8 87 539.8 72 539.8
+hit page 1 at 88 length 4 text "left" context "\x2026er left co\x2026"
+  rect 72 498 92 508
+  quad 72 498 92 498 92 508 72 508
+hit page 1 at 93 length 3 text "col" context "\x2026ft col on\x2026"
+  rect 98 498 113 508
+  quad 98 498 113 498 113 508 98 508
+hit page 1 at 97 length 3 text "one" context "\x2026ol one ri\x2026"
+  rect 119 498 134 508
+  quad 119 498 134 498 134 508 119 508
+hit page 1 at 101 length 5 text "right" context "\x2026ne right co\x2026"
+  rect 320 498 345 508
+  quad 320 498 345 498 345 508 320 508
+hit page 1 at 107 length 3 text "col" context "\x2026ht col on\x2026"
+  rect 351 498 366 508
+  quad 351 498 366 498 366 508 351 508
+hit page 1 at 111 length 3 text "one" context "\x2026ol one le\x2026"
+  rect 372 498 387 508
+  quad 372 498 387 498 387 508 372 508
+hit page 1 at 115 length 4 text "left" context "\x2026ne left co\x2026"
+  rect 72 486 92 496
+  quad 72 486 92 486 92 496 72 496
+hit page 1 at 120 length 3 text "col" context "\x2026ft col tw\x2026"
+  rect 98 486 113 496
+  quad 98 486 113 486 113 496 98 496
+hit page 1 at 124 length 3 text "two" context "\x2026ol two ri\x2026"
+  rect 119 486 134 496
+  quad 119 486 134 486 134 496 119 496
+hit page 1 at 128 length 5 text "right" context "\x2026wo right co\x2026"
+  rect 320 487 345 497
+  quad 320 487 345 487 345 497 320 497
+hit page 1 at 134 length 3 text "col" context "\x2026ht col tw\x2026"
+  rect 351 487 366 497
+  quad 351 487 366 487 366 497 351 497
+hit page 1 at 138 length 3 text "two" context "\x2026ol two a\x2026"
+  rect 372 487 387 497
+  quad 372 487 387 487 387 497 372 497
+hit page 1 at 142 length 1 text "a" context "\x2026wo a  b\x2026"
+  rect 72 458 77 468
+  quad 72 458 77 458 77 468 72 468
+hit page 1 at 145 length 1 text "b" context "\x2026a  b\x2026"
+  rect 89 458 94 468
+  quad 89 458 94 458 94 468 89 468
+hit page 1 at 149 length 1 text "c" context "\x2026c XY\x2026"
+  rect 112 458 117 468
+  quad 112 458 117 458 117 468 112 468
+hit page 1 at 151 length 2 text "XY" context "\x2026c XY ab\x2026"
+  rect 72 438 77 448
+  quad 72 438 77 438 77 448 72 448
+hit page 1 at 154 length 3 text "abc" context "\x2026XY abc a\x2026"
+  rect 82 438 97 448
+  quad 82 438 97 438 97 448 82 448
+hit page 1 at 158 length 1 text "a" context "\x2026bc a b\x2026"
+  rect 72 418 77 428
+  quad 72 418 77 418 77 428 72 428
+hit page 1 at 160 length 1 text "b" context "\x2026a b na\x2026"
+  rect 89 418 94 428
+  quad 89 418 94 418 94 428 89 428
+hit page 1 at 162 length 6 text "narrow" context "\x2026b narrow te\x2026"
+  rect 72 403 92 413
+  quad 72 403 92 403 92 413 72 413
+hit page 1 at 169 length 4 text "text" context "\x2026ow text t\x2026"
+  rect 98 403 111 413
+  quad 98 403 111 403 111 413 98 413
+hit page 1 at 174 length 1 text "t" context "\x2026xt t i\x2026"
+  rect 72 369.2 74 373.2
+  quad 72 369.2 74 369.2 74 373.2 72 373.2
+hit page 1 at 176 length 1 text "i" context "\x2026t i g\x2026"
+  rect 76 369.2 78 373.2
+  quad 76 369.2 78 369.2 78 373.2 76 373.2
+hit page 1 at 178 length 1 text "g" context "\x2026i g h\x2026"
+  rect 80 369.2 82 373.2
+  quad 80 369.2 82 369.2 82 373.2 80 373.2
+hit page 1 at 180 length 1 text "h" context "\x2026g h t\x2026"
+  rect 84 369.2 86 373.2
+  quad 84 369.2 86 369.2 86 373.2 84 373.2
+hit page 1 at 182 length 1 text "t" context "\x2026h t t\x2026"
+  rect 88 369.2 90 373.2
+  quad 88 369.2 90 369.2 90 373.2 88 373.2
+hit page 1 at 184 length 1 text "t" context "\x2026t t i\x2026"
+  rect 72 369.4 72.25 369.9
+  quad 72 369.4 72.25 369.4 72.25 369.9 72 369.9
+hit page 1 at 186 length 1 text "i" context "\x2026t i n\x2026"
+  rect 74.25 369.4 74.5 369.9
+  quad 74.25 369.4 74.5 369.4 74.5 369.9 74.25 369.9
+hit page 1 at 188 length 1 text "n" context "\x2026i n y\x2026"
+  rect 76.5 369.4 76.75 369.9
+  quad 76.5 369.4 76.75 369.4 76.75 369.9 76.5 369.9
+hit page 1 at 190 length 1 text "y" context "\x2026n y mi\x2026"
+  rect 78.75 369.4 79 369.9
+  quad 78.75 369.4 79 369.4 79 369.9 78.75 369.9
+hit page 1 at 192 length 6 text "mirror" context "\x2026y mirror"
+  rect 260 388 300 398
+  quad 300 388 260 388 260 398 300 398
+query "e" ignoring diacritics
+hit page 1 at 13 length 1 text "e" context "first right second line abcd one two three four Hello\x2026"
+  rect 77 678 82 688
+  quad 77 678 82 678 82 688 77 688
+hit page 1 at 22 length 1 text "e" context "first right second line abcd one two three four Hello World E=m\x2026"
+  rect 122 678 127 688
+  quad 122 678 127 678 127 688 122 688
+hit page 1 at 31 length 1 text "e" context "first right second line abcd one two three four Hello World E=mc2 ok Blo\x2026"
+  rect 82 638 87 648
+  quad 82 638 87 638 87 648 82 648
+hit page 1 at 40 length 1 text "e" context "first right second line abcd one two three four Hello World E=mc2 ok Blowig small\x2026"
+  rect 87 614 92 624
+  quad 87 614 92 614 92 624 87 624
+hit page 1 at 41 length 1 text "e" context "\x2026irst right second line abcd one two three four Hello World E=mc2 ok Blowig small\x2026"
+  rect 92 614 97 624
+  quad 92 614 97 614 97 624 92 624
+hit page 1 at 49 length 1 text "e" context "\x2026ht second line abcd one two three four Hello World E=mc2 ok Blowig small lower le\x2026"
+  rect 77 578 82 588
+  quad 77 578 82 578 82 588 77 588
+hit page 1 at 60 length 1 text "E" context "\x2026ine abcd one two three four Hello World E=mc2 ok Blowig small lower left col one\x2026"
+  rect 72 563 77 573
+  quad 72 563 77 563 77 573 72 573
+hit page 1 at 85 length 1 text "e" context "\x2026ur Hello World E=mc2 ok Blowig small lower left col one right col one left col tw\x2026"
+  rect 81 533.8 84 539.8
+  quad 81 533.8 84 533.8 84 539.8 81 539.8
+hit page 1 at 89 length 1 text "e" context "\x2026ello World E=mc2 ok Blowig small lower left col one right col one left col two ri\x2026"
+  rect 77 498 82 508
+  quad 77 498 82 498 82 508 77 508
+hit page 1 at 99 length 1 text "e" context "\x2026E=mc2 ok Blowig small lower left col one right col one left col two right col tw\x2026"
+  rect 129 498 134 508
+  quad 129 498 134 498 134 508 129 508
+hit page 1 at 113 length 1 text "e" context "\x2026ig small lower left col one right col one left col two right col two a  b   c XY\x2026"
+  rect 382 498 387 508
+  quad 382 498 387 498 387 508 382 508
+hit page 1 at 116 length 1 text "e" context "\x2026small lower left col one right col one left col two right col two a  b   c XY abc\x2026"
+  rect 77 486 82 496
+  quad 77 486 82 486 82 496 77 496
+hit page 1 at 170 length 1 text "e" context "\x2026ght col two a  b   c XY abc a b narrow text t i g h t t i n y mirror"
+  rect 101.5 403 104 413
+  quad 101.5 403 104 403 104 413 101.5 413
+query "i" default
+hit page 1 at 1 length 1 text "i" context "first right second line abcd one two three\x2026"
+  rect 77 698 82 708
+  quad 77 698 82 698 82 708 77 708
+hit page 1 at 7 length 1 text "i" context "first right second line abcd one two three four\x2026"
+  rect 205 698 210 708
+  quad 205 698 210 698 210 708 205 708
+hit page 1 at 20 length 1 text "i" context "first right second line abcd one two three four Hello World E\x2026"
+  rect 112 678 117 688
+  quad 112 678 117 678 117 688 112 688
+hit page 1 at 73 length 1 text "i" context "\x2026two three four Hello World E=mc2 ok Blowig small lower left col one right col one\x2026"
+  rect 82 536 92 556
+  quad 82 536 92 536 92 556 82 556
+hit page 1 at 102 length 1 text "i" context "\x2026mc2 ok Blowig small lower left col one right col one left col two right col two a\x2026"
+  rect 325 498 330 508
+  quad 325 498 330 498 330 508 325 508
+hit page 1 at 129 length 1 text "i" context "\x2026eft col one right col one left col two right col two a  b   c XY abc a b narrow t\x2026"
+  rect 325 487 330 497
+  quad 325 487 330 487 330 497 325 497
+hit page 1 at 176 length 1 text "i" context "\x2026l two a  b   c XY abc a b narrow text t i g h t t i n y mirror"
+  rect 76 369.2 78 373.2
+  quad 76 369.2 78 369.2 78 373.2 76 373.2
+hit page 1 at 186 length 1 text "i" context "\x2026c XY abc a b narrow text t i g h t t i n y mirror"
+  rect 74.25 369.4 74.5 369.9
+  quad 74.25 369.4 74.5 369.4 74.5 369.9 74.25 369.9
+hit page 1 at 193 length 1 text "i" context "\x2026abc a b narrow text t i g h t t i n y mirror"
+  rect 288 388 293 398
+  quad 293 388 288 388 288 398 293 398
+query "right second" across lines
+hit page 1 at 6 length 12 text "right\x000Asecond" context "first right second line abcd one two three four Hello Worl\x2026"
+  rect 200 698 225 708
+  rect 72 678 102 688
+  quad 200 698 225 698 225 708 200 708
+  quad 72 678 102 678 102 688 72 688
+query "line abcd" across lines
+hit page 1 at 19 length 9 text "line\x000Aabcd" context "first right second line abcd one two three four Hello World E=mc2 ok\x2026"
+  rect 107 678 127 688
+  rect 72 657.9 92 668.1
+  quad 107 678 127 678 127 688 107 688
+  quad 72 657.9 92 658.1 92 668.1 72 667.9
+query "abcd one" across lines
+hit page 1 at 24 length 8 text "abcd\x000Aone" context "first right second line abcd one two three four Hello World E=mc2 ok Blo\x2026"
+  rect 72 657.9 92 668.1
+  rect 72 638 87 648
+  quad 72 657.9 92 658.1 92 668.1 72 667.9
+  quad 72 638 87 638 87 648 72 648
+query "one two" across lines
+hit page 1 at 29 length 7 text "one\x000Atwo" context "first right second line abcd one two three four Hello World E=mc2 ok Blowig\x2026"
+  rect 72 638 87 648
+  rect 72 626 87 636
+  quad 72 638 87 638 87 648 72 648
+  quad 72 626 87 626 87 636 72 636
+query "two three" across lines
+hit page 1 at 33 length 9 text "two\x000Athree" context "first right second line abcd one two three four Hello World E=mc2 ok Blowig small\x2026"
+  rect 72 626 87 636
+  rect 72 614 97 624
+  quad 72 626 87 626 87 636 72 636
+  quad 72 614 97 614 97 624 72 624
+query "three four" across lines
+hit page 1 at 37 length 10 text "three\x000Afour" context "first right second line abcd one two three four Hello World E=mc2 ok Blowig small lower\x2026"
+  rect 72 614 97 624
+  rect 72 602 92 612
+  quad 72 614 97 614 97 624 72 624
+  quad 72 602 92 602 92 612 72 612
+query "four Hello" across lines
+hit page 1 at 43 length 10 text "four\x000AHello" context "\x2026st right second line abcd one two three four Hello World E=mc2 ok Blowig small lower left\x2026"
+  rect 72 602 92 612
+  rect 72 578 97.2 588
+  quad 72 602 92 602 92 612 72 612
+  quad 72 578 97.2 578 97.2 588 72 588
+query "World E=mc2" across lines
+hit page 1 at 54 length 11 text "World\x000AE=mc2" context "\x2026cond line abcd one two three four Hello World E=mc2 ok Blowig small lower left col one righ\x2026"
+  rect 103.2 578 128.2 588
+  rect 72 563 97 577
+  quad 103.2 578 128.2 578 128.2 588 103.2 588
+  quad 72 563 97 567 97 577 72 573
+query "ok Blowig" across lines
+hit page 1 at 66 length 9 text "ok\x000ABlowig" context "\x2026cd one two three four Hello World E=mc2 ok Blowig small lower left col one right col one\x2026"
+  rect 103 563 113 573
+  rect 72 536 102 556
+  quad 103 563 113 563 113 573 103 573
+  quad 72 536 102 536 102 556 72 556
+query "small lower" across lines
+hit page 1 at 76 length 11 text "small\x000Alower" context "\x2026three four Hello World E=mc2 ok Blowig small lower left col one right col one left col two\x2026"
+  rect 106 538.8 121 544.8
+  rect 72 533.8 87 539.8
+  quad 106 538.8 121 538.8 121 544.8 106 544.8
+  quad 72 533.8 87 533.8 87 539.8 72 539.8
+query "lower left" across lines
+hit page 1 at 82 length 10 text "lower\x000Aleft" context "\x2026four Hello World E=mc2 ok Blowig small lower left col one right col one left col two righ\x2026"
+  rect 72 533.8 87 539.8
+  rect 72 498 92 508
+  quad 72 533.8 87 533.8 87 539.8 72 539.8
+  quad 72 498 92 498 92 508 72 508
+query "one left" across lines
+hit page 1 at 111 length 8 text "one\x000Aleft" context "\x2026owig small lower left col one right col one left col two right col two a  b   c XY abc a\x2026"
+  rect 372 498 387 508
+  rect 72 486 92 496
+  quad 372 498 387 498 387 508 372 508
+  quad 72 486 92 486 92 496 72 496

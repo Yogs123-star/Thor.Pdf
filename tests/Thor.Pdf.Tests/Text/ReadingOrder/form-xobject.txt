@@ -1,0 +1,30 @@
+page 1
+text "Page\x000AAbove\x000AIBne sfiodrem"
+map 0 1 2 3 -1 4 5 6 7 8 -1 9 10 11 12 13 14 15 16 17 18 19 20 21
+glyph-order 12 13 14 15 7 8 9 10 11 0 16 1 17 2 18 3 19 4 20 5 21 6
+glyph-lines 0 0 0 0 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 2
+line 0 start 0 box 72 698 92 708 text "Page"
+  glyph 12 "P" box 72 698 77 708
+  glyph 13 "a" box 77 698 82 708
+  glyph 14 "g" box 82 698 87 708
+  glyph 15 "e" box 87 698 92 708
+line 1 start 5 box 110 518 135 528 text "Above"
+  glyph 7 "A" box 110 518 115 528
+  glyph 8 "b" box 115 518 120 528
+  glyph 9 "o" box 120 518 125 528
+  glyph 10 "v" box 125 518 130 528
+  glyph 11 "e" box 130 518 135 528
+line 2 start 11 box 110 498 145 508 text "IBne sfiodrem"
+  glyph 0 "I" box 110 498 115 508
+  glyph 16 "B" box 110 498 115 508
+  glyph 1 "n" box 115 498 120 508
+  glyph 17 "e" box 115 498 120 508
+  glyph 2 " " box 120 498 125 508
+  glyph 18 "s" box 120 498 125 508
+  glyph 3 "f" box 125 498 130 508
+  glyph 19 "i" box 125 498 130 508
+  glyph 4 "o" box 130 498 135 508
+  glyph 20 "d" box 130 498 135 508
+  glyph 5 "r" box 135 498 140 508
+  glyph 21 "e" box 135 498 140 508
+  glyph 6 "m" box 140 498 145 508

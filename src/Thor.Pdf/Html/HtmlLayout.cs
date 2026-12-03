@@ -1,0 +1,719 @@
+// Copyright (c) 2026 Thor.Pdf contributors
+// Licensed under the MIT License. See LICENSE in the repository root.
+
+using System.Text;
+using Thor.Pdf.Document;
+using Thor.Pdf.Drawing;
+
+namespace Thor.Pdf.Html;
+
+/// <summary>
+/// Lays a styled document out on pages and draws it (CSS 2.1, 8 to 10 and 16; CSS Fragmentation 3; CSS Paged Media 3):
+/// block boxes with their margins, borders and padding, one under the other in their containing block, vertical margins
+/// collapsing as in CSS (between siblings, and a parent's with its first and last child's when no border or padding
+/// separates them); inline content broken into lines; pages broken between lines, and where <c>break-before</c> or
+/// <c>break-after</c> asks. The layout runs down one long column, page <i>k</i> being its part from <i>k</i> times
+/// the page's content height: a line that would cross into the next page starts it instead, a box that spans pages is
+/// drawn in a piece on each.
+/// </summary>
+internal sealed partial class HtmlLayout
+{
+    /// <summary>More pages than this is taken for a hostile document rather than drawn.</summary>
+    public const int MaxPages = 100_000;
+
+    private const double Epsilon = 1e-6;
+
+    // A4, with half an inch of margin, when @page says nothing.
+    private const double DefaultPageWidth = 595.2756;
+    private const double DefaultPageHeight = 841.8898;
+    private const double DefaultMargin = 36;
+
+    // The font size of medium, which em in @page is relative to.
+    private const double MediumFontSize = 12;
+
+    private readonly HtmlDocument _document;
+    private readonly HtmlStyles _styles;
+    private readonly HtmlFonts _fonts;
+    private readonly HtmlResources _resources;
+    private readonly bool _rgbOnly;
+    private readonly List<Box> _boxes = [];
+    private readonly List<Box> _awaitingTop = [];
+    private readonly List<TextItem> _texts = [];
+    private readonly double _pageWidth;
+    private readonly double _pageHeight;
+    private readonly CssSides<double> _margin;
+    private readonly double _contentHeight;
+    private readonly PdfColor? _canvasColor;
+    private readonly HtmlElement? _canvasColorSource;
+    private double _y;
+    private double _positiveMargin;
+    private double _negativeMargin;
+    private bool _breakPending;
+
+    // rgbOnly: CMYK images are left out (their alt shown), as an sRGB output intent needs.
+    public HtmlLayout(HtmlDocument document, HtmlStyles styles, HtmlFonts fonts, HtmlResources resources, bool rgbOnly = false)
+    {
+        _rgbOnly = rgbOnly;
+        _fonts = fonts;
+        _resources = resources;
+        _document = document;
+        _styles = styles;
+        (_pageWidth, _pageHeight) = styles.AtRules.Sizes.Select(PageSize).LastOrDefault(size => size is not null) ?? (DefaultPageWidth, DefaultPageHeight);
+        _margin = PageMargins(styles.AtRules.PageDeclarations, _pageWidth, _pageHeight);
+        _contentHeight = Math.Max(1, _pageHeight - _margin.Top - _margin.Bottom);
+
+        // The root's background, or the body's when the root has none, paints the whole page (CSS Backgrounds 3, 2.11.2).
+        (_canvasColor, _canvasColorSource) = styles[document.Root].BackgroundColor is { } root ? (root, document.Root)
+            : styles[document.Body].BackgroundColor is { } body && styles[document.Root].Display != "none" ? (body, document.Body)
+            : ((PdfColor?)null, (HtmlElement?)null);
+    }
+
+    /// <summary>A block box: where it is, once known, and its style for its background and borders.</summary>
+    private sealed class Box(CssComputedStyle style, double left, double width, PdfColor? background)
+    {
+        public CssComputedStyle Style { get; } = style;
+
+        /// <summary>The background colour; null when transparent, or painted on the whole page instead.</summary>
+        public PdfColor? Background { get; } = background;
+
+        public double Left { get; } = left;
+
+        public double Width { get; } = width;
+
+        public bool Paints => Background is not null || Style.BorderWidth is { Top: > 0 } or { Right: > 0 } or { Bottom: > 0 } or { Left: > 0 };
+
+        public double? Top { get; set; }
+
+        public double Bottom { get; set; }
+    }
+
+    /// <summary>A line of text and where its line box's top is in the column.</summary>
+    private sealed record TextItem(List<TextRun> Runs, TextLine Line, double X, double Top, double Width, PdfTextAlignment Alignment, double Indent);
+
+    /// <summary>What inline content carries from its ancestors: the lines over its text, the background behind it, the link it is in.</summary>
+    private readonly record struct InlineContext(TextLines Lines, PdfColor? Background, string? Link);
+
+    /// <summary>Lays the document out and draws it on new pages of <paramref name="pdf"/>.</summary>
+    /// <exception cref="InvalidOperationException">The document would take more than <see cref="MaxPages"/> pages.</exception>
+    public void Render(PdfDocument pdf)
+    {
+        var rootStyle = _styles[_document.Root];
+        if (rootStyle.Display != "none")
+        {
+            LayoutBlock(_document.Root, rootStyle, _margin.Left, Math.Max(1, _pageWidth - _margin.Left - _margin.Right), TextLines.None, null);
+        }
+
+        PlacePending(_y, 0);
+
+        // A fixed height can leave text below the box's end: the last page is the lowest of everything drawn.
+        var end = Math.Max(_y, Math.Max(_boxes.Count > 0 ? _boxes.Max(box => box.Bottom) : 0, _texts.Count > 0 ? _texts.Max(text => text.Top + text.Line.Height) : 0));
+        var pages = Math.Max(1, (int)Math.Min(MaxPages + 1, Math.Floor((end - Epsilon) / _contentHeight) + 1));
+        if (pages > MaxPages)
+        {
+            throw new InvalidOperationException($"The document would take more than {MaxPages} pages.");
+        }
+
+        var texts = _texts.ToLookup(text => PageOf(text.Top));
+        var markers = _markers.ToLookup(marker => PageOf(marker.Top));
+        var links = new List<LinkArea>();
+        var boxes = new List<Box>?[pages];
+        foreach (var box in _boxes)
+        {
+            for (var page = Math.Max(0, PageOf(box.Top!.Value)); page <= Math.Min(pages - 1, PageOf(box.Bottom)); page++)
+            {
+                (boxes[page] ??= []).Add(box);
+            }
+        }
+
+        for (var page = 0; page < pages; page++)
+        {
+            pdf.AddBlankPage(_pageWidth, _pageHeight);
+            using var canvas = pdf.DrawOnPage(page);
+            if (_canvasColor is { } color)
+            {
+                canvas.SaveState().SetFillColor(color).Rectangle(0, 0, _pageWidth, _pageHeight).Fill().RestoreState();
+            }
+
+            foreach (var box in boxes[page] ?? [])
+            {
+                DrawBox(canvas, page, box);
+            }
+
+            foreach (var marker in markers[page])
+            {
+                DrawMarker(canvas, page, marker);
+            }
+
+            foreach (var text in texts[page])
+            {
+                var groups = canvas.DrawTextLines(text.Runs, [(text.Line, PdfY(page, text.Top))], text.X, text.Width, text.Alignment, text.Indent);
+                AddLinkAreas(page, text.Runs, groups, links);
+            }
+        }
+
+        AddLinks(pdf, links);
+        AddOutlines(pdf);
+
+        if (_document.Root.Descendants().FirstOrDefault(element => element.Name == "title") is { } title &&
+            string.Join(' ', title.TextContent.Split((char[])[' ', '\t', '\n', '\r', '\f'], StringSplitOptions.RemoveEmptyEntries)) is { Length: > 0 } name)
+        {
+            pdf.Info.Title = name;
+        }
+    }
+
+    /// <summary>The page size <c>size</c> gives; null when it is invalid.</summary>
+    private static (double Width, double Height)? PageSize(string size)
+    {
+        var (width, height) = (DefaultPageWidth, DefaultPageHeight);
+        string? orientation = null;
+        var lengths = new List<double>();
+        var tokens = CssValues.Split(size).Select(CssValues.Lower).ToList();
+        if (tokens is ["auto"])
+        {
+            return (width, height);
+        }
+
+        var papers = 0;
+        foreach (var token in tokens)
+        {
+            (double, double)? named = token switch
+            {
+                "a5" => (419.53, 595.28),
+                "a4" => (DefaultPageWidth, DefaultPageHeight),
+                "a3" => (841.89, 1190.55),
+                "b5" => (498.9, 708.66),
+                "b4" => (708.66, 1000.63),
+                "jis-b5" => (515.91, 728.5),
+                "jis-b4" => (728.5, 1031.81),
+                "letter" => (612, 792),
+                "legal" => (612, 1008),
+                "ledger" => (792, 1224),
+                _ => null,
+            };
+            if (named is { } paper)
+            {
+                (width, height) = paper;
+                papers++;
+            }
+            else if (token is "landscape" or "portrait" && orientation is null)
+            {
+                orientation = token;
+            }
+            else if (CssValues.TryLength(token, percentAllowed: false, out var length) && length.Value > 0)
+            {
+                // The pages PDF readers accept are 3 to 14,400 points (200 inches) a side (Annex C).
+                lengths.Add(Math.Clamp(length.Unit is CssUnit.Em or CssUnit.Rem ? length.Value * MediumFontSize : length.Value, 3, 14400));
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        if (tokens.Count == 0 || papers > 1 || lengths.Count > 2 || (lengths.Count > 0 && (papers > 0 || orientation is not null)))
+        {
+            return null;
+        }
+
+        if (lengths.Count > 0)
+        {
+            (width, height) = (lengths[0], lengths.Count > 1 ? lengths[1] : lengths[0]);
+        }
+
+        return orientation switch
+        {
+            "landscape" => (Math.Max(width, height), Math.Min(width, height)),
+            "portrait" => (Math.Min(width, height), Math.Max(width, height)),
+            _ => (width, height),
+        };
+    }
+
+    // shortcut: !important in @page is not weighed: the last declaration of each margin wins.
+    private static CssSides<double> PageMargins(List<CssDeclaration> declarations, double width, double height)
+    {
+        var margins = new[] { DefaultMargin, DefaultMargin, DefaultMargin, DefaultMargin };
+        foreach (var (property, value, _) in declarations)
+        {
+            var side = property - CssProperty.MarginTop;
+            if (side is >= 0 and < 4 && value is CssLength length)
+            {
+                margins[side] = length.Unit switch
+                {
+                    CssUnit.Point => length.Value,
+                    CssUnit.Percent => length.Value / 100 * (side % 2 == 0 ? height : width),
+                    CssUnit.Em or CssUnit.Rem => length.Value * MediumFontSize,
+                    _ => margins[side],
+                };
+            }
+        }
+
+        return new(margins[0], margins[1], margins[2], margins[3]);
+    }
+
+    private static double Resolve(CssLength length, double reference) => length.Unit switch
+    {
+        CssUnit.Point => length.Value,
+        CssUnit.Percent => length.Value / 100 * reference,
+        _ => 0,
+    };
+
+    private static bool IsInlineLevel(string display) => display is "inline" or "inline-block" or "contents";
+
+    private static bool BreaksPage(string value) => value is "page" or "always" or "all" or "left" or "right" or "recto" or "verso";
+
+    private static PdfTextAlignment Alignment(string textAlign) => textAlign switch
+    {
+        "center" => PdfTextAlignment.Center,
+        "right" => PdfTextAlignment.Right,
+        "justify" => PdfTextAlignment.Justify,
+        _ => PdfTextAlignment.Left,
+    };
+
+    private int PageOf(double y) => (int)Math.Floor((y + Epsilon) / _contentHeight);
+
+    private double PdfY(int page, double y) => _pageHeight - _margin.Top - (y - (page * _contentHeight));
+
+    /// <summary>
+    /// Lays out a block box and its content. <paramref name="cellWidth"/>, for a table cell, is the width of its border
+    /// box: the cell has no margins, and its content's margins stay inside it.
+    /// </summary>
+    private Box LayoutBlock(
+        HtmlElement element, CssComputedStyle style, double left, double containingWidth, TextLines lines, string? link,
+        double? cellWidth = null)
+    {
+        if (BreaksPage(style.BreakBefore) && cellWidth is null)
+        {
+            _breakPending = true;
+        }
+
+        TakeBreak();
+        var keeps = style.BreakAfter is "avoid" or "avoid-page" && cellWidth is null && _cellDepth == 0;
+        if (keeps)
+        {
+            _keep ??= TakeSnapshot();
+            _keepDepth++;
+        }
+
+        _cellDepth += cellWidth is null ? 0 : 1;
+        var (padding, border) = (style.Padding, style.BorderWidth);
+        var margin = cellWidth is null ? style.Margin : new CssSides<CssLength>(CssLength.Points(0), CssLength.Points(0), CssLength.Points(0), CssLength.Points(0));
+        var (paddingTop, paddingBottom) = (Resolve(padding.Top, containingWidth), Resolve(padding.Bottom, containingWidth));
+        var horizontal = Resolve(padding.Left, containingWidth) + Resolve(padding.Right, containingWidth) + border.Left + border.Right;
+        var (marginLeft, marginRight) = (Resolve(margin.Left, containingWidth), Resolve(margin.Right, containingWidth));
+        // shortcut: a table without rows (cells of display: table-cell straight in it, say) is laid out as a block.
+        var grid = style.Display is "table" or "inline-table" && BuildGrid(element) is { Rows.Count: > 0 } built ? built : null;
+        double width;
+        if (cellWidth is { } outer)
+        {
+            width = outer - horizontal;
+        }
+        else if (style.Width.Unit == CssUnit.Auto && grid is null)
+        {
+            width = containingWidth - marginLeft - marginRight - horizontal;
+        }
+        else
+        {
+            width = grid is null ? Resolve(style.Width, containingWidth)
+                : TableWidth(grid, style, containingWidth - marginLeft - marginRight - horizontal, containingWidth, horizontal);
+            var spare = containingWidth - width - horizontal - marginLeft - marginRight;
+            // Auto margins share what is left: both centre the box (CSS 2.1, 10.3.3).
+            marginLeft += (margin.Left.Unit, margin.Right.Unit) switch
+            {
+                (CssUnit.Auto, CssUnit.Auto) => Math.Max(0, spare / 2),
+                (CssUnit.Auto, _) => Math.Max(0, spare),
+                _ => 0,
+            };
+        }
+
+        width = Math.Max(0, width);
+        var box = new Box(style, left + marginLeft, width + horizontal, element == _canvasColorSource ? null : style.BackgroundColor);
+        if (box.Paints)
+        {
+            _boxes.Add(box);
+        }
+
+        _open.Add(box);
+
+        AddMargin(Resolve(margin.Top, containingWidth));
+        // shortcut: a caption is laid above the table inside its margins, as wide as the table, whatever caption-side says.
+        foreach (var caption in grid?.Captions ?? [])
+        {
+            LayoutBlock(caption, _styles[caption], box.Left, box.Width, lines, link);
+        }
+
+        _awaitingTop.Add(box);
+        if (border.Top + paddingTop > 0 || cellWidth is not null)
+        {
+            ResolveMargins();
+            _y += border.Top + paddingTop;
+        }
+
+        var contentLeft = box.Left + border.Left + Resolve(padding.Left, containingWidth);
+        var marker = style.Display == "list-item" ? AddMarker(element, style, contentLeft) : null;
+        var contentTop = _y;
+        if (grid is not null)
+        {
+            LayoutTable(grid, contentLeft, width, lines | (TextLines)(int)style.TextDecoration, link);
+        }
+        else
+        {
+            LayoutChildren(element, style, contentLeft, width, lines | (TextLines)(int)style.TextDecoration, link);
+        }
+
+        if (marker is not null && _pendingMarkers.Contains(marker) && Math.Abs(_y - contentTop) < Epsilon)
+        {
+            // An empty item still takes a line for its marker, as in browsers.
+            var strut = Run(style, default);
+            ResolveMargins(strut.LineHeight);
+            PlacePending(_y, StrutAbove(style));
+            _y += strut.LineHeight;
+        }
+
+        var height = style.Height.Unit == CssUnit.Point ? style.Height.Value : (double?)null;
+        if (height is { } fixedHeight)
+        {
+            ResolveMargins();
+            // A cell's or table's height is a least one: its rows do not overflow it.
+            _y = Math.Max(cellWidth is null && grid is null ? 0 : _y, box.Top!.Value + border.Top + paddingTop + fixedHeight);
+        }
+
+        if (border.Bottom + paddingBottom > 0 || height is not null || cellWidth is not null)
+        {
+            ResolveMargins();
+            _y += border.Bottom + paddingBottom;
+        }
+
+        box.Top ??= _y;
+        box.Bottom = _y;
+        _awaitingTop.Remove(box);
+        _open.RemoveAt(_open.Count - 1);
+        if (marker is not null && _pendingMarkers.Contains(marker))
+        {
+            // An item with only blocks without lines in it shows its marker on the line its box starts.
+            PlacePending(box.Top.Value, StrutAbove(style));
+        }
+        Record(element, box.Top.Value);
+        _cellDepth -= cellWidth is null ? 0 : 1;
+        _keepDepth -= keeps ? 1 : 0;
+        AddMargin(Resolve(margin.Bottom, containingWidth));
+        if (BreaksPage(style.BreakAfter) && cellWidth is null)
+        {
+            _breakPending = true;
+        }
+
+        return box;
+    }
+
+    private void LayoutChildren(HtmlElement element, CssComputedStyle style, double left, double width, TextLines lines, string? link)
+    {
+        var inline = new InlineContent();
+        var first = true;
+        void Flush()
+        {
+            if (inline.Runs.Count > 0 && inline.HasContent)
+            {
+                LayoutLines(inline.Runs, style, left, width, first);
+                first = false;
+            }
+
+            inline = new InlineContent();
+        }
+
+        void Block(HtmlElement child, CssComputedStyle childStyle, InlineContext context)
+        {
+            Flush();
+            first = false;
+            LayoutBlock(child, childStyle, left, width, context.Lines, context.Link);
+        }
+
+        foreach (var child in element.Children)
+        {
+            Collect(child, new InlineContext(lines, null, link), () => inline, width, Block, record: true);
+        }
+
+        Flush();
+    }
+
+    /// <summary>
+    /// Adds a node to the inline content <paramref name="inline"/> gives, or hands a block-level element to
+    /// <paramref name="block"/>; <paramref name="width"/> is the containing block's, for images sized in percentages
+    /// (null when measuring). <paramref name="record"/>: whether the ids of inline elements become link targets.
+    /// </summary>
+    private void Collect(
+        HtmlNode node, InlineContext context, Func<InlineContent> inline, double? width,
+        Action<HtmlElement, CssComputedStyle, InlineContext> block, bool record)
+    {
+        if (node is HtmlText text)
+        {
+            var parent = _styles[text.Parent!];
+            inline().AddText(text.Text, parent, Run(parent, context), _fonts.Chain(parent));
+            return;
+        }
+
+        var child = (HtmlElement)node;
+        var childStyle = _styles[child];
+        if (childStyle.Display == "none")
+        {
+            return;
+        }
+
+        if (child.Name == "br")
+        {
+            inline().AddBreak(Run(childStyle, context));
+        }
+        else if (child.Name == "img")
+        {
+            if (record)
+            {
+                _pendingAnchors.Add(child);
+            }
+
+            AddImage(child, childStyle, context, inline(), width);
+        }
+        else if (IsInlineLevel(childStyle.Display))
+        {
+            if (record)
+            {
+                _pendingAnchors.Add(child);
+            }
+
+            var childLink = child.Name is "a" or "area" && child.GetAttribute("href") is { } href ? href : context.Link;
+            var inner = new InlineContext(context.Lines | (TextLines)(int)childStyle.TextDecoration, childStyle.BackgroundColor ?? context.Background, childLink);
+            foreach (var grandchild in child.Children)
+            {
+                Collect(grandchild, inner, inline, width, block, record);
+            }
+        }
+        else
+        {
+            block(child, childStyle, context with { Link = child.Name == "a" && child.GetAttribute("href") is { } blockHref ? blockHref : context.Link });
+        }
+    }
+
+    /// <summary>A run of text in <paramref name="style"/>, its text set later; the font is picked here.</summary>
+    private TextRun Run(CssComputedStyle style, InlineContext context)
+    {
+        var lineHeight = style.LineHeight.Unit == CssUnit.Number ? style.LineHeight.Value * style.FontSize : style.LineHeight.Value;
+        return new(string.Empty, _fonts.Chain(style)[0].Font, style.FontSize, lineHeight, style.Color, context.Lines, context.Background, Link: context.Link);
+    }
+
+    /// <summary>How far above its baseline the strut of a block in <paramref name="style"/> reaches.</summary>
+    private double StrutAbove(CssComputedStyle style)
+    {
+        var strut = Run(style, default);
+        return strut.Ascent + ((strut.LineHeight - strut.Ascent - strut.Descent) / 2);
+    }
+
+    private void LayoutLines(List<TextRun> runs, CssComputedStyle style, double left, double width, bool first)
+    {
+        // A line break that ends the content makes no empty line after it (as a final br, or newline of a pre, does not).
+        if (runs[^1].Text.EndsWith('\n'))
+        {
+            runs[^1] = runs[^1] with { Text = runs[^1].Text[..^1] };
+        }
+
+        var indent = first ? Resolve(style.TextIndent, width) : 0;
+        var strut = Run(style, default);
+        var alignment = Alignment(style.TextAlign);
+        foreach (var line in RichTextLayout.Break(runs, width, indent, strut))
+        {
+            TakeBreak();
+            ResolveMargins(line.Height);
+            PlacePending(_y, line.Above);
+            _texts.Add(new(runs, line, left, _y, width, alignment, first ? indent : 0));
+            first = false;
+            _y += line.Height;
+        }
+    }
+
+    private void AddMargin(double margin)
+    {
+        _positiveMargin = Math.Max(_positiveMargin, margin);
+        _negativeMargin = Math.Min(_negativeMargin, margin);
+    }
+
+    /// <summary>
+    /// Moves below the margins collapsed so far, then to the next page when a line <paramref name="line"/> high would
+    /// cross into it, which places the top of each box waiting for its first content there.
+    /// </summary>
+    private void ResolveMargins(double line = 0)
+    {
+        var after = _y + _positiveMargin + _negativeMargin;
+        _positiveMargin = _negativeMargin = 0;
+        // The page so far: margins that would cross from it into the next are truncated there (CSS Fragmentation 3, 5.2).
+        var pageStart = PageOf(Math.Min(_y, after)) * _contentHeight;
+        var pageEnd = pageStart + _contentHeight;
+        if (after + line > pageEnd + Epsilon && after > pageStart + Epsilon)
+        {
+            _y = KeepWithNext(pageStart, pageEnd, after + line) is { } delta ? after + delta : pageEnd;
+        }
+        else
+        {
+            _y = after;
+        }
+
+        if (_keepDepth == 0)
+        {
+            _keep = null;
+        }
+
+        foreach (var box in _awaitingTop)
+        {
+            box.Top ??= _y;
+        }
+
+        _awaitingTop.Clear();
+    }
+
+    /// <summary>Starts a new page for a forced break, unless at the top of one: the margins before the break are dropped (CSS Fragmentation 3, 5.2).</summary>
+    private void TakeBreak()
+    {
+        if (!_breakPending)
+        {
+            return;
+        }
+
+        _breakPending = false;
+        _positiveMargin = _negativeMargin = 0;
+        _keep = null;
+        var pageStart = PageOf(_y) * _contentHeight;
+        if (_y > pageStart + Epsilon)
+        {
+            _y = pageStart + _contentHeight;
+        }
+    }
+
+    private void DrawBox(PdfCanvas canvas, int page, Box box)
+    {
+        var top = box.Top!.Value;
+        var style = box.Style;
+        if (box.Background is { } background)
+        {
+            Fill(canvas, page, background, "solid", box.Left, top, box.Width, box.Bottom - top);
+        }
+
+        var (width, color, kind) = (style.BorderWidth, style.BorderColor, style.BorderStyle);
+        Fill(canvas, page, color.Top, kind.Top, box.Left, top, box.Width, width.Top);
+        Fill(canvas, page, color.Bottom, kind.Bottom, box.Left, box.Bottom - width.Bottom, box.Width, width.Bottom);
+        Fill(canvas, page, color.Left, kind.Left, box.Left, top, width.Left, box.Bottom - top);
+        Fill(canvas, page, color.Right, kind.Right, box.Left + box.Width - width.Right, top, width.Right, box.Bottom - top);
+    }
+
+    /// <summary>
+    /// Paints the part on <paramref name="page"/> of a rectangle of the column: filled, or for a dashed or dotted border
+    /// side, a dashed line along its length as thick as it is thin.
+    /// </summary>
+    // shortcut: double, groove, ridge, inset and outset borders are painted solid in their colour.
+    private void Fill(PdfCanvas canvas, int page, PdfColor? color, string kind, double x, double top, double width, double height)
+    {
+        var (start, end) = (page * _contentHeight, (page + 1) * _contentHeight);
+        var (from, to) = (Math.Max(top, start), Math.Min(top + height, end));
+        if (color is not { } paint || width <= 0 || to - from <= Epsilon)
+        {
+            return;
+        }
+
+        var (pdfTop, pdfBottom) = (PdfY(page, from), PdfY(page, to));
+        canvas.SaveState();
+        if (kind is "dashed" or "dotted")
+        {
+            var horizontal = width >= height;
+            var thickness = horizontal ? height : width;
+            canvas.SetStrokeColor(paint).SetLineWidth(thickness).SetDash(kind == "dashed" ? [3 * thickness, 3 * thickness] : [thickness, thickness]);
+            if (horizontal)
+            {
+                canvas.MoveTo(x, (pdfTop + pdfBottom) / 2).LineTo(x + width, (pdfTop + pdfBottom) / 2);
+            }
+            else
+            {
+                canvas.MoveTo(x + (width / 2), pdfTop).LineTo(x + (width / 2), pdfBottom);
+            }
+
+            canvas.Stroke();
+        }
+        else
+        {
+            canvas.SetFillColor(paint).Rectangle(x, pdfBottom, width, pdfTop - pdfBottom).Fill();
+        }
+
+        canvas.RestoreState();
+    }
+
+    /// <summary>
+    /// The runs of a block's inline content, its white space processed as <c>white-space</c> says (CSS Text 3, 4):
+    /// collapsed to one space, line breaks kept, or all kept, a kept space being a no-break one where lines may not wrap.
+    /// </summary>
+    private sealed class InlineContent
+    {
+        private bool _afterSpace = true;
+        private int _column;
+
+        public List<TextRun> Runs { get; } = [];
+
+        /// <summary>Whether anything shows: white space that collapses away alone makes no line.</summary>
+        public bool HasContent { get; private set; }
+
+        public void AddImage(TextRun run)
+        {
+            Runs.Add(run);
+            (HasContent, _afterSpace) = (true, false);
+            _column++;
+        }
+
+        public void AddBreak(TextRun run)
+        {
+            Runs.Add(run with { Text = "\n" });
+            (HasContent, _afterSpace, _column) = (true, true, 0);
+        }
+
+        public void AddText(string text, CssComputedStyle style, TextRun run, IReadOnlyList<HtmlFont> fonts)
+        {
+            var mode = style.WhiteSpace;
+            var collapse = mode is "normal" or "nowrap" or "pre-line";
+            var keepBreaks = mode is not ("normal" or "nowrap");
+            var wrap = mode is not ("nowrap" or "pre");
+            var output = new StringBuilder(text.Length);
+            for (var i = 0; i < text.Length; i++)
+            {
+                var c = text[i];
+                if (c == '\n' && keepBreaks)
+                {
+                    output.Append('\n');
+                    (HasContent, _afterSpace, _column) = (true, true, 0);
+                }
+                else if (c is ' ' or '\t' or '\n' or '\r' or '\f')
+                {
+                    if (collapse)
+                    {
+                        if (!_afterSpace)
+                        {
+                            output.Append(wrap ? ' ' : ' ');
+                            _afterSpace = true;
+                            _column++;
+                        }
+
+                        continue;
+                    }
+
+                    // Kept spaces: no-break ones, but where lines wrap, the last of a run is a space a line may break at.
+                    var count = c == '\t' ? 8 - (_column % 8) : 1;
+                    var lastOfRun = i + 1 >= text.Length || text[i + 1] is not (' ' or '\t');
+                    output.Append(' ', count - 1).Append(wrap && lastOfRun ? ' ' : ' ');
+                    (HasContent, _afterSpace) = (true, true);
+                    _column += count;
+                }
+                else
+                {
+                    output.Append(c);
+                    (HasContent, _afterSpace) = (true, false);
+                    _column++;
+                }
+            }
+
+            if (output.Length > 0)
+            {
+                Runs.AddRange(HtmlFonts.Split(output.ToString(), fonts).Select(piece => run with { Text = piece.Text, Font = piece.Font }));
+            }
+        }
+    }
+}

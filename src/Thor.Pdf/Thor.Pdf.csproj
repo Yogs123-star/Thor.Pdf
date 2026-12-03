@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Thor.Pdf</RootNamespace>
+    <AssemblyName>Thor.Pdf</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>true</IsPackable>
+    <PackageId>Thor.Pdf</PackageId>
+    <Description>MIT-licensed PDF library for .NET 10, Native AOT compatible: read PDF files, extract positioned text and search it; create and edit documents, draw text, images and tables, fill and create forms, sign, redact, write PDF/A-2b and convert HTML to PDF.</Description>
+    <PackageTags>pdf;pdf-reader;pdf-writer;text-extraction;search;forms;signature;redaction;pdfa;html-to-pdf;aot;mit</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- Turns on the trim, AOT and single-file analyzers; their warnings fail the build (TreatWarningsAsErrors). -->
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Thor.Pdf.Tests" />
+    <InternalsVisibleTo Include="Thor.Pdf.Benchmarks" />
+  </ItemGroup>
+
+  <!-- Font data is compiled into raw read-only data by Thor.Pdf.Generators: no resource, no parsing at runtime. -->
+  <ItemGroup>
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="ThorPdfFontData" />
+    <AdditionalFiles Include="Resources\glyphlist.txt" ThorPdfFontData="true" />
+    <AdditionalFiles Include="Resources\standard14.txt" ThorPdfFontData="true" />
+    <AdditionalFiles Include="Resources\zapfdingbats.txt" ThorPdfFontData="true" />
+    <AdditionalFiles Include="Resources\CMaps\*" ThorPdfFontData="cmap" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Thor.Pdf.Generators\Thor.Pdf.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+    <None Include="..\..\THIRD_PARTY_NOTICES.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

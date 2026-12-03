@@ -1,0 +1,6 @@
+page 1
+glyph 0 "A" font "TestCID" size 10 whitespace 0 quad 295 690 305 690 305 700 295 700
+glyph 1 "B" font "TestCID" size 10 whitespace 0 quad 295 680 305 680 305 690 295 690
+glyph 2 "C" font "TestCID" size 10 whitespace 0 quad 295 670 305 670 305 680 295 680
+glyph 3 "C" font "TestCID" size 10 whitespace 0 quad 275 690 285 690 285 700 275 700
+glyph 4 "A" font "TestCID" size 10 whitespace 0 quad 275 680 285 680 285 690 275 690

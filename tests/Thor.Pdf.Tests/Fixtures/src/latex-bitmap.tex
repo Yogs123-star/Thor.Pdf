@@ -1,0 +1,16 @@
+% Source of latex-bitmap.pdf, a test fixture of Thor.Pdf. Rebuild with scripts/build_fixtures.py.
+% Without cm-super, pdfTeX draws the EC fonts of T1 as PK bitmaps: Type 3 fonts whose glyphs are named /a<code>,
+% with no ToUnicode. Removing the map line of cmr10 makes the OT1 font a bitmap too; the TS1 bullet is another one.
+\pdfmapline{-cmr10}
+\documentclass[11pt]{article}
+\usepackage[OT1,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,margin=2cm]{geometry}
+\pagestyle{empty}
+\begin{document}
+\noindent Première ligne : « Œuvre » d'été, fin et flou, 1--2 et ``guillemets''.
+
+\noindent{\fontencoding{OT1}\selectfont Second line: ``office'' -- fluffy affinity.}
+
+\noindent Puce : {\fontencoding{TS1}\selectfont\char"88} fin.
+\end{document}

@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- Source of edge-truetype.pdf, a test fixture of Thor.Pdf. Rebuild with scripts/build_fixtures.py, which inlines
+     the DejaVu Sans fonts (Bitstream Vera license) in place of the FONT_* markers. Edge embeds TrueType fonts as
+     Type 0 fonts with CIDFontType2 descendants. Ligatures are off so that every glyph maps to one character. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Relevé</title>
+<style>
+@font-face { font-family: "DV"; font-weight: normal; src: url("FONT_REGULAR") format("truetype"); }
+@font-face { font-family: "DV"; font-weight: bold; src: url("FONT_BOLD") format("truetype"); }
+body { font-family: "DV"; font-size: 14px; margin: 40px; font-variant-ligatures: none; }
+</style>
+</head>
+<body>
+<h1>Relevé de compte n° 2026-12</h1>
+<p>Virement reçu de « Société Générale » : 1 250,00 € le 3 décembre.</p>
+<p>Référence <b>FR76-3000-4000</b>, œuvre, naïve, Ærø, ½ et ‰.</p>
+<p>Ελληνικά : αβγδ — Кириллица : абвгд — Tiếng Việt.</p>
+</body>
+</html>

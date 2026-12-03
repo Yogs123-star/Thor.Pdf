@@ -1,0 +1,42 @@
+query "\x005CS+" regex, context 3
+hit page 1 at 0 length 2 text "Ab" context "Ab C\x2026"
+  rect 72 296 82 316
+  quad 72 296 73 299.6 73 301.6 72 316
+hit page 1 at 3 length 1 text "C" context "Ab C bA\x2026"
+  rect 100 292.5 110 312.5
+  quad 100 292.5 110 292.5 110 312.5 100 312.5
+hit page 1 at 5 length 2 text "bA" context "\x2026C bA C\x2026"
+  rect 72 246 82 266
+  quad 72 249.6 82 246 82 266 72 251.6
+hit page 1 at 8 length 1 text "C" context "\x2026bA C so\x2026"
+  rect 100 242.5 110 262.5
+  quad 100 242.5 110 242.5 110 262.5 100 262.5
+hit page 1 at 10 length 13 text "sotathmhierrd" context "\x2026C sotathmhierrd"
+  rect 72 198 97 208
+  quad 72 198 97 198 97 208 72 208
+query "e" ignoring diacritics
+hit page 1 at 19 length 1 text "e" context "Ab C bA C sotathmhierrd"
+  rect 87 198 92 208
+  quad 87 198 92 198 92 208 87 208
+query "i" default
+hit page 1 at 18 length 1 text "i" context "Ab C bA C sotathmhierrd"
+  rect 82 198 87 208
+  quad 82 198 87 198 87 208 82 208
+query "C bA" across lines
+hit page 1 at 3 length 4 text "C\x000AbA" context "Ab C bA C sotathmhierrd"
+  rect 100 292.5 110 312.5
+  rect 72 246 82 266
+  quad 100 292.5 110 292.5 110 312.5 100 312.5
+  quad 72 249.6 82 246 82 266 72 251.6
+query "bA C" across lines
+hit page 1 at 5 length 4 text "bA\x000AC" context "Ab C bA C sotathmhierrd"
+  rect 72 246 82 266
+  rect 100 242.5 110 262.5
+  quad 72 249.6 82 246 82 266 72 251.6
+  quad 100 242.5 110 242.5 110 262.5 100 262.5
+query "C sotathmhierrd" across lines
+hit page 1 at 8 length 15 text "C\x000Asotathmhierrd" context "Ab C bA C sotathmhierrd"
+  rect 100 242.5 110 262.5
+  rect 72 198 97 208
+  quad 100 242.5 110 242.5 110 262.5 100 262.5
+  quad 72 198 97 198 97 208 72 208

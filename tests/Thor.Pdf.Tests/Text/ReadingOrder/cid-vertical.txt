@@ -1,0 +1,12 @@
+page 1
+text "ABC\x000ACA"
+map 0 1 2 -1 3 4
+glyph-order 0 1 2 3 4
+glyph-lines 0 0 0 1 1
+line 0 start 0 box 295 670 305 700 text "ABC"
+  glyph 0 "A" box 295 690 305 700
+  glyph 1 "B" box 295 680 305 690
+  glyph 2 "C" box 295 670 305 680
+line 1 start 4 box 275 680 285 700 text "CA"
+  glyph 3 "C" box 275 690 285 700
+  glyph 4 "A" box 275 680 285 690

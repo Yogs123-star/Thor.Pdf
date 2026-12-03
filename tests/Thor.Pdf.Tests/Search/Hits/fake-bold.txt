@@ -1,0 +1,108 @@
+query "\x005CS+" regex, context 3
+hit page 1 at 0 length 4 text "Bold" context "Bold He\x2026"
+  rect 72 698 92 708
+  quad 72 698 92 698 92 708 72 708
+hit page 1 at 5 length 7 text "Heading" context "\x2026ld Heading  l\x2026"
+  rect 72 678 107 688
+  quad 72 678 107 678 107 688 72 688
+hit page 1 at 14 length 4 text "line" context "\x2026g  line Ot\x2026"
+  rect 112 678 132 688
+  quad 112 678 132 678 132 688 112 688
+hit page 1 at 19 length 5 text "Other" context "\x2026ne Other W\x2026"
+  rect 72 658 97 668
+  quad 72 658 97 658 97 668 72 668
+hit page 1 at 25 length 1 text "W" context "\x2026er W Q\x2026"
+  rect 79.9 638 84.9 648
+  quad 79.9 638 84.9 638 84.9 648 79.9 648
+hit page 1 at 27 length 1 text "Q" context "\x2026W Q ZZ\x2026"
+  rect 100 613.9 105 623.9
+  quad 100 613.9 105 613.9 105 623.9 100 623.9
+hit page 1 at 29 length 2 text "ZZ" context "\x2026Q ZZ AB\x2026"
+  rect 72 598 79.5 608
+  quad 72 598 79.5 598 79.5 608 72 608
+hit page 1 at 32 length 2 text "AB" context "\x2026ZZ AB M\x2026"
+  rect 72 578 77 588
+  quad 72 578 77 578 77 588 72 588
+hit page 1 at 35 length 1 text "M" context "\x2026AB M a\x2026"
+  rect 100 492 120 532
+  quad 100 492 120 492 120 532 100 532
+hit page 1 at 37 length 1 text "a" context "\x2026M a  b\x2026"
+  rect 72 418 77 428
+  quad 72 418 77 418 77 428 72 428
+hit page 1 at 40 length 1 text "b" context "\x2026a  b Ro\x2026"
+  rect 82 418 87 428
+  quad 82 418 87 418 87 428 82 428
+hit page 1 at 42 length 3 text "Rot" context "\x2026b Rot"
+  rect 292 300 302 315
+  quad 302 300 302 315 292 315 292 300
+query "e" ignoring diacritics
+hit page 1 at 6 length 1 text "e" context "Bold Heading  line Other W Q ZZ AB M a  b Rot"
+  rect 77 678 82 688
+  quad 77 678 82 678 82 688 77 688
+hit page 1 at 17 length 1 text "e" context "Bold Heading  line Other W Q ZZ AB M a  b Rot"
+  rect 127 678 132 688
+  quad 127 678 132 678 132 688 127 688
+hit page 1 at 22 length 1 text "e" context "Bold Heading  line Other W Q ZZ AB M a  b Rot"
+  rect 87 658 92 668
+  quad 87 658 92 658 92 668 87 668
+query "i" default
+hit page 1 at 9 length 1 text "i" context "Bold Heading  line Other W Q ZZ AB M a  b Rot"
+  rect 92 678 97 688
+  quad 92 678 97 678 97 688 92 688
+hit page 1 at 15 length 1 text "i" context "Bold Heading  line Other W Q ZZ AB M a  b Rot"
+  rect 117 678 122 688
+  quad 117 678 122 678 122 688 117 688
+query "Bold Heading" across lines
+hit page 1 at 0 length 12 text "Bold\x000AHeading" context "Bold Heading  line Other W Q ZZ AB M a  b Rot"
+  rect 72 698 92 708
+  rect 72 678 107 688
+  quad 72 698 92 698 92 708 72 708
+  quad 72 678 107 678 107 688 72 688
+query "line Other" across lines
+hit page 1 at 14 length 10 text "line\x000AOther" context "Bold Heading  line Other W Q ZZ AB M a  b Rot"
+  rect 112 678 132 688
+  rect 72 658 97 668
+  quad 112 678 132 678 132 688 112 688
+  quad 72 658 97 658 97 668 72 668
+query "Other W" across lines
+hit page 1 at 19 length 7 text "Other\x000AW" context "Bold Heading  line Other W Q ZZ AB M a  b Rot"
+  rect 72 658 97 668
+  rect 79.9 638 84.9 648
+  quad 72 658 97 658 97 668 72 668
+  quad 79.9 638 84.9 638 84.9 648 79.9 648
+query "W Q" across lines
+hit page 1 at 25 length 3 text "W\x000AQ" context "Bold Heading  line Other W Q ZZ AB M a  b Rot"
+  rect 79.9 638 84.9 648
+  rect 100 613.9 105 623.9
+  quad 79.9 638 84.9 638 84.9 648 79.9 648
+  quad 100 613.9 105 613.9 105 623.9 100 623.9
+query "Q ZZ" across lines
+hit page 1 at 27 length 4 text "Q\x000AZZ" context "Bold Heading  line Other W Q ZZ AB M a  b Rot"
+  rect 100 613.9 105 623.9
+  rect 72 598 79.5 608
+  quad 100 613.9 105 613.9 105 623.9 100 623.9
+  quad 72 598 79.5 598 79.5 608 72 608
+query "ZZ AB" across lines
+hit page 1 at 29 length 5 text "ZZ\x000AAB" context "Bold Heading  line Other W Q ZZ AB M a  b Rot"
+  rect 72 598 79.5 608
+  rect 72 578 77 588
+  quad 72 598 79.5 598 79.5 608 72 608
+  quad 72 578 77 578 77 588 72 588
+query "AB M" across lines
+hit page 1 at 32 length 4 text "AB\x000AM" context "Bold Heading  line Other W Q ZZ AB M a  b Rot"
+  rect 72 578 77 588
+  rect 100 492 120 532
+  quad 72 578 77 578 77 588 72 588
+  quad 100 492 120 492 120 532 100 532
+query "M a" across lines
+hit page 1 at 35 length 3 text "M\x000Aa" context "Bold Heading  line Other W Q ZZ AB M a  b Rot"
+  rect 100 492 120 532
+  rect 72 418 77 428
+  quad 100 492 120 492 120 532 100 532
+  quad 72 418 77 418 77 428 72 428
+query "b Rot" across lines
+hit page 1 at 40 length 5 text "b\x000ARot" context "Bold Heading  line Other W Q ZZ AB M a  b Rot"
+  rect 82 418 87 428
+  rect 292 300 302 315
+  quad 82 418 87 418 87 428 82 428
+  quad 302 300 302 315 292 315 292 300

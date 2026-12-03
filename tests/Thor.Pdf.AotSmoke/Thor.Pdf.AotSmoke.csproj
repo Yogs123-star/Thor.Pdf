@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Publishing checks that Thor.Pdf trims and compiles ahead of time without warnings (every trim and AOT warning is
+    an error here), and the published program exercises writing, drawing, reading and HTML conversion: it exits with 0
+    when the round trip gives the expected text.
+
+    dotnet publish tests/Thor.Pdf.AotSmoke -c Release
+      A trimmed, self-contained program (ILLink's trim analysis), which needs nothing beyond the .NET SDK.
+    dotnet publish tests/Thor.Pdf.AotSmoke -c Release -p:AotSmokeNative=true
+      Native AOT (ILC's trim and AOT analysis), which also needs the MSVC linker and the Windows SDK. Opt-in, so that
+      building the solution does not pull the ILCompiler package.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <PublishAot Condition="'$(AotSmokeNative)' == 'true'">true</PublishAot>
+    <PublishTrimmed Condition="'$(AotSmokeNative)' != 'true'">true</PublishTrimmed>
+    <SelfContained Condition="'$(AotSmokeNative)' != 'true'">true</SelfContained>
+    <!-- One warning per problem, not one per assembly, so a regression names its cause. -->
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <NoWarn>$(NoWarn);CA1303</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Thor.Pdf\Thor.Pdf.csproj" />
+  </ItemGroup>
+
+</Project>

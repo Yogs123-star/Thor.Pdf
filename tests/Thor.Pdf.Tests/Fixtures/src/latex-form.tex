@@ -1,0 +1,51 @@
+% Source of latex-form.pdf, a test fixture of Thor.Pdf. Rebuild with scripts/build_fixtures.py.
+% An AcroForm written with pdfTeX primitives, laid out as Acrobat lays its forms out: /DR with /Helv (WinAnsiEncoding)
+% and /ZaDb, a field tree with a parent "personne" holding "nom" and "prenom" (inherited /FT and /DA), a text field with
+% a value and centred, a multiline one, a comb one, a read-only one, a check box and a radio group with their
+% appearances, a combo box and a list box. Text and choice fields have no appearance: filling them must make one.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a5paper,margin=2cm]{geometry}
+\pagestyle{empty}
+\pdfcompresslevel=0
+\pdfobjcompresslevel=0
+\begin{document}
+\immediate\pdfobj{<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>}
+\edef\helv{\the\pdflastobj\space 0 R}
+\immediate\pdfobj{<< /Type /Font /Subtype /Type1 /BaseFont /ZapfDingbats >>}
+\edef\zadb{\the\pdflastobj\space 0 R}
+% Appearances of the check box and radio buttons: a ZapfDingbats check mark or bullet when on, an empty box when off.
+\immediate\pdfobj stream attr {/Type /XObject /Subtype /Form /BBox [0 0 12 12] /Resources << /Font << /ZaDb \zadb\space >> >>}
+  {/Tx BMC q BT /ZaDb 10 Tf 0 g 1.5 2.5 Td (4) Tj ET Q EMC}
+\edef\checkon{\the\pdflastobj\space 0 R}
+\immediate\pdfobj stream attr {/Type /XObject /Subtype /Form /BBox [0 0 12 12] /Resources << /Font << /ZaDb \zadb\space >> >>}
+  {/Tx BMC q BT /ZaDb 8 Tf 0 g 2.3 3.2 Td (l) Tj ET Q EMC}
+\edef\radioon{\the\pdflastobj\space 0 R}
+\immediate\pdfobj stream attr {/Type /XObject /Subtype /Form /BBox [0 0 12 12]} {/Tx BMC EMC}
+\edef\off{\the\pdflastobj\space 0 R}
+\pdfobj reserveobjnum \edef\personneN{\the\pdflastobj}\edef\personne{\personneN\space 0 R}
+\pdfobj reserveobjnum \edef\tailleN{\the\pdflastobj}\edef\taille{\tailleN\space 0 R}
+\def\kidsP{}\def\kidsT{}\def\fields{}
+% \field{label}{width}{height}{entries}: a label, then a widget box of that size whose dictionary has the entries.
+\newcommand{\field}[4]{\noindent\makebox[2.6cm][l]{\rule{0pt}{#3}#1}\pdfannot width #2 height #3 depth 0pt {/Subtype /Widget /F 4 #4}%
+  \hspace*{#2}\par\medskip}
+\field{Nom :}{6cm}{14pt}{/Parent \personne\space /T (nom) /MK << /BC [0 0 0] >>}\edef\kidsP{\kidsP\space\the\pdflastannot\space 0 R}
+\field{Pr\'enom :}{6cm}{14pt}{/Parent \personne\space /T (prenom) /V (Jean)}\edef\kidsP{\kidsP\space\the\pdflastannot\space 0 R}
+\field{Ville :}{6cm}{14pt}{/FT /Tx /T (ville) /Q 1 /DA (/Helv 9 Tf 0 0 1 rg) /V (Lyon) /MK << /BG [0.9 0.9 0.9] >>}\edef\fields{\fields\space\the\pdflastannot\space 0 R}
+\field{Notes :}{8cm}{2cm}{/FT /Tx /T (notes) /Ff 4096 /DA (/Helv 0 Tf 0 g)}\edef\fields{\fields\space\the\pdflastannot\space 0 R}
+\field{Code :}{3cm}{14pt}{/FT /Tx /T (code) /Ff 16777216 /MaxLen 5}\edef\fields{\fields\space\the\pdflastannot\space 0 R}
+\field{Fig\'e :}{6cm}{14pt}{/FT /Tx /T (fige) /Ff 1 /V (Fixe)}\edef\fields{\fields\space\the\pdflastannot\space 0 R}
+\field{Accord :}{12pt}{12pt}{/FT /Btn /T (accord) /V /Off /AS /Off /DA (/ZaDb 0 Tf 0 g) /MK << /CA (4) /BC [0 0 0] >> /AP << /N << /Yes \checkon\space /Off \off\space >> >>}\edef\fields{\fields\space\the\pdflastannot\space 0 R}
+\noindent\makebox[2.6cm][l]{Taille :}%
+\pdfannot width 12pt height 12pt depth 0pt {/Subtype /Widget /F 4 /Parent \taille\space /AS /Off /MK << /CA (l) >> /AP << /N << /S \radioon\space /Off \off\space >> >>}\edef\kidsT{\kidsT\space\the\pdflastannot\space 0 R}\hspace*{12pt} S\quad
+\pdfannot width 12pt height 12pt depth 0pt {/Subtype /Widget /F 4 /Parent \taille\space /AS /M /MK << /CA (l) >> /AP << /N << /M \radioon\space /Off \off\space >> >>}\edef\kidsT{\kidsT\space\the\pdflastannot\space 0 R}\hspace*{12pt} M\quad
+\pdfannot width 12pt height 12pt depth 0pt {/Subtype /Widget /F 4 /Parent \taille\space /AS /Off /MK << /CA (l) >> /AP << /N << /L \radioon\space /Off \off\space >> >>}\edef\kidsT{\kidsT\space\the\pdflastannot\space 0 R}\hspace*{12pt} L\par\medskip
+\field{Pays :}{4cm}{14pt}{/FT /Ch /T (pays) /Ff 131072 /Opt [(France) (Belgique) (Suisse)] /V (France)}\edef\fields{\fields\space\the\pdflastannot\space 0 R}
+\field{Langue :}{4cm}{1.5cm}{/FT /Ch /T (langue) /Opt [[(fr) (Fran\string\347ais)] [(en) (Anglais)] [(de) (Allemand)]]}\edef\fields{\fields\space\the\pdflastannot\space 0 R}
+\immediate\pdfobj useobjnum \personneN {<< /FT /Tx /T (personne) /DA (/Helv 10 Tf 0 g) /Kids [\kidsP] >>}
+\immediate\pdfobj useobjnum \tailleN {<< /FT /Btn /Ff 49152 /T (taille) /V /M /Kids [\kidsT] >>}
+\immediate\pdfobj {<< /Fields [\personne\space\taille\space\fields] /DR << /Font << /Helv \helv\space /ZaDb \zadb\space >> >> /DA (/Helv 0 Tf 0 g) >>}
+\pdfcatalog{/AcroForm \the\pdflastobj\space 0 R}
+\end{document}

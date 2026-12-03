@@ -1,0 +1,39 @@
+page 1 fonts "Helvetica" "Unnamed" "TestMono" "TestMono"
+glyph 0 "H" font 0 size 12 space 3.3360000000000003 whitespace 0 quad 100 697.516 108.664 697.516 108.664 708.616 100 708.616 baseline 100 700 108.664 700 direction 1 0
+glyph 1 "e" font 0 size 12 space 3.3360000000000003 whitespace 0 quad 108.664 697.516 115.336 697.516 115.336 708.616 108.664 708.616 baseline 108.664 700 115.336 700 direction 1 0
+glyph 2 "l" font 0 size 12 space 3.3360000000000003 whitespace 0 quad 115.336 697.516 118 697.516 118 708.616 115.336 708.616 baseline 115.336 700 118 700 direction 1 0
+glyph 3 "l" font 0 size 12 space 3.3360000000000003 whitespace 0 quad 118 697.516 120.664 697.516 120.664 708.616 118 708.616 baseline 118 700 120.664 700 direction 1 0
+glyph 4 "o" font 0 size 12 space 3.3360000000000003 whitespace 0 quad 120.664 697.516 127.336 697.516 127.336 708.616 120.664 708.616 baseline 120.664 700 127.336 700 direction 1 0
+glyph 5 "A" font 1 size 10 space 2.5 whitespace 0 quad 72 678 77 678 77 688 72 688 baseline 72 680 77 680 direction 1 0
+glyph 6 "B" font 1 size 10 space 2.5 whitespace 0 quad 77 678 82 678 82 688 77 688 baseline 77 680 82 680 direction 1 0
+glyph 7 "I" font 2 size 10 space 5 whitespace 0 quad 72 658 77 658 77 668 72 668 baseline 72 660 77 660 direction 1 0
+glyph 8 "t" font 2 size 10 space 5 whitespace 0 quad 77 658 82 658 82 668 77 668 baseline 77 660 82 660 direction 1 0
+glyph 9 "\x2019" font 2 size 10 space 5 whitespace 0 quad 82 658 87 658 87 668 82 668 baseline 82 660 87 660 direction 1 0
+glyph 10 "s" font 2 size 10 space 5 whitespace 0 quad 87 658 92 658 92 668 87 668 baseline 87 660 92 660 direction 1 0
+glyph 11 "L" font 3 size 10 space 5 whitespace 0 quad 72 638 77 638 77 648 72 648 baseline 72 640 77 640 direction 1 0
+glyph 12 "'" font 3 size 10 space 5 whitespace 0 quad 77 638 82 638 82 648 77 648 baseline 77 640 82 640 direction 1 0
+glyph 13 "\x00E9" font 3 size 10 space 5 whitespace 0 quad 82 638 87 638 87 648 82 648 baseline 82 640 87 640 direction 1 0
+glyph 14 "c" font 3 size 10 space 5 whitespace 0 quad 87 638 92 638 92 648 87 648 baseline 87 640 92 640 direction 1 0
+glyph 15 "o" font 3 size 10 space 5 whitespace 0 quad 92 638 97 638 97 648 92 648 baseline 92 640 97 640 direction 1 0
+glyph 16 "l" font 3 size 10 space 5 whitespace 0 quad 97 638 102 638 102 648 97 648 baseline 97 640 102 640 direction 1 0
+glyph 17 "e" font 3 size 10 space 5 whitespace 0 quad 102 638 107 638 107 648 102 648 baseline 102 640 107 640 direction 1 0
+glyph 18 " " font 3 size 10 space 5 whitespace 1 quad 107 638 112 638 112 648 107 648 baseline 107 640 112 640 direction 1 0
+glyph 19 "\x20AC" font 3 size 10 space 5 whitespace 0 quad 112 638 117 638 117 648 112 648 baseline 112 640 117 640 direction 1 0
+page 2 fonts "TestMono"
+glyph 0 "fi" font 0 size 10 space 5 whitespace 0 quad 72 698 77 698 77 708 72 708 baseline 72 700 77 700 direction 1 0
+glyph 1 "n" font 0 size 10 space 5 whitespace 0 quad 77 698 82 698 82 708 77 708 baseline 77 700 82 700 direction 1 0
+glyph 2 "a" font 0 size 10 space 5 whitespace 0 quad 82 698 87 698 87 708 82 708 baseline 82 700 87 700 direction 1 0
+glyph 3 "l" font 0 size 10 space 5 whitespace 0 quad 87 698 92 698 92 708 87 708 baseline 87 700 92 700 direction 1 0
+glyph 4 "o" font 0 size 10 space 5 whitespace 0 quad 72 678 77 678 77 688 72 688 baseline 72 680 77 680 direction 1 0
+glyph 5 "k" font 0 size 10 space 5 whitespace 0 quad 77 678 82 678 82 688 77 688 baseline 77 680 82 680 direction 1 0
+page 3 fonts "Fallback"
+glyph 0 "S" font 0 size 10 space 2.5 whitespace 0 quad 72 697.5 77 697.5 77 707.5 72 707.5 baseline 72 700 77 700 direction 1 0
+glyph 1 "t" font 0 size 10 space 2.5 whitespace 0 quad 77 697.5 82 697.5 82 707.5 77 707.5 baseline 77 700 82 700 direction 1 0
+glyph 2 "i" font 0 size 10 space 2.5 whitespace 0 quad 82 697.5 87 697.5 87 707.5 82 707.5 baseline 82 700 87 700 direction 1 0
+glyph 3 "l" font 0 size 10 space 2.5 whitespace 0 quad 87 697.5 92 697.5 92 707.5 87 707.5 baseline 87 700 92 700 direction 1 0
+glyph 4 "l" font 0 size 10 space 2.5 whitespace 0 quad 92 697.5 97 697.5 97 707.5 92 707.5 baseline 92 700 97 700 direction 1 0
+glyph 5 " " font 0 size 10 space 2.5 whitespace 1 quad 97 697.5 102 697.5 102 707.5 97 707.5 baseline 97 700 102 700 direction 1 0
+glyph 6 "h" font 0 size 10 space 2.5 whitespace 0 quad 102 697.5 107 697.5 107 707.5 102 707.5 baseline 102 700 107 700 direction 1 0
+glyph 7 "e" font 0 size 10 space 2.5 whitespace 0 quad 107 697.5 112 697.5 112 707.5 107 707.5 baseline 107 700 112 700 direction 1 0
+glyph 8 "r" font 0 size 10 space 2.5 whitespace 0 quad 112 697.5 117 697.5 117 707.5 112 707.5 baseline 112 700 117 700 direction 1 0
+glyph 9 "e" font 0 size 10 space 2.5 whitespace 0 quad 117 697.5 122 697.5 122 707.5 117 707.5 baseline 117 700 122 700 direction 1 0

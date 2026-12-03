@@ -1,0 +1,1143 @@
+page 1
+glyph 82 "m" font "TestMono" size 10 whitespace 0 quad 468 500 468 495 478 495 478 500
+glyph 83 "i" font "TestMono" size 10 whitespace 0 quad 468 495 468 490 478 490 478 495
+glyph 84 "n" font "TestMono" size 10 whitespace 0 quad 468 490 468 485 478 485 478 490
+glyph 85 "u" font "TestMono" size 10 whitespace 0 quad 468 485 468 480 478 480 478 485
+glyph 86 "s" font "TestMono" size 10 whitespace 0 quad 468 480 468 475 478 475 478 480
+glyph 87 " " font "TestMono" size 10 whitespace 1 quad 468 475 468 470 478 470 478 475
+glyph 88 "z" font "TestMono" size 10 whitespace 0 quad 468 470 468 465 478 465 478 470
+glyph 89 "e" font "TestMono" size 10 whitespace 0 quad 468 465 468 460 478 460 478 465
+glyph 90 "r" font "TestMono" size 10 whitespace 0 quad 468 460 468 455 478 455 478 460
+glyph 91 "o" font "TestMono" size 10 whitespace 0 quad 468 455 468 450 478 450 478 455
+glyph 92 " " font "TestMono" size 10 whitespace 1 quad 468 450 468 445 478 445 478 450
+glyph 93 "d" font "TestMono" size 10 whitespace 0 quad 468 445 468 440 478 440 478 445
+glyph 94 "n" font "TestMono" size 10 whitespace 0 quad 468 440 468 435 478 435 478 440
+glyph 53 "p" font "TestMono" size 10 whitespace 0 quad 452 520 452 515 442 515 442 520
+glyph 54 "l" font "TestMono" size 10 whitespace 0 quad 452 515 452 510 442 510 442 515
+glyph 55 "a" font "TestMono" size 10 whitespace 0 quad 452 510 452 505 442 505 442 510
+glyph 56 "i" font "TestMono" size 10 whitespace 0 quad 452 505 452 500 442 500 442 505
+glyph 57 "n" font "TestMono" size 10 whitespace 0 quad 452 500 452 495 442 495 442 500
+glyph 65 "m" font "TestMono" size 10 whitespace 0 quad 452 500 452 495 442 495 442 500
+glyph 58 " " font "TestMono" size 10 whitespace 1 quad 452 495 452 490 442 490 442 495
+glyph 66 "i" font "TestMono" size 10 whitespace 0 quad 452 495 452 490 442 490 442 495
+glyph 59 "m" font "TestMono" size 10 whitespace 0 quad 452 490 452 485 442 485 442 490
+glyph 67 "n" font "TestMono" size 10 whitespace 0 quad 452 490 452 485 442 485 442 490
+glyph 60 "i" font "TestMono" size 10 whitespace 0 quad 452 485 452 480 442 480 442 485
+glyph 68 "u" font "TestMono" size 10 whitespace 0 quad 452 485 452 480 442 480 442 485
+glyph 61 "r" font "TestMono" size 10 whitespace 0 quad 452 480 452 475 442 475 442 480
+glyph 69 "s" font "TestMono" size 10 whitespace 0 quad 452 480 452 475 442 475 442 480
+glyph 62 "r" font "TestMono" size 10 whitespace 0 quad 452 475 452 470 442 470 442 475
+glyph 70 " " font "TestMono" size 10 whitespace 1 quad 452 475 452 470 442 470 442 475
+glyph 63 "o" font "TestMono" size 10 whitespace 0 quad 452 470 452 465 442 465 442 470
+glyph 71 "z" font "TestMono" size 10 whitespace 0 quad 452 470 452 465 442 465 442 470
+glyph 64 "r" font "TestMono" size 10 whitespace 0 quad 452 465 452 460 442 460 442 465
+glyph 72 "e" font "TestMono" size 10 whitespace 0 quad 452 465 452 460 442 460 442 465
+glyph 73 "r" font "TestMono" size 10 whitespace 0 quad 452 460 452 455 442 455 442 460
+glyph 74 "o" font "TestMono" size 10 whitespace 0 quad 452 455 452 450 442 450 442 455
+glyph 75 " " font "TestMono" size 10 whitespace 1 quad 452 450 452 445 442 445 442 450
+glyph 76 "m" font "TestMono" size 10 whitespace 0 quad 452 445 452 440 442 440 442 445
+glyph 77 "i" font "TestMono" size 10 whitespace 0 quad 452 440 452 435 442 435 442 440
+glyph 78 "r" font "TestMono" size 10 whitespace 0 quad 452 435 452 430 442 430 442 435
+glyph 79 "r" font "TestMono" size 10 whitespace 0 quad 452 430 452 425 442 425 442 430
+glyph 80 "o" font "TestMono" size 10 whitespace 0 quad 452 425 452 420 442 420 442 425
+glyph 81 "r" font "TestMono" size 10 whitespace 0 quad 452 420 452 415 442 415 442 420
+glyph 95 "f" font "TestMono" size 10 whitespace 0 quad 202 400 202 395 192 395 192 400
+glyph 96 "i" font "TestMono" size 10 whitespace 0 quad 202 395 202 390 192 390 192 395
+glyph 97 "r" font "TestMono" size 10 whitespace 0 quad 202 390 202 385 192 385 192 390
+glyph 98 "s" font "TestMono" size 10 whitespace 0 quad 202 385 202 380 192 380 192 385
+glyph 99 "t" font "TestMono" size 10 whitespace 0 quad 202 380 202 375 192 375 192 380
+glyph 100 " " font "TestMono" size 10 whitespace 1 quad 202 375 202 370 192 370 192 375
+glyph 101 "a" font "TestMono" size 10 whitespace 0 quad 202 370 202 365 192 365 192 370
+glyph 102 "d" font "TestMono" size 10 whitespace 0 quad 202 365 202 360 192 360 192 365
+glyph 103 "v" font "TestMono" size 10 whitespace 0 quad 202 360 202 355 192 355 192 360
+glyph 104 "a" font "TestMono" size 10 whitespace 0 quad 202 355 202 350 192 350 192 355
+glyph 105 "n" font "TestMono" size 10 whitespace 0 quad 202 350 202 345 192 345 192 350
+glyph 106 "c" font "TestMono" size 10 whitespace 0 quad 202 345 202 340 192 340 192 345
+glyph 107 "e" font "TestMono" size 10 whitespace 0 quad 202 340 202 335 192 335 192 340
+glyph 108 " " font "TestMono" size 10 whitespace 1 quad 202 335 202 330 192 330 192 335
+glyph 109 "f" font "TestMono" size 10 whitespace 0 quad 202 330 202 325 192 325 192 330
+glyph 110 "l" font "TestMono" size 10 whitespace 0 quad 202 325 202 320 192 320 192 325
+glyph 111 "i" font "TestMono" size 10 whitespace 0 quad 202 320 202 315 192 315 192 320
+glyph 112 "p" font "TestMono" size 10 whitespace 0 quad 202 315 202 310 192 310 192 315
+glyph 113 "s" font "TestMono" size 10 whitespace 0 quad 202 310 202 305 192 305 192 310
+glyph 0 "m" font "TestMono" size 10 whitespace 0 quad 72 698 77 698 77 708 72 708
+glyph 1 "i" font "TestMono" size 10 whitespace 0 quad 77 698 82 698 82 708 77 708
+glyph 2 "n" font "TestMono" size 10 whitespace 0 quad 82 698 87 698 87 708 82 708
+glyph 3 "u" font "TestMono" size 10 whitespace 0 quad 87 698 92 698 92 708 87 708
+glyph 4 "s" font "TestMono" size 10 whitespace 0 quad 92 698 97 698 97 708 92 708
+glyph 5 " " font "TestMono" size 10 whitespace 1 quad 97 698 102 698 102 708 97 708
+glyph 6 "z" font "TestMono" size 10 whitespace 0 quad 102 698 107 698 107 708 102 708
+glyph 7 "e" font "TestMono" size 10 whitespace 0 quad 107 698 112 698 112 708 107 708
+glyph 8 "r" font "TestMono" size 10 whitespace 0 quad 112 698 117 698 117 708 112 708
+glyph 9 "o" font "TestMono" size 10 whitespace 0 quad 117 698 122 698 122 708 117 708
+glyph 10 " " font "TestMono" size 10 whitespace 1 quad 122 698 127 698 127 708 122 708
+glyph 11 "f" font "TestMono" size 10 whitespace 0 quad 127 698 132 698 132 708 127 708
+glyph 12 "l" font "TestMono" size 10 whitespace 0 quad 132 698 137 698 137 708 132 708
+glyph 13 "a" font "TestMono" size 10 whitespace 0 quad 137 698 142 698 142 708 137 708
+glyph 14 "t" font "TestMono" size 10 whitespace 0 quad 142 698 147 698 147 708 142 708
+glyph 138 "s" font "TestMono" size 10.44030650891055 whitespace 0 quad 71.4 598 76.4 598 79.4 608 74.4 608
+glyph 139 "k" font "TestMono" size 10.44030650891055 whitespace 0 quad 76.4 598 81.4 598 84.4 608 79.4 608
+glyph 140 "e" font "TestMono" size 10.44030650891055 whitespace 0 quad 81.4 598 86.4 598 89.4 608 84.4 608
+glyph 141 "w" font "TestMono" size 10.44030650891055 whitespace 0 quad 86.4 598 91.4 598 94.4 608 89.4 608
+glyph 142 "e" font "TestMono" size 10.44030650891055 whitespace 0 quad 91.4 598 96.4 598 99.4 608 94.4 608
+glyph 143 "d" font "TestMono" size 10.44030650891055 whitespace 0 quad 96.4 598 101.4 598 104.4 608 99.4 608
+glyph 144 " " font "TestMono" size 10.44030650891055 whitespace 1 quad 101.4 598 106.4 598 109.4 608 104.4 608
+glyph 145 "i" font "TestMono" size 10.44030650891055 whitespace 0 quad 106.4 598 111.4 598 114.4 608 109.4 608
+glyph 146 "t" font "TestMono" size 10.44030650891055 whitespace 0 quad 111.4 598 116.4 598 119.4 608 114.4 608
+glyph 147 "a" font "TestMono" size 10.44030650891055 whitespace 0 quad 116.4 598 121.4 598 124.4 608 119.4 608
+glyph 148 "l" font "TestMono" size 10.44030650891055 whitespace 0 quad 121.4 598 126.4 598 129.4 608 124.4 608
+glyph 149 "i" font "TestMono" size 10.44030650891055 whitespace 0 quad 126.4 598 131.4 598 134.4 608 129.4 608
+glyph 150 "c" font "TestMono" size 10.44030650891055 whitespace 0 quad 131.4 598 136.4 598 139.4 608 134.4 608
+glyph 161 "s" font "TestMono" size 5 whitespace 0 quad 72 559 82 559 82 564 72 564
+glyph 162 "t" font "TestMono" size 5 whitespace 0 quad 82 559 92 559 92 564 82 564
+glyph 163 "r" font "TestMono" size 5 whitespace 0 quad 92 559 102 559 102 564 92 564
+glyph 164 "e" font "TestMono" size 5 whitespace 0 quad 102 559 112 559 112 564 102 564
+glyph 165 "t" font "TestMono" size 5 whitespace 0 quad 112 559 122 559 122 564 112 564
+glyph 166 "c" font "TestMono" size 5 whitespace 0 quad 122 559 132 559 132 564 122 564
+glyph 167 "h" font "TestMono" size 5 whitespace 0 quad 132 559 142 559 142 564 132 564
+glyph 168 "e" font "TestMono" size 5 whitespace 0 quad 142 559 152 559 152 564 142 564
+glyph 169 "d" font "TestMono" size 5 whitespace 0 quad 152 559 162 559 162 564 152 564
+glyph 180 "h" font "TestMono" size 10 whitespace 0 quad 72 498 77 498 77 508 72 508
+glyph 181 "a" font "TestMono" size 10 whitespace 0 quad 77 498 82 498 82 508 77 508
+glyph 182 "l" font "TestMono" size 10 whitespace 0 quad 82 498 87 498 87 508 82 508
+glyph 183 "f" font "TestMono" size 10 whitespace 0 quad 87 498 92 498 92 508 87 508
+glyph 184 " " font "TestMono" size 10 whitespace 1 quad 92 498 97 498 97 508 92 508
+glyph 185 "s" font "TestMono" size 10 whitespace 0 quad 97 498 102 498 102 508 97 508
+glyph 186 "c" font "TestMono" size 10 whitespace 0 quad 102 498 107 498 107 508 102 508
+glyph 187 "a" font "TestMono" size 10 whitespace 0 quad 107 498 112 498 112 508 107 508
+glyph 188 "l" font "TestMono" size 10 whitespace 0 quad 112 498 117 498 117 508 112 508
+glyph 189 "e" font "TestMono" size 10 whitespace 0 quad 117 498 122 498 122 508 117 508
+glyph 127 "z" font "TestMono" size 10 whitespace 0 quad 0 -2 5 -2 5 8 0 8
+glyph 128 "e" font "TestMono" size 10 whitespace 0 quad 5 -2 10 -2 10 8 5 8
+glyph 129 "r" font "TestMono" size 10 whitespace 0 quad 10 -2 15 -2 15 8 10 8
+glyph 130 "o" font "TestMono" size 10 whitespace 0 quad 15 -2 20 -2 20 8 15 8
+glyph 131 " " font "TestMono" size 10 whitespace 1 quad 20 -2 25 -2 25 8 20 8
+glyph 132 "t" font "TestMono" size 10 whitespace 0 quad 25 -2 30 -2 30 8 25 8
+glyph 133 "d" font "TestMono" size 10 whitespace 0 quad 30 -2 35 -2 35 8 30 8
+glyph 134 "n" font "TestMono" size 10 whitespace 0 quad 0 -14 5 -14 5 -4 0 -4
+glyph 135 "e" font "TestMono" size 10 whitespace 0 quad 5 -14 10 -14 10 -4 5 -4
+glyph 136 "x" font "TestMono" size 10 whitespace 0 quad 10 -14 15 -14 15 -4 10 -4
+glyph 137 "t" font "TestMono" size 10 whitespace 0 quad 15 -14 20 -14 20 -4 15 -4
+glyph 212 "o" font "TestMono" size 14.142135623730951 whitespace 0 quad 0 0 -5 0 -15 10 -10 10
+glyph 224 "a" font "TestMono" size 10 whitespace 0 quad 0 0 -5 0 -5 -10 0 -10
+glyph 213 "r" font "TestMono" size 14.142135623730951 whitespace 0 quad -5 0 -10 0 -20 10 -15 10
+glyph 225 "l" font "TestMono" size 10 whitespace 0 quad -5 0 -10 0 -10 -10 -5 -10
+glyph 214 "i" font "TestMono" size 14.142135623730951 whitespace 0 quad -10 0 -15 0 -25 10 -20 10
+glyph 226 "l" font "TestMono" size 10 whitespace 0 quad -10 0 -15 0 -15 -10 -10 -10
+glyph 215 "g" font "TestMono" size 14.142135623730951 whitespace 0 quad -15 0 -20 0 -30 10 -25 10
+glyph 227 " " font "TestMono" size 10 whitespace 1 quad -15 0 -20 0 -20 -10 -15 -10
+glyph 216 "i" font "TestMono" size 14.142135623730951 whitespace 0 quad -20 0 -25 0 -35 10 -30 10
+glyph 228 "m" font "TestMono" size 10 whitespace 0 quad -20 0 -25 0 -25 -10 -20 -10
+glyph 217 "n" font "TestMono" size 14.142135623730951 whitespace 0 quad -25 0 -30 0 -40 10 -35 10
+glyph 229 "i" font "TestMono" size 10 whitespace 0 quad -25 0 -30 0 -30 -10 -25 -10
+glyph 218 " " font "TestMono" size 14.142135623730951 whitespace 1 quad -30 0 -35 0 -45 10 -40 10
+glyph 230 "n" font "TestMono" size 10 whitespace 0 quad -30 0 -35 0 -35 -10 -30 -10
+glyph 219 "m" font "TestMono" size 14.142135623730951 whitespace 0 quad -35 0 -40 0 -50 10 -45 10
+glyph 231 "u" font "TestMono" size 10 whitespace 0 quad -35 0 -40 0 -40 -10 -35 -10
+glyph 220 "i" font "TestMono" size 14.142135623730951 whitespace 0 quad -40 0 -45 0 -55 10 -50 10
+glyph 232 "s" font "TestMono" size 10 whitespace 0 quad -40 0 -45 0 -45 -10 -40 -10
+glyph 221 "n" font "TestMono" size 14.142135623730951 whitespace 0 quad -45 0 -50 0 -60 10 -55 10
+glyph 222 "u" font "TestMono" size 14.142135623730951 whitespace 0 quad -50 0 -55 0 -65 10 -60 10
+glyph 223 "s" font "TestMono" size 14.142135623730951 whitespace 0 quad -55 0 -60 0 -70 10 -65 10
+glyph 38 "m" font "TestMono" size 10 whitespace 0 quad 400 652 395 652 395 642 400 642
+glyph 39 "i" font "TestMono" size 10 whitespace 0 quad 395 652 390 652 390 642 395 642
+glyph 40 "n" font "TestMono" size 10 whitespace 0 quad 390 652 385 652 385 642 390 642
+glyph 41 "u" font "TestMono" size 10 whitespace 0 quad 385 652 380 652 380 642 385 642
+glyph 42 "s" font "TestMono" size 10 whitespace 0 quad 380 652 375 652 375 642 380 642
+glyph 43 " " font "TestMono" size 10 whitespace 1 quad 375 652 370 652 370 642 375 642
+glyph 44 "z" font "TestMono" size 10 whitespace 0 quad 370 652 365 652 365 642 370 642
+glyph 45 "e" font "TestMono" size 10 whitespace 0 quad 365 652 360 652 360 642 365 642
+glyph 46 "r" font "TestMono" size 10 whitespace 0 quad 360 652 355 652 355 642 360 642
+glyph 47 "o" font "TestMono" size 10 whitespace 0 quad 355 652 350 652 350 642 355 642
+glyph 48 " " font "TestMono" size 10 whitespace 1 quad 350 652 345 652 345 642 350 642
+glyph 49 "d" font "TestMono" size 10 whitespace 0 quad 345 652 340 652 340 642 345 642
+glyph 50 "o" font "TestMono" size 10 whitespace 0 quad 340 652 335 652 335 642 340 642
+glyph 51 "w" font "TestMono" size 10 whitespace 0 quad 335 652 330 652 330 642 335 642
+glyph 52 "n" font "TestMono" size 10 whitespace 0 quad 330 652 325 652 325 642 330 642
+glyph 28 "p" font "TestMono" size 10 whitespace 0 quad 400 672 395 672 395 662 400 662
+glyph 29 "l" font "TestMono" size 10 whitespace 0 quad 395 672 390 672 390 662 395 662
+glyph 30 "a" font "TestMono" size 10 whitespace 0 quad 390 672 385 672 385 662 390 662
+glyph 31 "i" font "TestMono" size 10 whitespace 0 quad 385 672 380 672 380 662 385 662
+glyph 32 "n" font "TestMono" size 10 whitespace 0 quad 380 672 375 672 375 662 380 662
+glyph 33 " " font "TestMono" size 10 whitespace 1 quad 375 672 370 672 370 662 375 662
+glyph 34 "d" font "TestMono" size 10 whitespace 0 quad 370 672 365 672 365 662 370 662
+glyph 35 "o" font "TestMono" size 10 whitespace 0 quad 365 672 360 672 360 662 365 662
+glyph 36 "w" font "TestMono" size 10 whitespace 0 quad 360 672 355 672 355 662 360 662
+glyph 37 "n" font "TestMono" size 10 whitespace 0 quad 355 672 350 672 350 662 355 662
+glyph 15 "m" font "TestMono" size 10 whitespace 0 quad 302 400 302 405 292 405 292 400
+glyph 16 "i" font "TestMono" size 10 whitespace 0 quad 302 405 302 410 292 410 292 405
+glyph 17 "n" font "TestMono" size 10 whitespace 0 quad 302 410 302 415 292 415 292 410
+glyph 18 "u" font "TestMono" size 10 whitespace 0 quad 302 415 302 420 292 420 292 415
+glyph 19 "s" font "TestMono" size 10 whitespace 0 quad 302 420 302 425 292 425 292 420
+glyph 20 " " font "TestMono" size 10 whitespace 1 quad 302 425 302 430 292 430 292 425
+glyph 21 "z" font "TestMono" size 10 whitespace 0 quad 302 430 302 435 292 435 292 430
+glyph 22 "e" font "TestMono" size 10 whitespace 0 quad 302 435 302 440 292 440 292 435
+glyph 23 "r" font "TestMono" size 10 whitespace 0 quad 302 440 302 445 292 445 292 440
+glyph 24 "o" font "TestMono" size 10 whitespace 0 quad 302 445 302 450 292 450 292 445
+glyph 25 " " font "TestMono" size 10 whitespace 1 quad 302 450 302 455 292 455 292 450
+glyph 26 "u" font "TestMono" size 10 whitespace 0 quad 302 455 302 460 292 460 292 455
+glyph 27 "p" font "TestMono" size 10 whitespace 0 quad 302 460 302 465 292 465 292 460
+glyph 114 "c" font "TestMono" size 10 whitespace 0 quad 502 100 502 105 492 105 492 100
+glyph 115 "m" font "TestMono" size 10 whitespace 0 quad 502 105 502 110 492 110 492 105
+glyph 116 " " font "TestMono" size 10 whitespace 1 quad 502 110 502 115 492 115 492 110
+glyph 117 "m" font "TestMono" size 10 whitespace 0 quad 502 115 502 120 492 120 492 115
+glyph 118 "i" font "TestMono" size 10 whitespace 0 quad 502 120 502 125 492 125 492 120
+glyph 119 "n" font "TestMono" size 10 whitespace 0 quad 502 125 502 130 492 130 492 125
+glyph 120 "u" font "TestMono" size 10 whitespace 0 quad 502 130 502 135 492 135 492 130
+glyph 121 "s" font "TestMono" size 10 whitespace 0 quad 502 135 502 140 492 140 492 135
+glyph 122 " " font "TestMono" size 10 whitespace 1 quad 502 140 502 145 492 145 492 140
+glyph 123 "z" font "TestMono" size 10 whitespace 0 quad 502 145 502 150 492 150 492 145
+glyph 124 "e" font "TestMono" size 10 whitespace 0 quad 502 150 502 155 492 155 492 150
+glyph 125 "r" font "TestMono" size 10 whitespace 0 quad 502 155 502 160 492 160 492 155
+glyph 126 "o" font "TestMono" size 10 whitespace 0 quad 502 160 502 165 492 165 492 160
+glyph 190 "p" font "TestMono" size 10 whitespace 0 quad 542 72 542 77 532 77 532 72
+glyph 191 "a" font "TestMono" size 10 whitespace 0 quad 542 77 542 82 532 82 532 77
+glyph 192 "g" font "TestMono" size 10 whitespace 0 quad 542 82 542 87 532 87 532 82
+glyph 193 "e" font "TestMono" size 10 whitespace 0 quad 542 87 542 92 532 92 532 87
+glyph 194 " " font "TestMono" size 10 whitespace 1 quad 542 92 542 97 532 97 532 92
+glyph 195 "t" font "TestMono" size 10 whitespace 0 quad 542 97 542 102 532 102 532 97
+glyph 196 "u" font "TestMono" size 10 whitespace 0 quad 542 102 542 107 532 107 532 102
+glyph 197 "r" font "TestMono" size 10 whitespace 0 quad 542 107 542 112 532 112 532 107
+glyph 198 "n" font "TestMono" size 10 whitespace 0 quad 542 112 542 117 532 117 532 112
+glyph 199 "e" font "TestMono" size 10 whitespace 0 quad 542 117 542 122 532 122 532 117
+glyph 200 "d" font "TestMono" size 10 whitespace 0 quad 542 122 542 127 532 127 532 122
+glyph 201 "b" font "TestMono" size 12.229115640328043 whitespace 0 quad -247.7679492 101 -248.1028857 105.330127 -259.2631397 100.330127 -258.9282032 96
+glyph 202 "o" font "TestMono" size 12.229115640328043 whitespace 0 quad -248.1028857 105.330127 -248.4378222 109.66025400000001 -259.5980762 104.66025400000001 -259.2631397 100.330127
+glyph 203 "t" font "TestMono" size 12.229115640328043 whitespace 0 quad -248.4378222 109.66025400000001 -248.7727587 113.99038100000001 -259.9330127 108.99038100000001 -259.5980762 104.66025400000001
+glyph 204 "h" font "TestMono" size 12.229115640328043 whitespace 0 quad -248.7727587 113.99038100000001 -249.1076952 118.32050800000002 -260.2679492 113.32050800000002 -259.9330127 108.99038100000001
+glyph 205 " " font "TestMono" size 12.229115640328043 whitespace 1 quad -249.1076952 118.32050800000002 -249.4426317 122.65063500000002 -260.6028857 117.65063500000002 -260.2679492 113.32050800000002
+glyph 206 "t" font "TestMono" size 12.229115640328043 whitespace 0 quad -249.4426317 122.65063500000002 -249.7775682 126.98076200000003 -260.93782219999997 121.98076200000003 -260.6028857 117.65063500000002
+glyph 207 "u" font "TestMono" size 12.229115640328043 whitespace 0 quad -249.7775682 126.98076200000003 -250.1125047 131.31088900000003 -261.2727587 126.31088900000003 -260.93782219999997 121.98076200000003
+glyph 208 "r" font "TestMono" size 12.229115640328043 whitespace 0 quad -250.1125047 131.31088900000003 -250.4474412 135.64101600000004 -261.60769519999997 130.64101600000004 -261.2727587 126.31088900000003
+glyph 209 "n" font "TestMono" size 12.229115640328043 whitespace 0 quad -250.4474412 135.64101600000004 -250.78237769999998 139.97114300000004 -261.9426317 134.97114300000004 -261.60769519999997 130.64101600000004
+glyph 210 "e" font "TestMono" size 12.229115640328043 whitespace 0 quad -250.78237769999998 139.97114300000004 -251.11731419999998 144.30127000000005 -262.27756819999996 139.30127000000005 -261.9426317 134.97114300000004
+glyph 211 "d" font "TestMono" size 12.229115640328043 whitespace 0 quad -251.11731419999998 144.30127000000005 -251.45225069999998 148.63139700000005 -262.6125047 143.63139700000005 -262.27756819999996 139.30127000000005
+glyph 151 "s" font "TestMono" size 10 whitespace 0 quad 72 578 77 579 77 589 72 588
+glyph 152 "h" font "TestMono" size 10 whitespace 0 quad 77 579 82 580 82 590 77 589
+glyph 153 "e" font "TestMono" size 10 whitespace 0 quad 82 580 87 581 87 591 82 590
+glyph 154 "a" font "TestMono" size 10 whitespace 0 quad 87 581 92 582 92 592 87 591
+glyph 155 "r" font "TestMono" size 10 whitespace 0 quad 92 582 97 583 97 593 92 592
+glyph 156 "e" font "TestMono" size 10 whitespace 0 quad 97 583 102 584 102 594 97 593
+glyph 157 "d" font "TestMono" size 10 whitespace 0 quad 102 584 107 585 107 595 102 594
+glyph 158 " " font "TestMono" size 10 whitespace 1 quad 107 585 112 586 112 596 107 595
+glyph 159 "u" font "TestMono" size 10 whitespace 0 quad 112 586 117 587 117 597 112 596
+glyph 160 "p" font "TestMono" size 10 whitespace 0 quad 117 587 122 588 122 598 117 597
+glyph 170 "f" font "TestMono" size 10.000000266062397 whitespace 0 quad 201.4142136 198.5857864 204.9497476 202.1213204 197.8786796 209.1923884 194.3431456 205.6568544
+glyph 171 "o" font "TestMono" size 10.000000266062397 whitespace 0 quad 204.94974760000002 202.1213204 208.4852816 205.65685440000001 201.4142136 212.7279224 197.8786796 209.19238840000003
+glyph 172 "r" font "TestMono" size 10.000000266062397 whitespace 0 quad 208.48528160000004 205.65685440000001 212.02081560000002 209.19238840000003 204.94974760000002 216.26345640000002 201.41421360000004 212.7279224
+glyph 173 "t" font "TestMono" size 10.000000266062397 whitespace 0 quad 212.02081560000005 209.19238840000003 215.55634960000003 212.72792240000004 208.48528160000004 219.79899040000004 204.94974760000002 216.26345640000005
+glyph 174 "y" font "TestMono" size 10.000000266062397 whitespace 0 quad 215.55634960000006 212.72792240000004 219.09188360000005 216.26345640000005 212.02081560000005 223.33452440000005 208.48528160000006 219.79899040000004
+glyph 175 " " font "TestMono" size 10.000000266062397 whitespace 1 quad 219.09188360000007 216.26345640000005 222.62741760000006 219.79899040000006 215.55634960000006 226.87005840000006 212.02081560000005 223.33452440000008
+glyph 176 "f" font "TestMono" size 10.000000266062397 whitespace 0 quad 222.6274176000001 219.79899040000006 226.16295160000007 223.33452440000008 219.09188360000007 230.40559240000007 215.5563496000001 226.87005840000006
+glyph 177 "i" font "TestMono" size 10.000000266062397 whitespace 0 quad 226.1629516000001 223.33452440000008 229.69848560000008 226.8700584000001 222.6274176000001 233.9411264000001 219.09188360000007 230.4055924000001
+glyph 178 "v" font "TestMono" size 10.000000266062397 whitespace 0 quad 229.6984856000001 226.8700584000001 233.2340196000001 230.4055924000001 226.1629516000001 237.4766604000001 222.62741760000011 233.9411264000001
+glyph 179 "e" font "TestMono" size 10.000000266062397 whitespace 0 quad 233.23401960000012 230.4055924000001 236.7695536000001 233.94112640000012 229.6984856000001 241.0121944000001 226.1629516000001 237.47666040000013
+page 2
+glyph 14 "n" font "TestMono" size 10.307764064044152 whitespace 0 quad 71.5 698 74 698 76.5 708 74 708
+glyph 15 "a" font "TestMono" size 10.307764064044152 whitespace 0 quad 74 698 76.5 698 79 708 76.5 708
+glyph 16 "r" font "TestMono" size 10.307764064044152 whitespace 0 quad 76.5 698 79 698 81.5 708 79 708
+glyph 17 "r" font "TestMono" size 10.307764064044152 whitespace 0 quad 79 698 81.5 698 84 708 81.5 708
+glyph 18 "o" font "TestMono" size 10.307764064044152 whitespace 0 quad 81.5 698 84 698 86.5 708 84 708
+glyph 19 "w" font "TestMono" size 10.307764064044152 whitespace 0 quad 84 698 86.5 698 89 708 86.5 708
+glyph 20 " " font "TestMono" size 10.307764064044152 whitespace 1 quad 86.5 698 89 698 91.5 708 89 708
+glyph 21 "s" font "TestMono" size 10.307764064044152 whitespace 0 quad 89 698 91.5 698 94 708 91.5 708
+glyph 22 "k" font "TestMono" size 10.307764064044152 whitespace 0 quad 91.5 698 94 698 96.5 708 94 708
+glyph 23 "e" font "TestMono" size 10.307764064044152 whitespace 0 quad 94 698 96.5 698 99 708 96.5 708
+glyph 24 "w" font "TestMono" size 10.307764064044152 whitespace 0 quad 96.5 698 99 698 101.5 708 99 708
+glyph 81 "n" font "TestMono" size 10 whitespace 0 quad 72 248 77 248 77 258 72 258
+glyph 82 "e" font "TestMono" size 10 whitespace 0 quad 75.5 248 80.5 248 80.5 258 75.5 258
+glyph 83 "g" font "TestMono" size 10 whitespace 0 quad 79 248 84 248 84 258 79 258
+glyph 84 "a" font "TestMono" size 10 whitespace 0 quad 82.5 248 87.5 248 87.5 258 82.5 258
+glyph 85 "t" font "TestMono" size 10 whitespace 0 quad 86 248 91 248 91 258 86 258
+glyph 86 "i" font "TestMono" size 10 whitespace 0 quad 89.5 248 94.5 248 94.5 258 89.5 258
+glyph 87 "v" font "TestMono" size 10 whitespace 0 quad 93 248 98 248 98 258 93 258
+glyph 88 "e" font "TestMono" size 10 whitespace 0 quad 96.5 248 101.5 248 101.5 258 96.5 258
+glyph 89 " " font "TestMono" size 10 whitespace 1 quad 100 248 105 248 105 258 100 258
+glyph 90 "s" font "TestMono" size 10 whitespace 0 quad 103.5 248 108.5 248 108.5 258 103.5 258
+glyph 91 "p" font "TestMono" size 10 whitespace 0 quad 107 248 112 248 112 258 107 258
+glyph 92 "a" font "TestMono" size 10 whitespace 0 quad 110.5 248 115.5 248 115.5 258 110.5 258
+glyph 93 "c" font "TestMono" size 10 whitespace 0 quad 114 248 119 248 119 258 114 258
+glyph 94 "i" font "TestMono" size 10 whitespace 0 quad 117.5 248 122.5 248 122.5 258 117.5 258
+glyph 95 "n" font "TestMono" size 10 whitespace 0 quad 121 248 126 248 126 258 121 258
+glyph 96 "g" font "TestMono" size 10 whitespace 0 quad 124.5 248 129.5 248 129.5 258 124.5 258
+glyph 97 "m" font "TestMono" size 10 whitespace 0 quad 72 228 72 228 72 238 72 238
+glyph 98 "i" font "TestMono" size 10 whitespace 0 quad 72 228 72 228 72 238 72 238
+glyph 99 "n" font "TestMono" size 10 whitespace 0 quad 72 228 72 228 72 238 72 238
+glyph 100 "u" font "TestMono" size 10 whitespace 0 quad 72 228 72 228 72 238 72 238
+glyph 101 "s" font "TestMono" size 10 whitespace 0 quad 72 228 72 228 72 238 72 238
+glyph 102 " " font "TestMono" size 10 whitespace 1 quad 72 228 72 228 72 238 72 238
+glyph 103 "z" font "TestMono" size 10 whitespace 0 quad 72 228 72 228 72 238 72 238
+glyph 104 "e" font "TestMono" size 10 whitespace 0 quad 72 228 72 228 72 238 72 238
+glyph 105 "r" font "TestMono" size 10 whitespace 0 quad 72 228 72 228 72 238 72 238
+glyph 106 "o" font "TestMono" size 10 whitespace 0 quad 72 228 72 228 72 238 72 238
+glyph 107 " " font "TestMono" size 10 whitespace 1 quad 72 228 72 228 72 238 72 238
+glyph 109 "c" font "TestMono" size 10 whitespace 0 quad 72 228 72 228 72 238 72 238
+glyph 110 "a" font "TestMono" size 10 whitespace 0 quad 72 228 72 228 72 238 72 238
+glyph 111 "l" font "TestMono" size 10 whitespace 0 quad 72 228 72 228 72 238 72 238
+glyph 113 "z" font "TestMono" size 10 whitespace 0 quad 72 213 72 213 72 223 72 223
+glyph 114 "e" font "TestMono" size 10 whitespace 0 quad 72 213 72 213 72 223 72 223
+glyph 115 "r" font "TestMono" size 10 whitespace 0 quad 72 213 72 213 72 223 72 223
+glyph 116 "o" font "TestMono" size 10 whitespace 0 quad 72 213 72 213 72 223 72 223
+glyph 117 " " font "TestMono" size 10 whitespace 1 quad 72 213 72 213 72 223 72 223
+glyph 118 "s" font "TestMono" size 10 whitespace 0 quad 72 213 72 213 72 223 72 223
+glyph 119 "c" font "TestMono" size 10 whitespace 0 quad 72 213 72 213 72 223 72 223
+glyph 120 "a" font "TestMono" size 10 whitespace 0 quad 72 213 72 213 72 223 72 223
+glyph 121 "l" font "TestMono" size 10 whitespace 0 quad 72 213 72 213 72 223 72 223
+glyph 133 "m" font "TestMono" size 10 whitespace 0 quad 72 178 77 178 77 188 72 188
+glyph 134 "i" font "TestMono" size 10 whitespace 0 quad 77 178 82 178 82 188 77 188
+glyph 135 "n" font "TestMono" size 10 whitespace 0 quad 82 178 87 178 87 188 82 188
+glyph 136 "u" font "TestMono" size 10 whitespace 0 quad 87 178 92 178 92 188 87 188
+glyph 137 "s" font "TestMono" size 10 whitespace 0 quad 92 178 97 178 97 188 92 188
+glyph 138 " " font "TestMono" size 10 whitespace 1 quad 97 178 102 178 102 188 97 188
+glyph 139 "z" font "TestMono" size 10 whitespace 0 quad 102 178 107 178 107 188 102 188
+glyph 140 "e" font "TestMono" size 10 whitespace 0 quad 107 178 112 178 112 188 107 188
+glyph 141 "r" font "TestMono" size 10 whitespace 0 quad 112 178 117 178 117 188 112 188
+glyph 142 "o" font "TestMono" size 10 whitespace 0 quad 117 178 122 178 122 188 117 188
+glyph 143 " " font "TestMono" size 10 whitespace 1 quad 122 178 127 178 127 188 122 188
+glyph 144 "s" font "TestMono" size 10 whitespace 0 quad 127 178 132 178 132 188 127 188
+glyph 145 "t" font "TestMono" size 10 whitespace 0 quad 132 178 137 178 137 188 132 188
+glyph 146 "a" font "TestMono" size 10 whitespace 0 quad 137 178 142 178 142 188 137 188
+glyph 147 "t" font "TestMono" size 10 whitespace 0 quad 142 178 147 178 147 188 142 188
+glyph 148 "e" font "TestMono" size 10 whitespace 0 quad 147 178 152 178 152 188 147 188
+glyph 161 "e" font "TestMono" size 10 whitespace 0 quad 240 162 235 162 235 152 240 152
+glyph 160 "z" font "TestMono" size 10 whitespace 0 quad 245 162 240 162 240 152 245 152
+glyph 159 "i" font "TestMono" size 10 whitespace 0 quad 250 162 245 162 245 152 250 152
+glyph 158 "s" font "TestMono" size 10 whitespace 0 quad 255 162 250 162 250 152 255 152
+glyph 157 " " font "TestMono" size 10 whitespace 1 quad 260 162 255 162 255 152 260 152
+glyph 156 "e" font "TestMono" size 10 whitespace 0 quad 265 162 260 162 260 152 265 152
+glyph 155 "v" font "TestMono" size 10 whitespace 0 quad 270 162 265 162 265 152 270 152
+glyph 154 "i" font "TestMono" size 10 whitespace 0 quad 275 162 270 162 270 152 275 152
+glyph 153 "t" font "TestMono" size 10 whitespace 0 quad 280 162 275 162 275 152 280 152
+glyph 152 "a" font "TestMono" size 10 whitespace 0 quad 285 162 280 162 280 152 285 152
+glyph 151 "g" font "TestMono" size 10 whitespace 0 quad 290 162 285 162 285 152 290 152
+glyph 150 "e" font "TestMono" size 10 whitespace 0 quad 295 162 290 162 290 152 295 152
+glyph 149 "n" font "TestMono" size 10 whitespace 0 quad 300 162 295 162 295 152 300 152
+glyph 162 "m" font "TestMono" size 0 whitespace 0 quad 72 140 72 140 72 140 72 140
+glyph 163 "i" font "TestMono" size 0 whitespace 0 quad 72 140 72 140 72 140 72 140
+glyph 164 "n" font "TestMono" size 0 whitespace 0 quad 72 140 72 140 72 140 72 140
+glyph 165 "u" font "TestMono" size 0 whitespace 0 quad 72 140 72 140 72 140 72 140
+glyph 166 "s" font "TestMono" size 0 whitespace 0 quad 72 140 72 140 72 140 72 140
+glyph 167 " " font "TestMono" size 0 whitespace 1 quad 72 140 72 140 72 140 72 140
+glyph 168 "z" font "TestMono" size 0 whitespace 0 quad 72 140 72 140 72 140 72 140
+glyph 169 "e" font "TestMono" size 0 whitespace 0 quad 72 140 72 140 72 140 72 140
+glyph 170 "r" font "TestMono" size 0 whitespace 0 quad 72 140 72 140 72 140 72 140
+glyph 171 "o" font "TestMono" size 0 whitespace 0 quad 72 140 72 140 72 140 72 140
+glyph 172 " " font "TestMono" size 0 whitespace 1 quad 72 140 72 140 72 140 72 140
+glyph 177 "z" font "TestMono" size 0 whitespace 0 quad 72 130 72 130 72 130 72 130
+glyph 178 "e" font "TestMono" size 0 whitespace 0 quad 72 130 72 130 72 130 72 130
+glyph 179 "r" font "TestMono" size 0 whitespace 0 quad 72 130 72 130 72 130 72 130
+glyph 180 "o" font "TestMono" size 0 whitespace 0 quad 72 130 72 130 72 130 72 130
+glyph 181 " " font "TestMono" size 0 whitespace 1 quad 72 130 72 130 72 130 72 130
+glyph 182 "s" font "TestMono" size 0 whitespace 0 quad 72 130 72 130 72 130 72 130
+glyph 183 "i" font "TestMono" size 0 whitespace 0 quad 72 130 72 130 72 130 72 130
+glyph 186 "t" font "TestMono" size 0.25 whitespace 0 quad 72 119.95 72.125 119.95 72.125 120.2 72 120.2
+glyph 187 "i" font "TestMono" size 0.25 whitespace 0 quad 72.125 119.95 72.25 119.95 72.25 120.2 72.125 120.2
+glyph 188 "n" font "TestMono" size 0.25 whitespace 0 quad 72.25 119.95 72.375 119.95 72.375 120.2 72.25 120.2
+glyph 189 "y" font "TestMono" size 0.25 whitespace 0 quad 72.375 119.95 72.5 119.95 72.5 120.2 72.375 120.2
+glyph 190 "H" font "TestMono" size 72 whitespace 0 quad 72 45.6 108 45.6 108 117.6 72 117.6
+glyph 191 "u" font "TestMono" size 72 whitespace 0 quad 108 45.6 144 45.6 144 117.6 108 117.6
+glyph 192 "g" font "TestMono" size 72 whitespace 0 quad 144 45.6 180 45.6 180 117.6 144 117.6
+glyph 193 "e" font "TestMono" size 72 whitespace 0 quad 180 45.6 216 45.6 216 117.6 180 117.6
+glyph 36 "r" font "TestMono" size 9.999999967225799 whitespace 0 quad 251 398.2679492 255.330127 400.7679492 250.330127 409.4282032 246 406.9282032
+glyph 37 "o" font "TestMono" size 9.999999967225799 whitespace 0 quad 255.330127 400.7679492 259.660254 403.2679492 254.660254 411.9282032 250.330127 409.4282032
+glyph 38 "t" font "TestMono" size 9.999999967225799 whitespace 0 quad 259.660254 403.2679492 263.990381 405.7679492 258.990381 414.4282032 254.660254 411.9282032
+glyph 39 "a" font "TestMono" size 9.999999967225799 whitespace 0 quad 263.990381 405.7679492 268.320508 408.2679492 263.320508 416.9282032 258.990381 414.4282032
+glyph 40 "t" font "TestMono" size 9.999999967225799 whitespace 0 quad 268.320508 408.2679492 272.650635 410.7679492 267.650635 419.4282032 263.320508 416.9282032
+glyph 41 "e" font "TestMono" size 9.999999967225799 whitespace 0 quad 272.650635 410.7679492 276.980762 413.2679492 271.980762 421.9282032 267.650635 419.4282032
+glyph 42 "d" font "TestMono" size 9.999999967225799 whitespace 0 quad 276.980762 413.2679492 281.31088900000003 415.7679492 276.31088900000003 424.4282032 271.980762 421.9282032
+glyph 43 " " font "TestMono" size 9.999999967225799 whitespace 1 quad 281.31088900000003 415.7679492 285.64101600000004 418.2679492 280.64101600000004 426.9282032 276.31088900000003 424.4282032
+glyph 44 "o" font "TestMono" size 9.999999967225799 whitespace 0 quad 285.64101600000004 418.2679492 289.97114300000004 420.7679492 284.97114300000004 429.4282032 280.64101600000004 426.9282032
+glyph 45 "n" font "TestMono" size 9.999999967225799 whitespace 0 quad 289.97114300000004 420.7679492 294.30127000000005 423.2679492 289.30127000000005 431.9282032 284.97114300000004 429.4282032
+glyph 46 "e" font "TestMono" size 9.999999967225799 whitespace 0 quad 294.30127000000005 423.2679492 298.63139700000005 425.7679492 293.63139700000005 434.4282032 289.30127000000005 431.9282032
+glyph 47 "r" font "TestMono" size 9.999999967225799 whitespace 0 quad 258 386.1435936 262.330127 388.6435936 257.330127 397.3038476 253 394.8038476
+glyph 48 "o" font "TestMono" size 9.999999967225799 whitespace 0 quad 262.330127 388.6435936 266.660254 391.1435936 261.660254 399.8038476 257.330127 397.3038476
+glyph 49 "t" font "TestMono" size 9.999999967225799 whitespace 0 quad 266.660254 391.1435936 270.990381 393.6435936 265.990381 402.3038476 261.660254 399.8038476
+glyph 50 "a" font "TestMono" size 9.999999967225799 whitespace 0 quad 270.990381 393.6435936 275.320508 396.1435936 270.320508 404.8038476 265.990381 402.3038476
+glyph 51 "t" font "TestMono" size 9.999999967225799 whitespace 0 quad 275.320508 396.1435936 279.650635 398.6435936 274.650635 407.3038476 270.320508 404.8038476
+glyph 52 "e" font "TestMono" size 9.999999967225799 whitespace 0 quad 279.650635 398.6435936 283.980762 401.1435936 278.980762 409.8038476 274.650635 407.3038476
+glyph 53 "d" font "TestMono" size 9.999999967225799 whitespace 0 quad 283.980762 401.1435936 288.31088900000003 403.6435936 283.31088900000003 412.3038476 278.980762 409.8038476
+glyph 54 " " font "TestMono" size 9.999999967225799 whitespace 1 quad 288.31088900000003 403.6435936 292.64101600000004 406.1435936 287.64101600000004 414.8038476 283.31088900000003 412.3038476
+glyph 55 "t" font "TestMono" size 9.999999967225799 whitespace 0 quad 292.64101600000004 406.1435936 296.97114300000004 408.6435936 291.97114300000004 417.3038476 287.64101600000004 414.8038476
+glyph 56 "w" font "TestMono" size 9.999999967225799 whitespace 0 quad 296.97114300000004 408.6435936 301.30127000000005 411.1435936 296.30127000000005 419.8038476 291.97114300000004 417.3038476
+glyph 57 "o" font "TestMono" size 9.999999967225799 whitespace 0 quad 301.30127000000005 411.1435936 305.63139700000005 413.6435936 300.63139700000005 422.3038476 296.30127000000005 419.8038476
+glyph 58 "t" font "TestMono" size 9.999999967225799 whitespace 0 quad 265 374.019238 269.330127 376.519238 264.330127 385.179492 260 382.679492
+glyph 59 "h" font "TestMono" size 9.999999967225799 whitespace 0 quad 269.330127 376.519238 273.660254 379.019238 268.660254 387.679492 264.330127 385.179492
+glyph 60 "r" font "TestMono" size 9.999999967225799 whitespace 0 quad 273.660254 379.019238 277.990381 381.519238 272.990381 390.179492 268.660254 387.679492
+glyph 61 "e" font "TestMono" size 9.999999967225799 whitespace 0 quad 277.990381 381.519238 282.320508 384.019238 277.320508 392.679492 272.990381 390.179492
+glyph 62 "e" font "TestMono" size 9.999999967225799 whitespace 0 quad 282.320508 384.019238 286.650635 386.519238 281.650635 395.179492 277.320508 392.679492
+glyph 63 "f" font "TestMono" size 9.999999967225799 whitespace 0 quad 272 361.8948824 276.330127 364.3948824 271.330127 373.0551364 267 370.5551364
+glyph 64 "o" font "TestMono" size 9.999999967225799 whitespace 0 quad 276.7631397 364.6448824 281.0932667 367.1448824 276.0932667 375.8051364 271.7631397 373.3051364
+glyph 65 "u" font "TestMono" size 9.999999967225799 whitespace 0 quad 281.5262794 367.3948824 285.8564064 369.8948824 280.8564064 378.5551364 276.5262794 376.0551364
+glyph 66 "r" font "TestMono" size 9.999999967225799 whitespace 0 quad 286.28941910000003 370.1448824 290.61954610000004 372.6448824 285.61954610000004 381.3051364 281.28941910000003 378.8051364
+glyph 123 "m" font "TestMono" size 10 whitespace 0 quad 300 198 297.5 198 297.5 208 300 208
+glyph 124 "i" font "TestMono" size 10 whitespace 0 quad 297.5 198 295 198 295 208 297.5 208
+glyph 125 "r" font "TestMono" size 10 whitespace 0 quad 295 198 292.5 198 292.5 208 295 208
+glyph 126 "r" font "TestMono" size 10 whitespace 0 quad 292.5 198 290 198 290 208 292.5 208
+glyph 127 "o" font "TestMono" size 10 whitespace 0 quad 290 198 287.5 198 287.5 208 290 208
+glyph 128 "r" font "TestMono" size 10 whitespace 0 quad 287.5 198 285 198 285 208 287.5 208
+glyph 129 "k" font "TestMono" size 10 whitespace 0 quad 286.5 198 284 198 284 208 286.5 208
+glyph 130 "e" font "TestMono" size 10 whitespace 0 quad 284 198 281.5 198 281.5 208 284 208
+glyph 131 "r" font "TestMono" size 10 whitespace 0 quad 281.5 198 279 198 279 208 281.5 208
+glyph 132 "n" font "TestMono" size 10 whitespace 0 quad 279 198 276.5 198 276.5 208 279 208
+glyph 25 "r" font "TestMono" size 10 whitespace 0 quad 400 682 395 682 395 692 400 692
+glyph 26 "i" font "TestMono" size 10 whitespace 0 quad 395 682 390 682 390 692 395 692
+glyph 27 "s" font "TestMono" size 10 whitespace 0 quad 390 682 385 682 385 692 390 692
+glyph 28 "e" font "TestMono" size 10 whitespace 0 quad 385 682 380 682 380 692 385 692
+glyph 29 " " font "TestMono" size 10 whitespace 1 quad 380 682 375 682 375 692 380 692
+glyph 30 "m" font "TestMono" size 10 whitespace 0 quad 375 682 370 682 370 692 375 692
+glyph 31 "i" font "TestMono" size 10 whitespace 0 quad 370 682 365 682 365 692 370 692
+glyph 32 "r" font "TestMono" size 10 whitespace 0 quad 365 682 360 682 360 692 365 692
+glyph 33 "r" font "TestMono" size 10 whitespace 0 quad 360 682 355 682 355 692 360 692
+glyph 34 "o" font "TestMono" size 10 whitespace 0 quad 355 682 350 682 350 692 355 692
+glyph 35 "r" font "TestMono" size 10 whitespace 0 quad 350 682 345 682 345 692 350 692
+glyph 67 "K" font "TestMono" size 9.999999967225799 whitespace 0 quad 71 298.2679492 75.330127 295.7679492 80.330127 304.4282032 76 306.9282032
+glyph 68 "e" font "TestMono" size 9.999999967225799 whitespace 0 quad 75.330127 295.7679492 79.66025400000001 293.2679492 84.66025400000001 301.9282032 80.330127 304.4282032
+glyph 69 "r" font "TestMono" size 9.999999967225799 whitespace 0 quad 79.66025400000001 293.2679492 83.99038100000001 290.7679492 88.99038100000001 299.4282032 84.66025400000001 301.9282032
+glyph 70 "n" font "TestMono" size 9.999999967225799 whitespace 0 quad 86.15544450000002 289.5179492 90.48557150000002 287.0179492 95.48557150000002 295.6782032 91.15544450000002 298.1782032
+glyph 71 "e" font "TestMono" size 9.999999967225799 whitespace 0 quad 90.48557150000002 287.0179492 94.81569850000002 284.5179492 99.81569850000002 293.1782032 95.48557150000002 295.6782032
+glyph 72 "d" font "TestMono" size 9.999999967225799 whitespace 0 quad 94.81569850000002 284.5179492 99.14582550000003 282.0179492 104.14582550000003 290.6782032 99.81569850000002 293.1782032
+glyph 73 " " font "TestMono" size 9.999999967225799 whitespace 1 quad 98.10659502000003 282.6179492 102.43672202000003 280.1179492 107.43672202000003 288.7782032 103.10659502000003 291.2782032
+glyph 74 "r" font "TestMono" size 9.999999967225799 whitespace 0 quad 102.43672202000003 280.1179492 106.76684902000004 277.6179492 111.76684902000004 286.2782032 107.43672202000003 288.7782032
+glyph 75 "o" font "TestMono" size 9.999999967225799 whitespace 0 quad 106.76684902000004 277.6179492 111.09697602000004 275.1179492 116.09697602000004 283.7782032 111.76684902000004 286.2782032
+glyph 76 "t" font "TestMono" size 9.999999967225799 whitespace 0 quad 111.09697602000004 275.1179492 115.42710302000005 272.6179492 120.42710302000005 281.2782032 116.09697602000004 283.7782032
+glyph 77 "a" font "TestMono" size 9.999999967225799 whitespace 0 quad 115.42710302000005 272.6179492 119.75723002000005 270.1179492 124.75723002000005 278.7782032 120.42710302000005 281.2782032
+glyph 78 "t" font "TestMono" size 9.999999967225799 whitespace 0 quad 119.75723002000005 270.1179492 124.08735702000006 267.6179492 129.08735702000004 276.2782032 124.75723002000005 278.7782032
+glyph 79 "e" font "TestMono" size 9.999999967225799 whitespace 0 quad 124.08735702000006 267.6179492 128.41748402000005 265.1179492 133.41748402000005 273.7782032 129.08735702000007 276.2782032
+glyph 80 "d" font "TestMono" size 9.999999967225799 whitespace 0 quad 128.41748402000005 265.1179492 132.74761102000005 262.6179492 137.74761102000005 271.2782032 133.41748402000005 273.7782032
+glyph 0 "s" font "TestMono" size 10 whitespace 0 quad 102 100 102 105 92 105 92 100
+glyph 1 "p" font "TestMono" size 10 whitespace 0 quad 102 107 102 112 92 112 92 107
+glyph 2 "a" font "TestMono" size 10 whitespace 0 quad 102 114 102 119 92 119 92 114
+glyph 3 "c" font "TestMono" size 10 whitespace 0 quad 102 121 102 126 92 126 92 121
+glyph 4 "e" font "TestMono" size 10 whitespace 0 quad 102 128 102 133 92 133 92 128
+glyph 5 "d" font "TestMono" size 10 whitespace 0 quad 102 135 102 140 92 140 92 135
+glyph 6 " " font "TestMono" size 10 whitespace 1 quad 102 142 102 147 92 147 92 142
+glyph 7 "u" font "TestMono" size 10 whitespace 0 quad 102 152 102 157 92 157 92 152
+glyph 8 "p" font "TestMono" size 10 whitespace 0 quad 102 159 102 164 92 164 92 159
+glyph 9 " " font "TestMono" size 10 whitespace 1 quad 102 166 102 171 92 171 92 166
+glyph 10 "t" font "TestMono" size 10 whitespace 0 quad 102 176 102 181 92 181 92 176
+glyph 11 "e" font "TestMono" size 10 whitespace 0 quad 102 183 102 188 92 188 92 183
+glyph 12 "x" font "TestMono" size 10 whitespace 0 quad 102 190 102 195 92 195 92 190
+glyph 13 "t" font "TestMono" size 10 whitespace 0 quad 102 197 102 202 92 202 92 197
+page 3
+glyph 40 " " font "TestMono" size 0 whitespace 1 quad 17.515 754 15.015 754 15.015 754 17.515 754
+glyph 39 " " font "TestMono" size 0 whitespace 1 quad 20.015 754 17.515 754 17.515 754 20.015 754
+glyph 38 "b" font "TestMono" size 0 whitespace 0 quad 22.5075 754 20.0075 754 20.0075 754 22.5075 754
+glyph 37 " " font "TestMono" size 0 whitespace 1 quad 25.0075 754 22.5075 754 22.5075 754 25.0075 754
+glyph 36 "a" font "TestMono" size 0 whitespace 0 quad 27.5075 754 25.0075 754 25.0075 754 27.5075 754
+glyph 35 "m" font "TestMono" size 0 whitespace 0 quad 30 754 27.5 754 27.5 754 30 754
+glyph 225 "w" font "TestMono" size 0 whitespace 0 quad 575 739.000012 575 739.000012 575 739.000012 575 739.000012
+glyph 219 "a" font "TestMono" size 0 whitespace 0 quad 576 739.000008 576 739.000008 576 739.000008 576 739.000008
+glyph 220 "b" font "TestMono" size 0 whitespace 0 quad 576 739.000008 576 739.000008 576 739.000008 576 739.000008
+glyph 221 "x" font "TestMono" size 0 whitespace 0 quad 576 739.000008 576 739.000008 576 739.000008 576 739.000008
+glyph 222 "y" font "TestMono" size 0 whitespace 0 quad 576 739.000008 576 739.000008 576 739.000008 576 739.000008
+glyph 223 "z" font "TestMono" size 0 whitespace 0 quad 576 739.000008 576 739.000008 576 739.000008 576 739.000008
+glyph 224 " " font "TestMono" size 0 whitespace 1 quad 576 739.000008 576 739.000008 576 739.000008 576 739.000008
+glyph 218 " " font "TestMono" size 0 whitespace 1 quad 577 739.000004 577 739.000004 577 739.000004 577 739.000004
+glyph 217 " " font "TestMono" size 0 whitespace 1 quad 578 739 578 739 578 739 578 739
+glyph 785 "a" font "TestMono" size 0.27950804997396766 whitespace 0 quad 157.0500144 678.4 157.0500144 678.4 156.8000149 678.275 156.8000149 678.275
+glyph 786 " " font "TestMono" size 0.27950804997396766 whitespace 1 quad 157.0500144 678.4 157.0500144 678.4 156.8000149 678.275 156.8000149 678.275
+glyph 787 "b" font "TestMono" size 0.27950804997396766 whitespace 0 quad 157.0500144 678.4 157.0500144 678.4 156.8000149 678.275 156.8000149 678.275
+glyph 790 " " font "TestMono" size 0.27950804997396766 whitespace 1 quad 157.0500144 678.4 157.0500144 678.4 156.8000149 678.275 156.8000149 678.275
+glyph 791 " " font "TestMono" size 0.27950804997396766 whitespace 1 quad 157.0500144 678.4 157.0500144 678.4 156.8000149 678.275 156.8000149 678.275
+glyph 0 "a" font "TestMono" size 0 whitespace 0 quad 39.000025 666.000025 39.000025 666.000025 39.000025 666.000025 39.000025 666.000025
+glyph 1 " " font "TestMono" size 0 whitespace 1 quad 39.000025 666.000025 39.000025 666.000025 39.000025 666.000025 39.000025 666.000025
+glyph 2 "b" font "TestMono" size 0 whitespace 0 quad 39.000025 666.000025 39.000025 666.000025 39.000025 666.000025 39.000025 666.000025
+glyph 4 " " font "TestMono" size 0 whitespace 1 quad 39.000025 666.000025 39.000025 666.000025 39.000025 666.000025 39.000025 666.000025
+glyph 6 " " font "TestMono" size 0 whitespace 1 quad 39.000025 666.000025 39.000025 666.000025 39.000025 666.000025 39.000025 666.000025
+glyph 7 " " font "TestMono" size 0 whitespace 1 quad 39.000025 666.000025 39.000025 666.000025 39.000025 666.000025 39.000025 666.000025
+glyph 778 "x" font "TestMono" size 0.499999875 whitespace 0 quad 24.650000025 659 24.743750025 659 25.2437499 659 25.1499999 659
+glyph 779 "y" font "TestMono" size 0.499999875 whitespace 0 quad 24.743750025 659 24.837500025 659 25.3374999 659 25.2437499 659
+glyph 780 "z" font "TestMono" size 0.499999875 whitespace 0 quad 24.837500025 659 24.931250025 659 25.4312499 659 25.3374999 659
+glyph 781 " " font "TestMono" size 0.499999875 whitespace 1 quad 24.931250025 659 25.025000025 659 25.5249999 659 25.4312499 659
+glyph 782 "w" font "TestMono" size 0.499999875 whitespace 0 quad 25.025000025 659 25.118750025 659 25.6187499 659 25.5249999 659
+glyph 549 "a" font "TestMono" size 0.5 whitespace 0 quad 112.9 649 112.9 649 113.4 649 113.4 649
+glyph 550 "b" font "TestMono" size 0.5 whitespace 0 quad 112.9 649 112.9 649 113.4 649 113.4 649
+glyph 551 "x" font "TestMono" size 0.5 whitespace 0 quad 112.9 649 112.9 649 113.4 649 113.4 649
+glyph 552 "y" font "TestMono" size 0.5 whitespace 0 quad 112.9 649 112.9 649 113.4 649 113.4 649
+glyph 553 "z" font "TestMono" size 0.5 whitespace 0 quad 112.9 649 112.9 649 113.4 649 113.4 649
+glyph 554 " " font "TestMono" size 0.5 whitespace 1 quad 112.9 649 112.9 649 113.4 649 113.4 649
+glyph 555 "w" font "TestMono" size 0.5 whitespace 0 quad 112.9 649 112.9 649 113.4 649 113.4 649
+glyph 559 " " font "TestMono" size 0.5 whitespace 1 quad 112.9 649 112.9 649 113.4 649 113.4 649
+glyph 250 "x" font "TestMono" size 9.999989999999998E-06 whitespace 0 quad 348.000089999998 642.000041 348.000089999998 642.000041 348.000080000008 642.000041 348.000080000008 642.000041
+glyph 251 "y" font "TestMono" size 9.999989999999998E-06 whitespace 0 quad 348.000089999998 642.000041 348.000089999998 642.000041 348.000080000008 642.000041 348.000080000008 642.000041
+glyph 252 "z" font "TestMono" size 9.999989999999998E-06 whitespace 0 quad 348.000089999998 642.000041 348.000089999998 642.000041 348.000080000008 642.000041 348.000080000008 642.000041
+glyph 253 " " font "TestMono" size 9.999989999999998E-06 whitespace 1 quad 348.000089999998 642.000041 348.000089999998 642.000041 348.000080000008 642.000041 348.000080000008 642.000041
+glyph 254 "w" font "TestMono" size 9.999989999999998E-06 whitespace 0 quad 348.000089999998 642.000041 348.000089999998 642.000041 348.000080000008 642.000041 348.000080000008 642.000041
+glyph 213 "m" font "TestMono" size 9.999999999999999E-06 whitespace 0 quad 325.99998 635 325.999965 635 325.999955 635 325.99997 635
+glyph 212 " " font "TestMono" size 9.999999999999999E-06 whitespace 1 quad 325.9999965 635 325.9999815 635 325.9999715 635 325.99998650000003 635
+glyph 211 " " font "TestMono" size 9.999999999999999E-06 whitespace 1 quad 326.00001299999997 635 325.99999799999995 635 325.999988 635 326.000003 635
+glyph 775 "m" font "TestMono" size 46.57251790488223 whitespace 0 quad -9.500000000000002 624.3999982 -9.500000000000002 624.3999982 35.50000000000001 612.4000222 35.50000000000001 612.4000222
+glyph 281 "a" font "TestMono" size 48.00000000000149 whitespace 0 quad 443.6 623.0000276000001 443.6 623.0000276000001 395.6 623.0000396 395.6 623.0000396
+glyph 282 " " font "TestMono" size 48.00000000000149 whitespace 1 quad 443.6 623.0000276000001 443.6 623.0000276000001 395.6 623.0000396 395.6 623.0000396
+glyph 283 "b" font "TestMono" size 48.00000000000149 whitespace 0 quad 443.6 623.0000276000001 443.6 623.0000276000001 395.6 623.0000396 395.6 623.0000396
+glyph 285 " " font "TestMono" size 48.00000000000149 whitespace 1 quad 443.6 623.0000276000001 443.6 623.0000276000001 395.6 623.0000396 395.6 623.0000396
+glyph 287 " " font "TestMono" size 48.00000000000149 whitespace 1 quad 443.6 623.0000276000001 443.6 623.0000276000001 395.6 623.0000396 395.6 623.0000396
+glyph 288 " " font "TestMono" size 48.00000000000149 whitespace 1 quad 443.6 623.0000276000001 443.6 623.0000276000001 395.6 623.0000396 395.6 623.0000396
+glyph 499 "a" font "TestMono" size 16.970562748477143 whitespace 0 quad 265.6 617.400034 271.6 617.40004 283.6 605.40004 277.6 605.400034
+glyph 500 " " font "TestMono" size 16.970562748477143 whitespace 1 quad 271.6 617.40004 277.6 617.400046 289.6 605.400046 283.6 605.40004
+glyph 501 "b" font "TestMono" size 16.970562748477143 whitespace 0 quad 278.35 617.40004675 284.35 617.40005275 296.35 605.40005275 290.35 605.40004675
+glyph 502 "x" font "TestMono" size 16.970562748477143 whitespace 0 quad 286.75 617.40005515 292.75 617.4000611499999 304.75 605.4000611499999 298.75 605.40005515
+glyph 503 "y" font "TestMono" size 16.970562748477143 whitespace 0 quad 292.75 617.4000611499999 298.75 617.4000671499999 310.75 605.4000671499999 304.75 605.4000611499999
+glyph 504 "z" font "TestMono" size 16.970562748477143 whitespace 0 quad 298.75 617.4000671499999 304.75 617.4000731499999 316.75 605.4000731499999 310.75 605.4000671499999
+glyph 505 " " font "TestMono" size 16.970562748477143 whitespace 1 quad 304.75 617.40007315 310.75 617.40007915 322.75 605.40007915 316.75 605.40007315
+glyph 506 "w" font "TestMono" size 16.970562748477143 whitespace 0 quad 311.5 617.4000798999999 317.5 617.4000858999999 329.5 605.4000858999999 323.5 605.4000798999999
+glyph 507 " " font "TestMono" size 16.970562748477143 whitespace 1 quad 317.5 617.4000859 323.5 617.4000919 335.5 605.4000919 329.5 605.4000859
+glyph 508 " " font "TestMono" size 16.970562748477143 whitespace 1 quad 324.25 617.40009265 330.25 617.40009865 342.25 605.40009865 336.25 605.40009265
+glyph 783 "a" font "TestMono" size 0 whitespace 0 quad 0 560 0 560 0 560 0 560
+glyph 784 "b" font "TestMono" size 0 whitespace 0 quad 0 560 0 560 0 560 0 560
+glyph 19 "m" font "TestMono" size 2.500000000055 whitespace 0 quad 87.000000000002 420.000024 86.375000000002 420.00002275 83.874999999992 420.00000775 84.499999999992 420.000009
+glyph 766 " " font "TestMono" size 2.576941016011038 whitespace 1 quad 571.5 405.625 571.5 405.625 574 405 574 405
+glyph 767 " " font "TestMono" size 2.576941016011038 whitespace 1 quad 571.5 405.625 571.5 405.625 574 405 574 405
+glyph 15 " " font "TestMono" size 4.8E-05 whitespace 1 quad 599.0000254 401 599.0000254 401 599.0000734 401 599.0000734 401
+glyph 16 " " font "TestMono" size 4.8E-05 whitespace 1 quad 599.0000254 401 599.0000254 401 599.0000734 401 599.0000734 401
+glyph 17 "m" font "TestMono" size 4.8E-05 whitespace 0 quad 599.0000254 401 599.0000254 401 599.0000734 401 599.0000734 401
+glyph 65 "m" font "TestMono" size 1.25000000001 whitespace 0 quad 231.25 340.00001100000003 231.25 340.00001100000003 232.5 340.000016 232.5 340.000016
+glyph 66 "a" font "TestMono" size 1.25000000001 whitespace 0 quad 231.25 340.00001100000003 231.25 340.00001100000003 232.5 340.000016 232.5 340.000016
+glyph 67 "b" font "TestMono" size 1.25000000001 whitespace 0 quad 231.25 340.00001100000003 231.25 340.00001100000003 232.5 340.000016 232.5 340.000016
+glyph 20 " " font "TestMono" size 0.968750000000129 whitespace 1 quad 203.2875 313.9999986 203.2875 313.9999986 202.31875 313.9999981 202.31875 313.9999981
+glyph 21 " " font "TestMono" size 0.968750000000129 whitespace 1 quad 203.2875 313.9999986 203.2875 313.9999986 202.31875 313.9999981 202.31875 313.9999981
+glyph 22 "m" font "TestMono" size 0.968750000000129 whitespace 0 quad 203.2875 313.9999986 203.2875 313.9999986 202.31875 313.9999981 202.31875 313.9999981
+glyph 23 "a" font "TestMono" size 0.968750000000129 whitespace 0 quad 203.2875 313.9999986 203.2875 313.9999986 202.31875 313.9999981 202.31875 313.9999981
+glyph 24 " " font "TestMono" size 0.968750000000129 whitespace 1 quad 203.2875 313.9999986 203.2875 313.9999986 202.31875 313.9999981 202.31875 313.9999981
+glyph 25 "b" font "TestMono" size 0.968750000000129 whitespace 0 quad 203.2875 313.9999986 203.2875 313.9999986 202.31875 313.9999981 202.31875 313.9999981
+glyph 456 "a" font "TestMono" size 0 whitespace 0 quad 355 276 355 276 355 276 355 276
+glyph 457 " " font "TestMono" size 0 whitespace 1 quad 355 276 355 276 355 276 355 276
+glyph 458 "b" font "TestMono" size 0 whitespace 0 quad 355 276 355 276 355 276 355 276
+glyph 460 " " font "TestMono" size 0 whitespace 1 quad 355 276 355 276 355 276 355 276
+glyph 462 " " font "TestMono" size 0 whitespace 1 quad 355 276 355 276 355 276 355 276
+glyph 463 " " font "TestMono" size 0 whitespace 1 quad 355 276 355 276 355 276 355 276
+glyph 174 "x" font "TestMono" size 0 whitespace 0 quad 153 224 153 224 153 224 153 224
+glyph 175 "y" font "TestMono" size 0 whitespace 0 quad 153 224 153 224 153 224 153 224
+glyph 176 "z" font "TestMono" size 0 whitespace 0 quad 153 224 153 224 153 224 153 224
+glyph 177 " " font "TestMono" size 0 whitespace 1 quad 153 224 153 224 153 224 153 224
+glyph 178 "w" font "TestMono" size 0 whitespace 0 quad 153 224 153 224 153 224 153 224
+glyph 565 "a" font "TestMono" size 1.25 whitespace 0 quad 248 173.5 248 173.5 248 174.75 248 174.75
+glyph 566 "b" font "TestMono" size 1.25 whitespace 0 quad 248 173.5 248 173.5 248 174.75 248 174.75
+glyph 567 "x" font "TestMono" size 1.25 whitespace 0 quad 248 173.5 248 173.5 248 174.75 248 174.75
+glyph 568 "y" font "TestMono" size 1.25 whitespace 0 quad 248 173.5 248 173.5 248 174.75 248 174.75
+glyph 569 "z" font "TestMono" size 1.25 whitespace 0 quad 248 173.5 248 173.5 248 174.75 248 174.75
+glyph 570 " " font "TestMono" size 1.25 whitespace 1 quad 248 173.5 248 173.5 248 174.75 248 174.75
+glyph 571 "w" font "TestMono" size 1.25 whitespace 0 quad 248 173.5 248 173.5 248 174.75 248 174.75
+glyph 575 " " font "TestMono" size 1.25 whitespace 1 quad 248 173.5 248 173.5 248 174.75 248 174.75
+glyph 421 "m" font "TestMono" size 0 whitespace 0 quad 487.75 154.000061 487.75 154.000061 487.75 154.000061 487.75 154.000061
+glyph 534 "x" font "TestMono" size 1.0000000000005E-05 whitespace 0 quad 144.500007 142 144.500007 142 144.50000699999 141.99999 144.50000699999 141.99999
+glyph 535 "y" font "TestMono" size 1.0000000000005E-05 whitespace 0 quad 144.500007 142 144.500007 142 144.50000699999 141.99999 144.50000699999 141.99999
+glyph 536 "z" font "TestMono" size 1.0000000000005E-05 whitespace 0 quad 144.500007 142 144.500007 142 144.50000699999 141.99999 144.50000699999 141.99999
+glyph 537 " " font "TestMono" size 1.0000000000005E-05 whitespace 1 quad 144.500007 142 144.500007 142 144.50000699999 141.99999 144.50000699999 141.99999
+glyph 538 "w" font "TestMono" size 1.0000000000005E-05 whitespace 0 quad 144.500007 142 144.500007 142 144.50000699999 141.99999 144.50000699999 141.99999
+glyph 10 " " font "TestMono" size 0 whitespace 1 quad 186 99 186 99 186 99 186 99
+glyph 11 " " font "TestMono" size 0 whitespace 1 quad 186 99 186 99 186 99 186 99
+glyph 636 "a" font "TestMono" size 26.832815729997478 whitespace 0 quad 199.4 88.2 199.4 88.2 187.4 112.2 187.4 112.2
+glyph 637 "b" font "TestMono" size 26.832815729997478 whitespace 0 quad 199.4 88.2 199.4 88.2 187.4 112.2 187.4 112.2
+glyph 638 "m" font "TestMono" size 26.832815729997478 whitespace 0 quad 199.4 88.2 199.4 88.2 187.4 112.2 187.4 112.2
+glyph 639 "x" font "TestMono" size 26.832815729997478 whitespace 0 quad 199.4 88.2 199.4 88.2 187.4 112.2 187.4 112.2
+glyph 640 "y" font "TestMono" size 26.832815729997478 whitespace 0 quad 199.4 88.2 199.4 88.2 187.4 112.2 187.4 112.2
+glyph 641 "z" font "TestMono" size 26.832815729997478 whitespace 0 quad 199.4 88.2 199.4 88.2 187.4 112.2 187.4 112.2
+glyph 642 " " font "TestMono" size 26.832815729997478 whitespace 1 quad 199.4 88.2 199.4 88.2 187.4 112.2 187.4 112.2
+glyph 643 "w" font "TestMono" size 26.832815729997478 whitespace 0 quad 199.4 88.2 199.4 88.2 187.4 112.2 187.4 112.2
+glyph 49 "a" font "TestMono" size 0.25 whitespace 0 quad 627.05 44 627.1125005 44.0000005 626.8625005 44.0000005 626.8 44
+glyph 50 " " font "TestMono" size 0.25 whitespace 1 quad 627.1125004999999 44.0000005 627.175001 44.000001 626.925001 44.000001 626.8625004999999 44.0000005
+glyph 51 "b" font "TestMono" size 0.25 whitespace 0 quad 627.175001 44.000001 627.2375015 44.000001499999996 626.9875015 44.000001499999996 626.925001 44.000001
+glyph 52 "m" font "TestMono" size 0.25 whitespace 0 quad 627.2375015 44.000001499999996 627.3000020000001 44.000001999999995 627.0500020000001 44.000001999999995 626.9875015 44.000001499999996
+glyph 53 "a" font "TestMono" size 0.25 whitespace 0 quad 627.2998144984999 44.0000019985 627.3623149985 44.000002498499995 627.1123149985 44.000002498499995 627.0498144984999 44.0000019985
+glyph 54 " " font "TestMono" size 0.25 whitespace 1 quad 627.3623149985 44.000002498499995 627.4248154985 44.000002998499994 627.1748154985 44.000002998499994 627.1123149985 44.000002498499995
+glyph 55 "b" font "TestMono" size 0.25 whitespace 0 quad 627.4248154984999 44.000002998499994 627.4873159985 44.00000349849999 627.2373159985 44.00000349849999 627.1748154984999 44.000002998499994
+glyph 623 "m" font "TestMono" size 2.5000100000049996 whitespace 0 quad 20.500008 39 20.500008 39 20.500013000000003 36.49999 20.500013000000003 36.49999
+glyph 624 "a" font "TestMono" size 2.5000100000049996 whitespace 0 quad 20.500008 39 20.500008 39 20.500013000000003 36.49999 20.500013000000003 36.49999
+glyph 625 " " font "TestMono" size 2.5000100000049996 whitespace 1 quad 20.500008 39 20.500008 39 20.500013000000003 36.49999 20.500013000000003 36.49999
+glyph 626 "b" font "TestMono" size 2.5000100000049996 whitespace 0 quad 20.500008 39 20.500008 39 20.500013000000003 36.49999 20.500013000000003 36.49999
+glyph 201 "x" font "TestMono" size 1.5E-05 whitespace 0 quad 24.500037 25.000034 24.500037 25.000034 24.500021999999998 25.000034 24.500021999999998 25.000034
+glyph 202 "y" font "TestMono" size 1.5E-05 whitespace 0 quad 24.500037 25.000034 24.500037 25.000034 24.500021999999998 25.000034 24.500021999999998 25.000034
+glyph 203 "z" font "TestMono" size 1.5E-05 whitespace 0 quad 24.500037 25.000034 24.500037 25.000034 24.500021999999998 25.000034 24.500021999999998 25.000034
+glyph 204 " " font "TestMono" size 1.5E-05 whitespace 1 quad 24.500037 25.000034 24.500037 25.000034 24.500021999999998 25.000034 24.500021999999998 25.000034
+glyph 205 "w" font "TestMono" size 1.5E-05 whitespace 0 quad 24.500037 25.000034 24.500037 25.000034 24.500021999999998 25.000034 24.500021999999998 25.000034
+glyph 206 "a" font "TestMono" size 1.5E-05 whitespace 0 quad 24.500037 25.000034 24.500037 25.000034 24.500021999999998 25.000034 24.500021999999998 25.000034
+glyph 207 " " font "TestMono" size 1.5E-05 whitespace 1 quad 24.500037 25.000034 24.500037 25.000034 24.500021999999998 25.000034 24.500021999999998 25.000034
+glyph 208 "b" font "TestMono" size 1.5E-05 whitespace 0 quad 24.500037 25.000034 24.500037 25.000034 24.500021999999998 25.000034 24.500021999999998 25.000034
+glyph 195 "b" font "TestMono" size 9.999999999999999E-06 whitespace 0 quad 25.000014999993002 1.6999993000000004E-05 20.000014999988 1.6999988000000004E-05 20.000024999988 1.6999988000000004E-05 25.000024999993002 1.6999993000000004E-05
+glyph 194 " " font "TestMono" size 9.999999999999999E-06 whitespace 1 quad 28.500014999996502 1.69999965E-05 23.5000149999915 1.69999915E-05 23.5000249999915 1.69999915E-05 28.5000249999965 1.69999965E-05
+glyph 193 "a" font "TestMono" size 9.999999999999999E-06 whitespace 0 quad 32.000015 1.7E-05 27.000014999995 1.6999995E-05 27.000024999995 1.6999995E-05 32.000025 1.7E-05
+glyph 313 "m" font "TestMono" size 54.02083064894786 whitespace 0 quad 106.8 -0.29997460000000004 106.8 -0.29997460000000004 52.8 1.2000734000000002 52.8 1.2000734000000002
+glyph 314 "a" font "TestMono" size 54.02083064894786 whitespace 0 quad 106.8 -0.29997460000000004 106.8 -0.29997460000000004 52.8 1.2000734000000002 52.8 1.2000734000000002
+glyph 315 "b" font "TestMono" size 54.02083064894786 whitespace 0 quad 106.8 -0.29997460000000004 106.8 -0.29997460000000004 52.8 1.2000734000000002 52.8 1.2000734000000002
+glyph 317 " " font "TestMono" size 54.02083064894786 whitespace 1 quad 106.8 -0.29997460000000004 106.8 -0.29997460000000004 52.8 1.2000734000000002 52.8 1.2000734000000002
+glyph 525 "x" font "TestMono" size 2.4999999999999998E-06 whitespace 0 quad 339.250000125 1.6E-05 356.750000125 2.6E-05 356.749997625 2.6E-05 339.249997625 1.6E-05
+glyph 526 "y" font "TestMono" size 2.4999999999999998E-06 whitespace 0 quad 362.000000125 2.9E-05 379.500000125 3.9E-05 379.499997625 3.9E-05 361.999997625 2.9E-05
+glyph 527 "z" font "TestMono" size 2.4999999999999998E-06 whitespace 0 quad 384.750000125 4.2E-05 402.250000125 5.2E-05 402.249997625 5.2E-05 384.749997625 4.2E-05
+glyph 528 " " font "TestMono" size 2.4999999999999998E-06 whitespace 1 quad 407.500000125 5.4999999999999995E-05 425.000000125 6.5E-05 424.999997625 6.5E-05 407.499997625 5.4999999999999995E-05
+glyph 795 " " font "TestMono" size 0 whitespace 1 quad 411.0000015 1.30000015E-05 411.0000015 1.30000015E-05 411.0000015 1.30000015E-05 411.0000015 1.30000015E-05
+glyph 796 " " font "TestMono" size 0 whitespace 1 quad 411.000003 1.3000003E-05 411.000003 1.3000003E-05 411.000003 1.3000003E-05 411.000003 1.3000003E-05
+glyph 529 "w" font "TestMono" size 2.4999999999999998E-06 whitespace 0 quad 435.500000125 7.099999999999999E-05 453.000000125 8.099999999999999E-05 452.999997625 8.099999999999999E-05 435.499997625 7.099999999999999E-05
+glyph 104 "a" font "TestMono" size 0.250001000000125 whitespace 0 quad 584.7000028 3.8700001399999995E-05 584.9500028 3.88250014E-05 585.2000038 3.9075001899999995E-05 584.9500038 3.89500019E-05
+glyph 105 "b" font "TestMono" size 0.250001000000125 whitespace 0 quad 584.9500028 3.88250014E-05 585.2000028 3.89500014E-05 585.4500038 3.92000019E-05 585.2000038 3.90750019E-05
+glyph 106 "x" font "TestMono" size 0.250001000000125 whitespace 0 quad 585.2000028 3.89500014E-05 585.4500028 3.9075001400000004E-05 585.7000038 3.93250019E-05 585.4500038 3.9200001900000005E-05
+glyph 107 "y" font "TestMono" size 0.250001000000125 whitespace 0 quad 585.4500028 3.90750014E-05 585.7000028 3.92000014E-05 585.9500038 3.94500019E-05 585.7000038 3.9325001899999994E-05
+glyph 108 "z" font "TestMono" size 0.250001000000125 whitespace 0 quad 585.7000028 3.92000014E-05 585.9500028 3.93250014E-05 586.2000038 3.95750019E-05 585.9500038 3.94500019E-05
+glyph 109 " " font "TestMono" size 0.250001000000125 whitespace 1 quad 585.9500028 3.9325001399999996E-05 586.2000028 3.94500014E-05 586.4500038 3.9700001899999997E-05 586.2000038 3.95750019E-05
+glyph 110 "w" font "TestMono" size 0.250001000000125 whitespace 0 quad 586.2000028 3.94500014E-05 586.4500028 3.95750014E-05 586.7000038 3.98250019E-05 586.4500038 3.97000019E-05
+glyph 111 " " font "TestMono" size 0.250001000000125 whitespace 1 quad 586.4510028 3.9575501399999997E-05 586.7010028 3.97005014E-05 586.9510038 3.99505019E-05 586.7010038 3.98255019E-05
+glyph 112 " " font "TestMono" size 0.250001000000125 whitespace 1 quad 586.7010028 3.970050139999999E-05 586.9510028 3.9825501399999996E-05 587.2010038 4.007550189999999E-05 586.9510038 3.995050189999999E-05
+glyph 77 " " font "TestMono" size 0 whitespace 1 quad 253.00000774999998 -1.1875 253.00000774999998 -1.1875 253.00000774999998 -1.1875 253.00000774999998 -1.1875
+glyph 78 " " font "TestMono" size 0 whitespace 1 quad 253.00000774999998 -1.1875 253.00000774999998 -1.1875 253.00000774999998 -1.1875 253.00000774999998 -1.1875
+glyph 79 "a" font "TestMono" size 0 whitespace 0 quad 253.00000774999998 -1.1875 253.00000774999998 -1.1875 253.00000774999998 -1.1875 253.00000774999998 -1.1875
+glyph 80 " " font "TestMono" size 0 whitespace 1 quad 253.00000774999998 -1.1875 253.00000774999998 -1.1875 253.00000774999998 -1.1875 253.00000774999998 -1.1875
+glyph 81 "b" font "TestMono" size 0 whitespace 0 quad 253.00000774999998 -1.1875 253.00000774999998 -1.1875 253.00000774999998 -1.1875 253.00000774999998 -1.1875
+glyph 83 " " font "TestMono" size 0 whitespace 1 quad 253.00000774999998 -1.1875 253.00000774999998 -1.1875 253.00000774999998 -1.1875 253.00000774999998 -1.1875
+glyph 757 " " font "TestMono" size 0 whitespace 1 quad 9 -1.999991 9 -1.999991 9 -1.999991 9 -1.999991
+glyph 758 " " font "TestMono" size 0 whitespace 1 quad 9 -1.999991 9 -1.999991 9 -1.999991 9 -1.999991
+glyph 759 "a" font "TestMono" size 0 whitespace 0 quad 9 -1.999991 9 -1.999991 9 -1.999991 9 -1.999991
+glyph 760 "b" font "TestMono" size 0 whitespace 0 quad 9 -1.999991 9 -1.999991 9 -1.999991 9 -1.999991
+glyph 761 "x" font "TestMono" size 0 whitespace 0 quad 9 -1.999991 9 -1.999991 9 -1.999991 9 -1.999991
+glyph 762 "y" font "TestMono" size 0 whitespace 0 quad 9 -1.999991 9 -1.999991 9 -1.999991 9 -1.999991
+glyph 763 "z" font "TestMono" size 0 whitespace 0 quad 9 -1.999991 9 -1.999991 9 -1.999991 9 -1.999991
+glyph 764 " " font "TestMono" size 0 whitespace 1 quad 9 -1.999991 9 -1.999991 9 -1.999991 9 -1.999991
+glyph 765 "w" font "TestMono" size 0 whitespace 0 quad 9 -1.999991 9 -1.999991 9 -1.999991 9 -1.999991
+glyph 179 " " font "TestMono" size 24 whitespace 1 quad 170.2 -28 170.2 -28 194.2 -28 194.2 -28
+glyph 180 " " font "TestMono" size 24 whitespace 1 quad 170.2 -28 170.2 -28 194.2 -28 194.2 -28
+glyph 181 "x" font "TestMono" size 24 whitespace 0 quad 170.2 -28 170.2 -28 194.2 -28 194.2 -28
+glyph 182 "y" font "TestMono" size 24 whitespace 0 quad 170.2 -28 170.2 -28 194.2 -28 194.2 -28
+glyph 183 "z" font "TestMono" size 24 whitespace 0 quad 170.2 -28 170.2 -28 194.2 -28 194.2 -28
+glyph 184 " " font "TestMono" size 24 whitespace 1 quad 170.2 -28 170.2 -28 194.2 -28 194.2 -28
+glyph 185 "w" font "TestMono" size 24 whitespace 0 quad 170.2 -28 170.2 -28 194.2 -28 194.2 -28
+glyph 186 "a" font "TestMono" size 24 whitespace 0 quad 170.2 -28 170.2 -28 194.2 -28 194.2 -28
+glyph 187 "b" font "TestMono" size 24 whitespace 0 quad 170.2 -28 170.2 -28 194.2 -28 194.2 -28
+glyph 644 "x" font "TestMono" size 12 whitespace 0 quad 577 548.85 577 548.85 577 560.85 577 560.85
+glyph 645 "y" font "TestMono" size 12 whitespace 0 quad 577 548.85 577 548.85 577 560.85 577 560.85
+glyph 646 "z" font "TestMono" size 12 whitespace 0 quad 577 548.85 577 548.85 577 560.85 577 560.85
+glyph 647 " " font "TestMono" size 12 whitespace 1 quad 577 548.85 577 548.85 577 560.85 577 560.85
+glyph 648 "w" font "TestMono" size 12 whitespace 0 quad 577 548.85 577 548.85 577 560.85 577 560.85
+glyph 649 "a" font "TestMono" size 12 whitespace 0 quad 577 548.85 577 548.85 577 560.85 577 560.85
+glyph 650 " " font "TestMono" size 12 whitespace 1 quad 577 548.85 577 548.85 577 560.85 577 560.85
+glyph 651 "b" font "TestMono" size 12 whitespace 0 quad 577 548.85 577 548.85 577 560.85 577 560.85
+glyph 103 "m" font "TestMono" size 0 whitespace 0 quad 513 378.000009 513 378.000009 513 378.000009 513 378.000009
+glyph 261 "a" font "TestMono" size 0 whitespace 0 quad 508 78 508 78 508 78 508 78
+glyph 262 " " font "TestMono" size 0 whitespace 1 quad 508 78 508 78 508 78 508 78
+glyph 263 "b" font "TestMono" size 0 whitespace 0 quad 508 78 508 78 508 78 508 78
+glyph 264 "x" font "TestMono" size 0 whitespace 0 quad 508 78 508 78 508 78 508 78
+glyph 265 "y" font "TestMono" size 0 whitespace 0 quad 508 78 508 78 508 78 508 78
+glyph 266 "z" font "TestMono" size 0 whitespace 0 quad 508 78 508 78 508 78 508 78
+glyph 267 " " font "TestMono" size 0 whitespace 1 quad 508 78 508 78 508 78 508 78
+glyph 268 "w" font "TestMono" size 0 whitespace 0 quad 508 78 508 78 508 78 508 78
+glyph 408 "x" font "TestMono" size 0 whitespace 0 quad 448 -10.749964 448 -10.749964 448 -10.749964 448 -10.749964
+glyph 409 "y" font "TestMono" size 0 whitespace 0 quad 448 -10.749964 448 -10.749964 448 -10.749964 448 -10.749964
+glyph 410 "z" font "TestMono" size 0 whitespace 0 quad 448 -10.749964 448 -10.749964 448 -10.749964 448 -10.749964
+glyph 411 " " font "TestMono" size 0 whitespace 1 quad 448 -10.749964 448 -10.749964 448 -10.749964 448 -10.749964
+glyph 412 "w" font "TestMono" size 0 whitespace 0 quad 448 -10.749964 448 -10.749964 448 -10.749964 448 -10.749964
+glyph 727 "w" font "TestMono" size 2.5 whitespace 0 quad 417 279.125 417 279.75 417 277.25 417 276.625
+glyph 726 " " font "TestMono" size 2.5 whitespace 1 quad 417 278.25 417 278.875 417 276.375 417 275.75
+glyph 725 "z" font "TestMono" size 2.5 whitespace 0 quad 417 277.375 417 278 417 275.5 417 274.875
+glyph 724 "y" font "TestMono" size 2.5 whitespace 0 quad 417 276.5 417 277.125 417 274.625 417 274
+glyph 723 "x" font "TestMono" size 2.5 whitespace 0 quad 417 275.625 417 276.25 417 273.75 417 273.125
+glyph 722 "m" font "TestMono" size 2.5 whitespace 0 quad 417 274.75 417 275.375 417 272.875 417 272.25
+glyph 721 " " font "TestMono" size 2.5 whitespace 1 quad 417 273.875 417 274.5 417 272 417 271.375
+glyph 720 " " font "TestMono" size 2.5 whitespace 1 quad 417 273 417 273.625 417 271.125 417 270.5
+glyph 168 "a" font "TestMono" size 26.832804996890502 whitespace 0 quad 410.4000048 185.2000048 410.4000048 167.2000048 398.3999808 191.1999808 398.3999808 209.1999808
+glyph 169 "b" font "TestMono" size 26.832804996890502 whitespace 0 quad 410.4000048 167.2000048 410.4000048 149.2000048 398.3999808 173.1999808 398.3999808 191.1999808
+glyph 170 " " font "TestMono" size 26.832804996890502 whitespace 1 quad 410.4000048 149.2000048 410.4000048 131.2000048 398.3999808 155.1999808 398.3999808 173.1999808
+glyph 171 " " font "TestMono" size 26.832804996890502 whitespace 1 quad 410.4000048 128.9500048 410.4000048 110.9500048 398.3999808 134.9499808 398.3999808 152.9499808
+glyph 172 " " font "TestMono" size 26.832804996890502 whitespace 1 quad 410.4000048 108.6280048 410.4000048 90.6280048 398.3999808 114.6279808 398.3999808 132.6279808
+glyph 173 " " font "TestMono" size 26.832804996890502 whitespace 1 quad 410.4000048 88.3780048 410.4000048 70.3780048 398.3999808 94.3779808 398.3999808 112.3779808
+glyph 519 "x" font "TestMono" size 0 whitespace 0 quad 396 294 396 294 396 294 396 294
+glyph 518 " " font "TestMono" size 0 whitespace 1 quad 396 293.5 396 293.5 396 293.5 396 293.5
+glyph 517 " " font "TestMono" size 0 whitespace 1 quad 396 293 396 293 396 293 396 293
+glyph 520 "y" font "TestMono" size 0 whitespace 0 quad 396 292.5 396 292.5 396 292.5 396 292.5
+glyph 521 "z" font "TestMono" size 0 whitespace 0 quad 396 291 396 291 396 291 396 291
+glyph 523 "w" font "TestMono" size 0 whitespace 0 quad 396 290 396 290 396 290 396 290
+glyph 522 " " font "TestMono" size 0 whitespace 1 quad 396 289.5 396 289.5 396 289.5 396 289.5
+glyph 524 "m" font "TestMono" size 0 whitespace 0 quad 396 288.5 396 288.5 396 288.5 396 288.5
+glyph 768 " " font "TestMono" size 12 whitespace 1 quad 303 679.9 303 679.9 303 667.9 303 667.9
+glyph 769 " " font "TestMono" size 12 whitespace 1 quad 303 679.9 303 679.9 303 667.9 303 667.9
+glyph 770 "a" font "TestMono" size 12 whitespace 0 quad 303 679.9 303 679.9 303 667.9 303 667.9
+glyph 771 " " font "TestMono" size 12 whitespace 1 quad 303 679.9 303 679.9 303 667.9 303 667.9
+glyph 772 "b" font "TestMono" size 12 whitespace 0 quad 303 679.9 303 679.9 303 667.9 303 667.9
+glyph 773 " " font "TestMono" size 12 whitespace 1 quad 303 679.9 303 679.9 303 667.9 303 667.9
+glyph 774 " " font "TestMono" size 12 whitespace 1 quad 303 679.9 303 679.9 303 667.9 303 667.9
+glyph 248 "m" font "TestMono" size 5E-07 whitespace 0 quad 273 3.01E-05 273 2.985E-05 273 2.935E-05 273 2.96E-05
+glyph 323 "w" font "TestMono" size 39.9999975 whitespace 0 quad 267 22.000011 267 27.0000135 267 -12.999983999999998 267 -17.9999865
+glyph 322 " " font "TestMono" size 39.9999975 whitespace 1 quad 267 15.0000075 267 20.000010000000003 267 -19.999987499999996 267 -24.999989999999997
+glyph 321 "z" font "TestMono" size 39.9999975 whitespace 0 quad 267 10.000005 267 15.0000075 267 -24.999989999999997 267 -29.999992499999998
+glyph 320 "y" font "TestMono" size 39.9999975 whitespace 0 quad 267 5.0000025 267 10.000005000000002 267 -29.999992499999998 267 -34.999995
+glyph 319 "x" font "TestMono" size 39.9999975 whitespace 0 quad 267 0 267 5.000002500000001 267 -34.999995 267 -39.9999975
+glyph 102 " " font "TestMono" size 1.9999999999999998E-05 whitespace 1 quad 259 368.00001925 259 368.0000205 259 368.0000005 259 367.99999925
+glyph 101 " " font "TestMono" size 1.9999999999999998E-05 whitespace 1 quad 259 368.0000175 259 368.00001875000004 259 367.99999875000003 259 367.9999975
+glyph 99 " " font "TestMono" size 1.9999999999999998E-05 whitespace 1 quad 259 368.00001449999996 259 368.00001575 259 367.99999575 259 367.99999449999996
+glyph 95 "w" font "TestMono" size 1.9999999999999998E-05 whitespace 0 quad 259 368.0000095 259 368.00001075 259 367.99999075 259 367.99998949999997
+glyph 94 " " font "TestMono" size 1.9999999999999998E-05 whitespace 1 quad 259 368.00000775 259 368.00000900000003 259 367.999989 259 367.99998775
+glyph 93 "z" font "TestMono" size 1.9999999999999998E-05 whitespace 0 quad 259 368.0000065 259 368.00000775 259 367.99998775 259 367.9999865
+glyph 92 "y" font "TestMono" size 1.9999999999999998E-05 whitespace 0 quad 259 368.00000525 259 368.00000650000004 259 367.99998650000003 259 367.99998525
+glyph 91 "x" font "TestMono" size 1.9999999999999998E-05 whitespace 0 quad 259 368.000004 259 368.00000525 259 367.99998525 259 367.999984
+glyph 590 "m" font "TestMono" size 2.5E-07 whitespace 0 quad 178.00002195 30 178.00002145 29.5 178.0000217 29.5 178.0000222 30
+glyph 113 "a" font "TestMono" size 0 whitespace 0 quad 126 276 126 271.00000125 126 271.00000125 126 276
+glyph 114 "b" font "TestMono" size 0 whitespace 0 quad 126 271.00000125 126 266.00000250000005 126 266.00000250000005 126 271.00000125
+glyph 115 " " font "TestMono" size 0 whitespace 1 quad 126 266.01500249625 126 261.01500374625004 126 261.01500374625004 126 266.01500249625
+glyph 116 " " font "TestMono" size 0 whitespace 1 quad 126 261.01500374625 126 256.01500499625 126 256.01500499625 126 261.01500374625
+glyph 117 " " font "TestMono" size 0 whitespace 1 quad 126 255.99500500125 126 250.99500625125 126 250.99500625125 126 255.99500500125
+glyph 118 " " font "TestMono" size 0 whitespace 1 quad 126 250.99500625125 126 245.99500750125 126 245.99500750125 126 250.99500625125
+glyph 711 "x" font "TestMono" size 107.33126291998991 whitespace 0 quad 66.8 364.4 66.8 352.4 162.8 400.4 162.8 412.4
+glyph 712 "y" font "TestMono" size 107.33126291998991 whitespace 0 quad 66.8 352.4 66.8 340.4 162.8 388.4 162.8 400.4
+glyph 713 "z" font "TestMono" size 107.33126291998991 whitespace 0 quad 66.8 340.4 66.8 328.4 162.8 376.4 162.8 388.4
+glyph 714 " " font "TestMono" size 107.33126291998991 whitespace 1 quad 66.8 328.4 66.8 316.4 162.8 364.4 162.8 376.4
+glyph 715 "w" font "TestMono" size 107.33126291998991 whitespace 0 quad 66.8 316.4 66.8 304.4 162.8 352.4 162.8 364.4
+glyph 716 "a" font "TestMono" size 107.33126291998991 whitespace 0 quad 66.8 304.4 66.8 292.4 162.8 340.4 162.8 352.4
+glyph 717 "b" font "TestMono" size 107.33126291998991 whitespace 0 quad 66.8 292.4 66.8 280.4 162.8 328.4 162.8 340.4
+glyph 718 "a" font "TestMono" size 107.33126291998991 whitespace 0 quad 66.8 280.4 66.8 268.4 162.8 316.4 162.8 328.4
+glyph 719 "b" font "TestMono" size 107.33126291998991 whitespace 0 quad 66.8 268.4 66.8 256.4 162.8 304.4 162.8 316.4
+glyph 473 " " font "TestMono" size 10.30776163868792 whitespace 1 quad 47.125 8.936609625 47.125 9.249109625 49.625 -0.7508878750000001 49.625 -1.063387875
+glyph 472 " " font "TestMono" size 10.30776163868792 whitespace 1 quad 47.125 8.499109625 47.125 8.811609625 49.625 -1.188387875 49.625 -1.500887875
+glyph 471 "m" font "TestMono" size 10.30776163868792 whitespace 0 quad 47.125 8.186609625 47.125 8.499109625 49.625 -1.500887875 49.625 -1.813387875
+glyph 470 "w" font "TestMono" size 10.30776163868792 whitespace 0 quad 47.125 7.875047125 47.125 8.187547125 49.625 -1.812450375 49.625 -2.124950375
+glyph 469 " " font "TestMono" size 10.30776163868792 whitespace 1 quad 47.125 7.437547125 47.125 7.750047125 49.625 -2.2499503749999996 49.625 -2.5624503749999996
+glyph 468 "z" font "TestMono" size 10.30776163868792 whitespace 0 quad 47.125 7.125047125 47.125 7.437547125 49.625 -2.5624503749999996 49.625 -2.8749503749999996
+glyph 467 "y" font "TestMono" size 10.30776163868792 whitespace 0 quad 47.125 6.812547125 47.125 7.125047125 49.625 -2.8749503749999996 49.625 -3.1874503749999996
+glyph 466 "x" font "TestMono" size 10.30776163868792 whitespace 0 quad 47.125 6.500047125 47.125 6.812547125 49.625 -3.1874503749999996 49.625 -3.4999503749999996
+glyph 167 "w" font "TestMono" size 2.4999999999912497 whitespace 0 quad 9.123125000000001E-06 684.1231340075035 9.748125E-06 684.7481315075034 1.2248125E-05 687.2481315074934 1.1623125E-05 686.6231340074935
+glyph 166 " " font "TestMono" size 2.4999999999912497 whitespace 1 quad 8.498125000000001E-06 683.4981365075035 9.123125000000001E-06 684.1231340075035 1.1623124999999999E-05 686.6231340074935 1.0998125E-05 685.9981365074935
+glyph 165 "z" font "TestMono" size 2.4999999999912497 whitespace 0 quad 7.873125000000001E-06 682.8731390075035 8.498125000000001E-06 683.4981365075034 1.0998125E-05 685.9981365074934 1.0373125E-05 685.3731390074935
+glyph 164 "y" font "TestMono" size 2.4999999999912497 whitespace 0 quad 7.248125E-06 682.2481415075035 7.873125000000001E-06 682.8731390075035 1.0373124999999999E-05 685.3731390074935 9.748125E-06 684.7481415074935
+glyph 163 "x" font "TestMono" size 2.4999999999912497 whitespace 0 quad 6.623124999999999E-06 681.6231440075035 7.248124999999999E-06 682.2481415075034 9.748124999999999E-06 684.7481415074934 9.123125E-06 684.1231440074935
+glyph 162 "b" font "TestMono" size 2.4999999999912497 whitespace 0 quad 5.999999999999999E-06 681.0000215000035 6.624999999999999E-06 681.6250190000035 9.124999999999998E-06 684.1250189999935 8.5E-06 683.5000214999935
+glyph 161 "a" font "TestMono" size 2.4999999999912497 whitespace 0 quad 5.374999999999999E-06 680.3750240000036 5.999999999999999E-06 681.0000215000035 8.5E-06 683.5000214999935 7.875E-06 682.8750239999936
+glyph 160 " " font "TestMono" size 2.4999999999912497 whitespace 1 quad 4.749999999999999E-06 679.7500265000035 5.374999999999999E-06 680.3750240000035 7.874999999999998E-06 682.8750239999935 7.249999999999999E-06 682.2500264999935
+glyph 159 " " font "TestMono" size 2.4999999999912497 whitespace 1 quad 4.1249999999999995E-06 679.1250290000036 4.749999999999999E-06 679.7500265000035 7.249999999999999E-06 682.2500264999935 6.624999999999999E-06 681.6250289999936
+glyph 215 " " font "TestMono" size 0 whitespace 1 quad 0 677 0 677 0 677 0 677
+glyph 216 " " font "TestMono" size 0 whitespace 1 quad 0 677 0 677 0 677 0 677
+glyph 30 "b" font "TestMono" size 0 whitespace 0 quad 0 285.500002 0 285.500002 0 285.500002 0 285.500002
+glyph 28 "a" font "TestMono" size 0 whitespace 0 quad 0 285 0 285 0 285 0 285
+glyph 29 " " font "TestMono" size 0 whitespace 1 quad 0 285 0 285 0 285 0 285
+glyph 200 "m" font "TestMono" size 0.50000000000025 whitespace 0 quad 1.3999999999929984 222.000003150375 1.3999999999932484 222.000003087875 1.8999999999932484 222.000003587875 1.8999999999929984 222.000003650375
+glyph 199 " " font "TestMono" size 0.50000000000025 whitespace 1 quad 1.3999999999947492 222.0000027126875 1.3999999999949992 222.0000026501875 1.8999999999949992 222.0000031501875 1.8999999999947492 222.0000032126875
+glyph 198 " " font "TestMono" size 0.50000000000025 whitespace 1 quad 1.3999999999964992 222.0000022751875 1.3999999999967492 222.00000221268752 1.8999999999967492 222.00000271268752 1.8999999999964992 222.0000027751875
+glyph 197 "b" font "TestMono" size 0.50000000000025 whitespace 0 quad 1.39999999999825 222.0000018375 1.3999999999985 222.00000177500002 1.8999999999985 222.000002275 1.89999999999825 222.0000023375
+glyph 196 "a" font "TestMono" size 0.50000000000025 whitespace 0 quad 1.4 222.0000014 1.40000000000025 222.0000013375 1.90000000000025 222.0000018375 1.9 222.0000019
+glyph 420 "w" font "TestMono" size 7.500000000001666 whitespace 0 quad 240.49626324625 4.624625E-05 241.74626449625 4.749625E-05 234.24626449625 4.249625E-05 232.99626324625 4.124625E-05
+glyph 419 " " font "TestMono" size 7.500000000001666 whitespace 1 quad 238.24626099625 4.399625E-05 239.49626224624998 4.524625E-05 231.99626224624998 4.024625E-05 230.74626099625 3.899625E-05
+glyph 418 "z" font "TestMono" size 7.500000000001666 whitespace 0 quad 236.49625924625002 4.224625E-05 237.74626049625002 4.3496249999999995E-05 230.24626049625002 3.8496249999999996E-05 228.99625924625002 3.724625E-05
+glyph 417 "y" font "TestMono" size 7.500000000001666 whitespace 0 quad 234.74625749625 4.0496250000000004E-05 235.99625874625 4.174625000000001E-05 228.49625874625 3.674625000000001E-05 227.24625749625 3.5496250000000004E-05
+glyph 416 "x" font "TestMono" size 7.500000000001666 whitespace 0 quad 232.99625574625 3.874625E-05 234.24625699625 3.9996250000000005E-05 226.74625699625 3.4996250000000006E-05 225.49625574625 3.374625E-05
+glyph 415 "b" font "TestMono" size 7.500000000001666 whitespace 0 quad 231.250004 3.7E-05 232.50000525 3.8249999999999995E-05 225.00000525 3.3249999999999995E-05 223.750004 3.2E-05
+glyph 414 "a" font "TestMono" size 7.500000000001666 whitespace 0 quad 229.50000225 3.5249999999999996E-05 230.7500035 3.649999999999999E-05 223.2500035 3.149999999999999E-05 222.00000225 3.0249999999999997E-05
+glyph 413 "m" font "TestMono" size 7.500000000001666 whitespace 0 quad 227.25 3.2999999999999996E-05 228.50000125 3.424999999999999E-05 221.00000125 2.9249999999999996E-05 219.75 2.7999999999999996E-05
+glyph 434 " " font "TestMono" size 1.000000000000625 whitespace 1 quad 377.8000059999999 5.9999999 377.8000059999999 5.9999999 378.8000060000004 6.0000004 378.8000060000004 6.0000004
+glyph 435 " " font "TestMono" size 1.000000000000625 whitespace 1 quad 377.8000059999999 5.9999999 377.8000059999999 5.9999999 378.8000060000004 6.0000004 378.8000060000004 6.0000004
+glyph 436 " " font "TestMono" size 1.000000000000625 whitespace 1 quad 377.8000059999999 5.9999999 377.8000059999999 5.9999999 378.8000060000004 6.0000004 378.8000060000004 6.0000004
+glyph 437 " " font "TestMono" size 1.000000000000625 whitespace 1 quad 377.8000059999999 5.9999999 377.8000059999999 5.9999999 378.8000060000004 6.0000004 378.8000060000004 6.0000004
+glyph 438 "a" font "TestMono" size 1.000000000000625 whitespace 0 quad 377.8000059999999 5.9999999 377.8000059999999 5.9999999 378.8000060000004 6.0000004 378.8000060000004 6.0000004
+glyph 439 " " font "TestMono" size 1.000000000000625 whitespace 1 quad 377.8000059999999 5.9999999 377.8000059999999 5.9999999 378.8000060000004 6.0000004 378.8000060000004 6.0000004
+glyph 440 "b" font "TestMono" size 1.000000000000625 whitespace 0 quad 377.8000059999999 5.9999999 377.8000059999999 5.9999999 378.8000060000004 6.0000004 378.8000060000004 6.0000004
+glyph 402 "m" font "TestMono" size 18.973665961010276 whitespace 0 quad -3.6000000000000005 7.8 -3.6000000000000005 7.8 14.400000000000002 13.8 14.400000000000002 13.8
+glyph 403 "a" font "TestMono" size 18.973665961010276 whitespace 0 quad -3.6000000000000005 7.8 -3.6000000000000005 7.8 14.400000000000002 13.8 14.400000000000002 13.8
+glyph 404 "b" font "TestMono" size 18.973665961010276 whitespace 0 quad -3.6000000000000005 7.8 -3.6000000000000005 7.8 14.400000000000002 13.8 14.400000000000002 13.8
+glyph 406 " " font "TestMono" size 18.973665961010276 whitespace 1 quad -3.6000000000000005 7.8 -3.6000000000000005 7.8 14.400000000000002 13.8 14.400000000000002 13.8
+glyph 474 "x" font "TestMono" size 0.27950855308922345 whitespace 0 quad 465.975000025 45.050000025 465.975000025 45.050000025 466.0999999 44.7999999 466.0999999 44.7999999
+glyph 475 "y" font "TestMono" size 0.27950855308922345 whitespace 0 quad 465.975000025 45.050000025 465.975000025 45.050000025 466.0999999 44.7999999 466.0999999 44.7999999
+glyph 476 "z" font "TestMono" size 0.27950855308922345 whitespace 0 quad 465.975000025 45.050000025 465.975000025 45.050000025 466.0999999 44.7999999 466.0999999 44.7999999
+glyph 477 " " font "TestMono" size 0.27950855308922345 whitespace 1 quad 465.975000025 45.050000025 465.975000025 45.050000025 466.0999999 44.7999999 466.0999999 44.7999999
+glyph 478 "w" font "TestMono" size 0.27950855308922345 whitespace 0 quad 465.975000025 45.050000025 465.975000025 45.050000025 466.0999999 44.7999999 466.0999999 44.7999999
+glyph 302 "a" font "TestMono" size 24 whitespace 0 quad -44.199954000000005 88 -44.199954000000005 88 -68.199954 88 -68.199954 88
+glyph 303 "b" font "TestMono" size 24 whitespace 0 quad -44.199954000000005 88 -44.199954000000005 88 -68.199954 88 -68.199954 88
+glyph 304 "x" font "TestMono" size 24 whitespace 0 quad -44.199954000000005 88 -44.199954000000005 88 -68.199954 88 -68.199954 88
+glyph 305 "y" font "TestMono" size 24 whitespace 0 quad -44.199954000000005 88 -44.199954000000005 88 -68.199954 88 -68.199954 88
+glyph 306 "z" font "TestMono" size 24 whitespace 0 quad -44.199954000000005 88 -44.199954000000005 88 -68.199954 88 -68.199954 88
+glyph 307 " " font "TestMono" size 24 whitespace 1 quad -44.199954000000005 88 -44.199954000000005 88 -68.199954 88 -68.199954 88
+glyph 308 "w" font "TestMono" size 24 whitespace 0 quad -44.199954000000005 88 -44.199954000000005 88 -68.199954 88 -68.199954 88
+glyph 309 "m" font "TestMono" size 24 whitespace 0 quad -44.199954000000005 88 -44.199954000000005 88 -68.199954 88 -68.199954 88
+glyph 362 "a" font "TestMono" size 0 whitespace 0 quad 13.5 134 13.5 134 13.5 134 13.5 134
+glyph 363 "b" font "TestMono" size 0 whitespace 0 quad 13.5 134 13.5 134 13.5 134 13.5 134
+glyph 365 " " font "TestMono" size 0 whitespace 1 quad 13.5 134 13.5 134 13.5 134 13.5 134
+glyph 367 "x" font "TestMono" size 0 whitespace 0 quad 13.5 134 13.5 134 13.5 134 13.5 134
+glyph 368 "y" font "TestMono" size 0 whitespace 0 quad 13.5 134 13.5 134 13.5 134 13.5 134
+glyph 369 "z" font "TestMono" size 0 whitespace 0 quad 13.5 134 13.5 134 13.5 134 13.5 134
+glyph 370 " " font "TestMono" size 0 whitespace 1 quad 13.5 134 13.5 134 13.5 134 13.5 134
+glyph 371 "w" font "TestMono" size 0 whitespace 0 quad 13.5 134 13.5 134 13.5 134 13.5 134
+glyph 667 "a" font "TestMono" size 0 whitespace 0 quad 168.00001175 249.8125 168.00001175 249.8125 168.00001175 249.8125 168.00001175 249.8125
+glyph 668 "b" font "TestMono" size 0 whitespace 0 quad 168.00000874999998 249.8125 168.00000874999998 249.8125 168.00000874999998 249.8125 168.00000874999998 249.8125
+glyph 671 "m" font "TestMono" size 0 whitespace 0 quad 167.99999975 249.8125 167.99999975 249.8125 167.99999975 249.8125 167.99999975 249.8125
+glyph 41 "x" font "TestMono" size 5 whitespace 0 quad 125 404 124.999995 404 129.999995 404 130 404
+glyph 42 "y" font "TestMono" size 5 whitespace 0 quad 124.999995 404 124.99999 404 129.99999 404 129.999995 404
+glyph 43 "z" font "TestMono" size 5 whitespace 0 quad 124.99999 404 124.999985 404 129.999985 404 129.99999 404
+glyph 44 " " font "TestMono" size 5 whitespace 1 quad 124.999985 404 124.99998 404 129.99998 404 129.99998499999998 404
+glyph 45 "w" font "TestMono" size 5 whitespace 0 quad 124.99998199999999 404 124.99997699999999 404 129.999977 404 129.999982 404
+glyph 46 " " font "TestMono" size 5 whitespace 1 quad 124.999977015 404 124.999972015 404 129.999972015 404 129.999977015 404
+glyph 47 " " font "TestMono" size 5 whitespace 1 quad 124.99997401499999 404 124.99996901499999 404 129.999969015 404 129.999974015 404
+glyph 48 "m" font "TestMono" size 5 whitespace 0 quad 124.999970995 404 124.999965995 404 129.999965995 404 129.999970995 404
+glyph 149 "w" font "TestMono" size 0 whitespace 0 quad 7.750047625 723.000025 7.750047625 723.000025 7.750047625 723.000025 7.750047625 723.000025
+glyph 148 " " font "TestMono" size 0 whitespace 1 quad 7.250045625 723.000027 7.250045625 723.000027 7.250045625 723.000027 7.250045625 723.000027
+glyph 147 "z" font "TestMono" size 0 whitespace 0 quad 6.750043625 723.000029 6.750043625 723.000029 6.750043625 723.000029 6.750043625 723.000029
+glyph 146 "y" font "TestMono" size 0 whitespace 0 quad 6.250041625 723.000031 6.250041625 723.000031 6.250041625 723.000031 6.250041625 723.000031
+glyph 145 "x" font "TestMono" size 0 whitespace 0 quad 5.750039625 723.000033 5.750039625 723.000033 5.750039625 723.000033 5.750039625 723.000033
+glyph 144 " " font "TestMono" size 0 whitespace 1 quad 5.250037625 723.000035 5.250037625 723.000035 5.250037625 723.000035 5.250037625 723.000035
+glyph 143 " " font "TestMono" size 0 whitespace 1 quad 4.750035625 723.000037 4.750035625 723.000037 4.750035625 723.000037 4.750035625 723.000037
+glyph 142 "w" font "TestMono" size 0 whitespace 0 quad 4.2500336249999995 723.000039 4.2500336249999995 723.000039 4.2500336249999995 723.000039 4.2500336249999995 723.000039
+glyph 141 " " font "TestMono" size 0 whitespace 1 quad 3.750031624999999 723.000041 3.750031624999999 723.000041 3.750031624999999 723.000041 3.750031624999999 723.000041
+glyph 140 "z" font "TestMono" size 0 whitespace 0 quad 3.2500296250000007 723.000043 3.2500296250000007 723.000043 3.2500296250000007 723.000043 3.2500296250000007 723.000043
+glyph 139 "y" font "TestMono" size 0 whitespace 0 quad 2.7500276250000004 723.000045 2.7500276250000004 723.000045 2.7500276250000004 723.000045 2.7500276250000004 723.000045
+glyph 138 "x" font "TestMono" size 0 whitespace 0 quad 2.250025625 723.000047 2.250025625 723.000047 2.250025625 723.000047 2.250025625 723.000047
+glyph 26 "a" font "TestMono" size 2.49999 whitespace 0 quad 0 -1.99999 0 -1.99999 0 0.5 0 0.5
+glyph 27 "b" font "TestMono" size 2.49999 whitespace 0 quad 0 -1.99999 0 -1.99999 0 0.5 0 0.5
+glyph 377 "a" font "TestMono" size 12.0000000000015 whitespace 0 quad -2.4000000000000004 332.00001119999996 -2.4000000000000004 332.0000232 9.600000000000001 332.0000172 9.600000000000001 332.0000052
+glyph 378 "b" font "TestMono" size 12.0000000000015 whitespace 0 quad -2.4000000000000004 332.0000232 -2.4000000000000004 332.0000352 9.600000000000001 332.00002920000003 9.600000000000001 332.0000172
+glyph 380 " " font "TestMono" size 12.0000000000015 whitespace 1 quad -2.4000000000000004 332.00004716399997 -2.4000000000000004 332.000059164 9.600000000000001 332.000053164 9.600000000000001 332.000041164
+glyph 583 "x" font "TestMono" size 5.999976000048 whitespace 0 quad 6.8E-06 536.3000188 6.8E-06 536.3000188 -1.72E-05 542.2999947999999 -1.72E-05 542.2999947999999
+glyph 584 "y" font "TestMono" size 5.999976000048 whitespace 0 quad 6.8E-06 536.3000188 6.8E-06 536.3000188 -1.72E-05 542.2999947999999 -1.72E-05 542.2999947999999
+glyph 585 "z" font "TestMono" size 5.999976000048 whitespace 0 quad 6.8E-06 536.3000188 6.8E-06 536.3000188 -1.72E-05 542.2999947999999 -1.72E-05 542.2999947999999
+glyph 586 " " font "TestMono" size 5.999976000048 whitespace 1 quad 6.8E-06 536.3000188 6.8E-06 536.3000188 -1.72E-05 542.2999947999999 -1.72E-05 542.2999947999999
+glyph 587 "w" font "TestMono" size 5.999976000048 whitespace 0 quad 6.8E-06 536.3000188 6.8E-06 536.3000188 -1.72E-05 542.2999947999999 -1.72E-05 542.2999947999999
+glyph 700 "a" font "TestMono" size 0 whitespace 0 quad 16 403.000049 16 403.000049 16 403.000049 16 403.000049
+glyph 701 " " font "TestMono" size 0 whitespace 1 quad 16 403.000049 16 403.000049 16 403.000049 16 403.000049
+glyph 702 "b" font "TestMono" size 0 whitespace 0 quad 16 403.000049 16 403.000049 16 403.000049 16 403.000049
+glyph 564 "m" font "TestMono" size 0.7071071347400265 whitespace 0 quad 26.9 3.27501665 26.9 3.4000169 27.4 3.9000174 27.4 3.77501715
+glyph 563 "m" font "TestMono" size 0.7071071347400265 whitespace 0 quad 26.9 4.1500184 26.9 4.275018650000001 27.4 4.77501915 27.4 4.6500189
+glyph 562 " " font "TestMono" size 0.7071071347400265 whitespace 1 quad 26.9 6.02502215 26.9 6.1500224 27.4 6.6500229 27.4 6.5250226499999995
+glyph 561 " " font "TestMono" size 0.7071071347400265 whitespace 1 quad 26.9 7.9000259 26.9 8.02502615 27.4 8.525026650000001 27.4 8.4000264
+glyph 85 "a" font "TestMono" size 0.50000000000025 whitespace 0 quad 38.0000231 657.9 38.0000231 657.9 38.0000226 658.4 38.0000226 658.4
+glyph 86 " " font "TestMono" size 0.50000000000025 whitespace 1 quad 38.0000231 657.9 38.0000231 657.9 38.0000226 658.4 38.0000226 658.4
+glyph 87 "b" font "TestMono" size 0.50000000000025 whitespace 0 quad 38.0000231 657.9 38.0000231 657.9 38.0000226 658.4 38.0000226 658.4
+glyph 88 "m" font "TestMono" size 24 whitespace 0 quad 61 297.8 61 297.8 61 273.8 61 273.8
+glyph 622 "m" font "TestMono" size 0 whitespace 0 quad 246.00000225 3.75 246.00000225 3.75 246.00000225 3.75 246.00000225 3.75
+glyph 654 " " font "TestMono" size 1 whitespace 1 quad 278 205.8 278 205.8 278 206.8 278 206.8
+glyph 655 " " font "TestMono" size 1 whitespace 1 quad 278 205.8 278 205.8 278 206.8 278 206.8
+glyph 514 "w" font "TestMono" size 0 whitespace 0 quad 324.0000055 190.12498899999997 324.00000524999996 190.18748949999997 324.00000524999996 190.18748949999997 324.0000055 190.12498899999997
+glyph 513 " " font "TestMono" size 0 whitespace 1 quad 324.00000525 190.18748949999997 324.000005 190.24998999999997 324.000005 190.24998999999997 324.00000525 190.18748949999997
+glyph 512 "z" font "TestMono" size 0 whitespace 0 quad 324.0000035 190.624993 324.00000324999996 190.6874935 324.00000324999996 190.6874935 324.0000035 190.624993
+glyph 511 "y" font "TestMono" size 0 whitespace 0 quad 324.00000175 191.0624965 324.0000015 191.124997 324.0000015 191.124997 324.00000175 191.0624965
+glyph 510 "x" font "TestMono" size 0 whitespace 0 quad 324 191.5 323.99999975 191.5625005 323.99999975 191.5625005 324 191.5
+glyph 613 "x" font "TestMono" size 18.062391868188442 whitespace 0 quad 338.2 372.4 338.2 378.4 339.7 396.4 339.7 390.4
+glyph 614 "y" font "TestMono" size 18.062391868188442 whitespace 0 quad 338.2 378.4 338.2 384.4 339.7 402.4 339.7 396.4
+glyph 615 "z" font "TestMono" size 18.062391868188442 whitespace 0 quad 338.2 384.4 338.2 390.4 339.7 408.4 339.7 402.4
+glyph 616 " " font "TestMono" size 18.062391868188442 whitespace 1 quad 338.2 390.4 338.2 396.4 339.7 414.4 339.7 408.4
+glyph 617 "w" font "TestMono" size 18.062391868188442 whitespace 0 quad 338.2 397.15 338.2 403.15 339.7 421.15 339.7 415.15
+glyph 618 " " font "TestMono" size 18.062391868188442 whitespace 1 quad 338.2 403.15 338.2 409.15 339.7 427.15 339.7 421.15
+glyph 619 " " font "TestMono" size 18.062391868188442 whitespace 1 quad 338.2 409.9 338.2 415.9 339.7 433.9 339.7 427.9
+glyph 620 "a" font "TestMono" size 18.062391868188442 whitespace 0 quad 338.2 416.674 338.2 422.674 339.7 440.674 339.7 434.674
+glyph 621 "b" font "TestMono" size 18.062391868188442 whitespace 0 quad 338.2 422.674 338.2 428.674 339.7 446.674 339.7 440.674
+glyph 226 "m" font "TestMono" size 0 whitespace 0 quad 367 0 367 2.5 367 2.5 367 0
+glyph 12 "a" font "TestMono" size 0 whitespace 0 quad 432.000002 790.999999999998 432.000002 790.999999999998 432.000002 790.999999999998 432.000002 790.999999999998
+glyph 13 " " font "TestMono" size 0 whitespace 1 quad 432.0000035 791.7499999999965 432.0000035 791.7499999999965 432.0000035 791.7499999999965 432.0000035 791.7499999999965
+glyph 14 "b" font "TestMono" size 0 whitespace 0 quad 432.000005 792.499999999995 432.000005 792.499999999995 432.000005 792.499999999995 432.000005 792.499999999995
+glyph 547 "a" font "TestMono" size 0 whitespace 0 quad 0 168 0 168 0 168 0 168
+glyph 548 "b" font "TestMono" size 0 whitespace 0 quad 0 168 0 168 0 168 0 168
+glyph 349 "m" font "TestMono" size 13.416407864998739 whitespace 0 quad 174.8 121.4 174.8 121.4 180.8 109.4 180.8 109.4
+glyph 69 "a" font "TestMono" size 0 whitespace 0 quad 3 696.000003 3 696.000003 3 696.000003 3 696.000003
+glyph 70 "b" font "TestMono" size 0 whitespace 0 quad 3 696.000003 3 696.000003 3 696.000003 3 696.000003
+glyph 658 "a" font "TestMono" size 13.416397131873518 whitespace 0 quad 380.175 1.6500213500000005 374.175 13.650021350006002 380.175 1.6500333500059994 386.175 -10.34996665
+glyph 659 "b" font "TestMono" size 13.416397131873518 whitespace 0 quad 374.175 13.650021350006 368.175 25.650021350012 374.175 13.650033350011999 380.175 1.650033350005998
+glyph 660 "a" font "TestMono" size 13.416397131873518 whitespace 0 quad 368.175 25.650021350012 362.175 37.650021350018 368.175 25.650033350018 374.175 13.650033350011999
+glyph 661 " " font "TestMono" size 13.416397131873518 whitespace 1 quad 362.175 37.650021350017994 356.175 49.650021350024 362.175 37.650033350023996 368.175 25.650033350017996
+glyph 662 "b" font "TestMono" size 13.416397131873518 whitespace 0 quad 355.425 51.150021350024744 349.425 63.15002135003075 355.425 51.150033350030746 361.425 39.15003335002474
+glyph 663 "a" font "TestMono" size 13.416397131873518 whitespace 0 quad 349.401 63.19802135003077 343.401 75.19802135003678 349.401 63.19803335003677 355.401 51.19803335003077
+glyph 664 " " font "TestMono" size 13.416397131873518 whitespace 1 quad 343.401 75.19802135003678 337.401 87.19802135004278 343.401 75.19803335004278 349.401 63.19803335003678
+glyph 665 "b" font "TestMono" size 13.416397131873518 whitespace 0 quad 336.651 88.69802135004353 330.651 100.69802135004953 336.651 88.69803335004953 342.651 76.69803335004353
+glyph 395 " " font "TestMono" size 13.416407864998739 whitespace 1 quad 292.8 297.4 292.8 297.4 298.8 285.4 298.8 285.4
+glyph 396 " " font "TestMono" size 13.416407864998739 whitespace 1 quad 292.8 297.4 292.8 297.4 298.8 285.4 298.8 285.4
+glyph 397 " " font "TestMono" size 13.416407864998739 whitespace 1 quad 292.8 297.4 292.8 297.4 298.8 285.4 298.8 285.4
+glyph 398 " " font "TestMono" size 13.416407864998739 whitespace 1 quad 292.8 297.4 292.8 297.4 298.8 285.4 298.8 285.4
+glyph 399 "a" font "TestMono" size 13.416407864998739 whitespace 0 quad 292.8 297.4 292.8 297.4 298.8 285.4 298.8 285.4
+glyph 400 " " font "TestMono" size 13.416407864998739 whitespace 1 quad 292.8 297.4 292.8 297.4 298.8 285.4 298.8 285.4
+glyph 401 "b" font "TestMono" size 13.416407864998739 whitespace 0 quad 292.8 297.4 292.8 297.4 298.8 285.4 298.8 285.4
+glyph 479 "x" font "TestMono" size 26.832804996879773 whitespace 0 quad 383.6000248 536.8 382.1000278 539.8 394.1000038 515.8 395.60000080000003 512.8
+glyph 480 "y" font "TestMono" size 26.832804996879773 whitespace 0 quad 382.1000278 539.8 380.6000308 542.8 392.6000068 518.8 394.1000038 515.8
+glyph 481 "z" font "TestMono" size 26.832804996879773 whitespace 0 quad 380.6000308 542.8 379.1000338 545.8 391.1000098 521.8 392.6000068 518.8
+glyph 482 " " font "TestMono" size 26.832804996879773 whitespace 1 quad 379.1000338 545.8 377.6000368 548.8 389.6000128 524.8 391.1000098 521.8
+glyph 483 "w" font "TestMono" size 26.832804996879773 whitespace 0 quad 377.6000368 548.8 376.1000398 551.8 388.1000158 527.8 389.6000128 524.8
+glyph 484 "x" font "TestMono" size 26.832804996879773 whitespace 0 quad 376.10003980000005 551.8 374.60004280000004 554.8 386.60001880000004 530.8 388.10001580000005 527.8
+glyph 485 "y" font "TestMono" size 26.832804996879773 whitespace 0 quad 374.60004280000004 554.8 373.10004580000003 557.8 385.10002180000004 533.8 386.60001880000004 530.8
+glyph 486 "z" font "TestMono" size 26.832804996879773 whitespace 0 quad 373.10004580000003 557.8 371.6000488 560.8 383.6000248 536.8 385.10002180000004 533.8
+glyph 487 " " font "TestMono" size 26.832804996879773 whitespace 1 quad 371.6000488 560.8 370.1000518 563.8 382.1000278 539.8 383.6000248 536.8
+glyph 488 "w" font "TestMono" size 26.832804996879773 whitespace 0 quad 370.1000518 563.8 368.6000548 566.8 380.6000308 542.8 382.1000278 539.8
+glyph 489 "x" font "TestMono" size 26.832804996879773 whitespace 0 quad 368.594054812 566.8119999999999 367.094057812 569.8119999999999 379.094033812 545.8119999999999 380.594030812 542.8119999999999
+glyph 490 "y" font "TestMono" size 26.832804996879773 whitespace 0 quad 367.094057812 569.8119999999999 365.594060812 572.8119999999999 377.594036812 548.8119999999999 379.094033812 545.8119999999999
+glyph 491 "z" font "TestMono" size 26.832804996879773 whitespace 0 quad 365.594060812 572.8119999999999 364.094063812 575.8119999999999 376.094039812 551.8119999999999 377.594036812 548.8119999999999
+glyph 492 " " font "TestMono" size 26.832804996879773 whitespace 1 quad 364.094063812 575.8119999999999 362.594066812 578.8119999999999 374.594042812 554.8119999999999 376.094039812 551.8119999999999
+glyph 493 "w" font "TestMono" size 26.832804996879773 whitespace 0 quad 362.594066812 578.8119999999999 361.094069812 581.8119999999999 373.094045812 557.8119999999999 374.594042812 554.8119999999999
+glyph 592 "a" font "TestMono" size 0 whitespace 0 quad 197.5 679 197.5 679 197.5 679 197.5 679
+glyph 593 " " font "TestMono" size 0 whitespace 1 quad 197.5 679 197.5 679 197.5 679 197.5 679
+glyph 594 "b" font "TestMono" size 0 whitespace 0 quad 197.5 679 197.5 679 197.5 679 197.5 679
+glyph 595 "x" font "TestMono" size 0 whitespace 0 quad 197.5 679 197.5 679 197.5 679 197.5 679
+glyph 596 "y" font "TestMono" size 0 whitespace 0 quad 197.5 679 197.5 679 197.5 679 197.5 679
+glyph 597 "z" font "TestMono" size 0 whitespace 0 quad 197.5 679 197.5 679 197.5 679 197.5 679
+glyph 598 " " font "TestMono" size 0 whitespace 1 quad 197.5 679 197.5 679 197.5 679 197.5 679
+glyph 599 "w" font "TestMono" size 0 whitespace 0 quad 197.5 679 197.5 679 197.5 679 197.5 679
+glyph 516 "b" font "TestMono" size 1.414213562373095E-05 whitespace 0 quad 310.249993 761.2500035 307.74998300000004 758.7500085 307.749973 758.7499985000001 310.24998300000004 761.2499935000001
+glyph 515 "a" font "TestMono" size 1.414213562373095E-05 whitespace 0 quad 312 763 309.49999 760.500005 309.49998 760.499995 311.99999 762.99999
+glyph 277 "m" font "TestMono" size 28.284278318529715 whitespace 0 quad 28.99999975 343.99999975 31.4999997500025 346.4999997500025 51.5000047500025 366.5000047500025 49.00000475 364.00000475
+glyph 278 " " font "TestMono" size 28.284278318529715 whitespace 1 quad 31.4999997500025 346.4999997500025 33.999999750005 348.999999750005 54.000004750005004 369.000004750005 51.5000047500025 366.5000047500025
+glyph 279 " " font "TestMono" size 28.284278318529715 whitespace 1 quad 31.999999750003 346.999999750003 34.4999997500055 349.4999997500055 54.5000047500055 369.50000475000553 52.000004750003 367.00000475000303
+glyph 449 "m" font "TestMono" size 0 whitespace 0 quad 265 446 265 446 265 446 265 446
+glyph 755 " " font "TestMono" size 1.231107225224513 whitespace 1 quad 167.9 338.525 168.025 338.65 168.525 339.775 168.4 339.65
+glyph 756 " " font "TestMono" size 1.231107225224513 whitespace 1 quad 168.025 338.65 168.15 338.775 168.65 339.9 168.525 339.775
+glyph 448 "m" font "TestMono" size 13.520817282989961 whitespace 0 quad 88.75 171 85 167.25 92.5 178.5 96.25 182.25
+glyph 447 "b" font "TestMono" size 13.520817282989961 whitespace 0 quad 92.5 174.75 88.75 171 96.25 182.25 100 186
+glyph 446 "a" font "TestMono" size 13.520817282989961 whitespace 0 quad 96.25 178.5 92.5 174.75 100 186 103.75 189.75
+glyph 445 "w" font "TestMono" size 13.520817282989961 whitespace 0 quad 100 182.25 96.25 178.5 103.75 189.75 107.5 193.5
+glyph 444 " " font "TestMono" size 13.520817282989961 whitespace 1 quad 105.25 187.5 101.5 183.75 109 195 112.75 198.75
+glyph 443 "z" font "TestMono" size 13.520817282989961 whitespace 0 quad 109 191.25 105.25 187.5 112.75 198.75 116.5 202.5
+glyph 442 "y" font "TestMono" size 13.520817282989961 whitespace 0 quad 112.75 195 109 191.25 116.5 202.5 120.25 206.25
+glyph 441 "x" font "TestMono" size 13.520817282989961 whitespace 0 quad 116.5 198.75 112.75 195 120.25 206.25 124 210
+glyph 672 "a" font "TestMono" size 0 whitespace 0 quad 0 17 0 17 0 17 0 17
+glyph 673 " " font "TestMono" size 0 whitespace 1 quad 0 17 0 17 0 17 0 17
+glyph 674 "b" font "TestMono" size 0 whitespace 0 quad 0 17 0 17 0 17 0 17
+glyph 530 "m" font "TestMono" size 7.071053669729852 whitespace 0 quad 410.999998 51.999998 415.999998 56.999998 411.000008 52.000008 406.000008 47.000008
+glyph 531 "m" font "TestMono" size 7.071053669729852 whitespace 0 quad 415.984998 56.984998 420.984998 61.984998 415.985008 56.985008 410.985008 51.985008
+glyph 532 "a" font "TestMono" size 7.071053669729852 whitespace 0 quad 421.004998 62.00499799999999 426.004998 67.004998 421.005008 62.005008 416.005008 57.005008
+glyph 533 "b" font "TestMono" size 7.071053669729852 whitespace 0 quad 426.004998 67.004998 431.004998 72.004998 426.005008 67.00500799999999 421.005008 62.005008
+glyph 703 "a" font "TestMono" size 0.3535533905932738 whitespace 0 quad 332.05 184.05 332.01875 184.01875 331.76875 183.76875 331.8 183.8
+glyph 704 "b" font "TestMono" size 0.3535533905932738 whitespace 0 quad 332.01875 184.01875 331.9875 183.9875 331.7375 183.7375 331.76875 183.76875
+glyph 705 "m" font "TestMono" size 0.3535533905932738 whitespace 0 quad 331.9875 183.9875 331.95625 183.95625 331.70625 183.70625 331.7375 183.7375
+glyph 707 " " font "TestMono" size 0.3535533905932738 whitespace 1 quad 331.925 183.925 331.89375 183.89375 331.64375 183.64375 331.675 183.675
+glyph 71 "m" font "TestMono" size 1.7677669529663689 whitespace 0 quad 148.75 0.75 148.90625 0.90625 147.65625 -0.34375 147.5 -0.5
+glyph 127 "a" font "TestMono" size 37.947324332560996 whitespace 0 quad 475.7 335.9000062 463.700012 323.900006199988 427.700012 311.900030199988 439.7 323.9000302
+glyph 128 "b" font "TestMono" size 37.947324332560996 whitespace 0 quad 463.70001199999996 323.90000619998796 451.700024 311.90000619997596 415.700024 299.90003019997596 427.70001199999996 311.90003019998795
+glyph 129 " " font "TestMono" size 37.947324332560996 whitespace 1 quad 451.73602396399997 311.936006199976 439.736035964 299.936006199964 403.736035964 287.936030199964 415.73602396399997 299.936030199976
+glyph 130 " " font "TestMono" size 37.947324332560996 whitespace 1 quad 439.736035964 299.936006199964 427.736047964 287.93600619995203 391.736047964 275.93603019995203 403.736035964 287.936030199964
+glyph 131 "a" font "TestMono" size 37.947324332560996 whitespace 0 quad 427.73604796399997 287.93600619995203 415.736059964 275.93600619994004 379.736059964 263.93603019994003 391.73604796399997 275.93603019995203
+glyph 132 "b" font "TestMono" size 37.947324332560996 whitespace 0 quad 415.736059964 275.93600619994004 403.736071964 263.93600619992804 367.736071964 251.93603019992804 379.736059964 263.93603019994003
+glyph 738 " " font "TestMono" size 3.5355339059327378 whitespace 1 quad 89.75 250.75 89.74999875 250.74999875 87.24999875 248.24999875 87.25 248.25
+glyph 739 " " font "TestMono" size 3.5355339059327378 whitespace 1 quad 89.74999925 250.74999925 89.749998 250.749998 87.249998 248.249998 87.24999925 248.24999925
+glyph 740 "a" font "TestMono" size 3.5355339059327378 whitespace 0 quad 89.749998 250.749998 89.74999675000001 250.74999675 87.24999675000001 248.24999675 87.249998 248.249998
+glyph 741 " " font "TestMono" size 3.5355339059327378 whitespace 1 quad 89.74999725 250.74999725 89.74999600000001 250.749996 87.24999600000001 248.249996 87.24999725 248.24999725
+glyph 742 "b" font "TestMono" size 3.5355339059327378 whitespace 0 quad 89.7499965 250.7499965 89.74999525 250.74999525 87.24999525 248.24999525 87.2499965 248.2499965
+glyph 743 "x" font "TestMono" size 3.5355339059327378 whitespace 0 quad 89.74999575375 250.74999575375 89.74999450375 250.74999450375 87.24999450375 248.24999450375 87.24999575375 248.24999575375
+glyph 744 "y" font "TestMono" size 3.5355339059327378 whitespace 0 quad 89.74999500375 250.74999500375 89.74999375375 250.74999375375 87.24999375375 248.24999375375 87.24999500375 248.24999500375
+glyph 745 "z" font "TestMono" size 3.5355339059327378 whitespace 0 quad 89.74999425375 250.74999425375 89.74999300375 250.74999300375 87.24999300375 248.24999300375 87.24999425375 248.24999425375
+glyph 746 " " font "TestMono" size 3.5355339059327378 whitespace 1 quad 89.74999350375 250.74999350375 89.74999225375001 250.74999225375 87.24999225375001 248.24999225375 87.24999350375 248.24999350375
+glyph 747 "w" font "TestMono" size 3.5355339059327378 whitespace 0 quad 89.74999275375 250.74999275375 89.74999150375001 250.74999150375 87.24999150375001 248.24999150375 87.24999275375 248.24999275375
+glyph 126 "m" font "TestMono" size 7.071067811858405 whitespace 0 quad 309.4925 664.4925122462521 311.9925 666.9925134962521 316.9925 671.992513496242 314.4925 669.4925122462421
+glyph 125 "b" font "TestMono" size 7.071067811858405 whitespace 0 quad 307.7425 662.742511371252 310.2425 665.242512621252 315.2425 670.242512621242 312.7425 667.742511371242
+glyph 124 " " font "TestMono" size 7.071067811858405 whitespace 1 quad 305.9925 660.9925104962521 308.4925 663.492511746252 313.4925 668.492511746242 310.9925 665.9925104962421
+glyph 123 "a" font "TestMono" size 7.071067811858405 whitespace 0 quad 304.2425 659.242509621252 306.7425 661.742510871252 311.7425 666.742510871242 309.2425 664.242509621242
+glyph 122 "b" font "TestMono" size 7.071067811858405 whitespace 0 quad 302.5 657.500008750002 305 660.000010000002 310 665.000009999992 307.5 662.500008749992
+glyph 121 " " font "TestMono" size 7.071067811858405 whitespace 1 quad 300.75 655.7500078750021 303.25 658.2500091250021 308.25 663.2500091249921 305.75 660.7500078749921
+glyph 120 "a" font "TestMono" size 7.071067811858405 whitespace 0 quad 299 654.000007000002 301.5 656.500008250002 306.5 661.500008249992 304 659.000006999992
+glyph 56 " " font "TestMono" size 0 whitespace 1 quad 457.25 523 457.25 523 457.25 523 457.25 523
+glyph 57 " " font "TestMono" size 0 whitespace 1 quad 457.25 523 457.25 523 457.25 523 457.25 523
+glyph 58 "x" font "TestMono" size 0 whitespace 0 quad 457.25 523 457.25 523 457.25 523 457.25 523
+glyph 59 "y" font "TestMono" size 0 whitespace 0 quad 457.25 523 457.25 523 457.25 523 457.25 523
+glyph 60 "z" font "TestMono" size 0 whitespace 0 quad 457.25 523 457.25 523 457.25 523 457.25 523
+glyph 61 " " font "TestMono" size 0 whitespace 1 quad 457.25 523 457.25 523 457.25 523 457.25 523
+glyph 62 "w" font "TestMono" size 0 whitespace 0 quad 457.25 523 457.25 523 457.25 523 457.25 523
+glyph 63 " " font "TestMono" size 0 whitespace 1 quad 457.25 523 457.25 523 457.25 523 457.25 523
+glyph 64 " " font "TestMono" size 0 whitespace 1 quad 457.25 523 457.25 523 457.25 523 457.25 523
+glyph 324 "a" font "TestMono" size 0 whitespace 0 quad 228.25001799999998 1.500018 228.25001799999998 1.500018 228.25001799999998 1.500018 228.25001799999998 1.500018
+glyph 325 " " font "TestMono" size 0 whitespace 1 quad 228.2500185625 1.500019125 228.2500185625 1.500019125 228.2500185625 1.500019125 228.2500185625 1.500019125
+glyph 326 "b" font "TestMono" size 0 whitespace 0 quad 228.250019125 1.50002025 228.250019125 1.50002025 228.250019125 1.50002025 228.250019125 1.50002025
+glyph 327 "x" font "TestMono" size 0 whitespace 0 quad 228.2500196875 1.500021375 228.2500196875 1.500021375 228.2500196875 1.500021375 228.2500196875 1.500021375
+glyph 328 "y" font "TestMono" size 0 whitespace 0 quad 228.25002025 1.5000225 228.25002025 1.5000225 228.25002025 1.5000225 228.25002025 1.5000225
+glyph 329 "z" font "TestMono" size 0 whitespace 0 quad 228.2500208125 1.500023625 228.2500208125 1.500023625 228.2500208125 1.500023625 228.2500208125 1.500023625
+glyph 330 " " font "TestMono" size 0 whitespace 1 quad 228.250021375 1.50002475 228.250021375 1.50002475 228.250021375 1.50002475 228.250021375 1.50002475
+glyph 331 "w" font "TestMono" size 0 whitespace 0 quad 228.25002193749998 1.500025875 228.25002193749998 1.500025875 228.25002193749998 1.500025875 228.25002193749998 1.500025875
+glyph 332 "m" font "TestMono" size 0 whitespace 0 quad 228.2500225 1.500027 228.2500225 1.500027 228.2500225 1.500027 228.2500225 1.500027
+glyph 748 "m" font "TestMono" size 1 whitespace 0 quad 449.2 87 449.2 87 448.2 87 448.2 87
+glyph 749 "x" font "TestMono" size 1 whitespace 0 quad 449.2 87 449.2 87 448.2 87 448.2 87
+glyph 750 "y" font "TestMono" size 1 whitespace 0 quad 449.2 87 449.2 87 448.2 87 448.2 87
+glyph 751 "z" font "TestMono" size 1 whitespace 0 quad 449.2 87 449.2 87 448.2 87 448.2 87
+glyph 752 " " font "TestMono" size 1 whitespace 1 quad 449.2 87 449.2 87 448.2 87 448.2 87
+glyph 753 "w" font "TestMono" size 1 whitespace 0 quad 449.2 87 449.2 87 448.2 87 448.2 87
+glyph 236 "x" font "TestMono" size 5.038911092686593 whitespace 0 quad 50 225.25 52.5 224.937499375 47.5 224.312499375 45 224.625
+glyph 237 "y" font "TestMono" size 5.038911092686593 whitespace 0 quad 52.5 224.937499375 55 224.62499874999997 50 223.99999874999997 47.5 224.312499375
+glyph 238 "z" font "TestMono" size 5.038911092686593 whitespace 0 quad 55 224.62499875 57.5 224.312498125 52.5 223.687498125 50 223.99999875
+glyph 239 " " font "TestMono" size 5.038911092686593 whitespace 1 quad 57.5 224.312498125 60 223.99999749999998 55 223.37499749999998 52.5 223.687498125
+glyph 240 "w" font "TestMono" size 5.038911092686593 whitespace 0 quad 60 223.9999975 62.5 223.687496875 57.5 223.062496875 55 223.3749975
+glyph 241 "x" font "TestMono" size 5.038911092686593 whitespace 0 quad 62.5 223.687496875 65 223.37499624999998 60 222.74999624999998 57.5 223.062496875
+glyph 242 "y" font "TestMono" size 5.038911092686593 whitespace 0 quad 65 223.37499625 67.5 223.062495625 62.5 222.437495625 60 222.74999625
+glyph 243 "z" font "TestMono" size 5.038911092686593 whitespace 0 quad 67.5 223.062495625 70 222.74999499999998 65 222.12499499999998 62.5 222.437495625
+glyph 244 " " font "TestMono" size 5.038911092686593 whitespace 1 quad 70 222.749995 72.5 222.437494375 67.5 221.812494375 65 222.124995
+glyph 245 "w" font "TestMono" size 5.038911092686593 whitespace 0 quad 72.5 222.437494375 75 222.12499375 70 221.49999375 67.5 221.812494375
+glyph 246 " " font "TestMono" size 5.038911092686593 whitespace 1 quad 75.01 222.1237437475 77.51 221.81124312249997 72.51 221.18624312249997 70.01 221.4987437475
+glyph 247 " " font "TestMono" size 5.038911092686593 whitespace 1 quad 77.51 221.8112431225 80.01 221.4987424975 75.01 220.8737424975 72.51 221.1862431225
+glyph 422 "x" font "TestMono" size 5 whitespace 0 quad 266.000037 18.5 266.000037 18.5 261.000037 18.5 261.000037 18.5
+glyph 423 "y" font "TestMono" size 5 whitespace 0 quad 266.000037 18.5 266.000037 18.5 261.000037 18.5 261.000037 18.5
+glyph 424 "z" font "TestMono" size 5 whitespace 0 quad 266.000037 18.5 266.000037 18.5 261.000037 18.5 261.000037 18.5
+glyph 425 " " font "TestMono" size 5 whitespace 1 quad 266.000037 18.5 266.000037 18.5 261.000037 18.5 261.000037 18.5
+glyph 426 "w" font "TestMono" size 5 whitespace 0 quad 266.000037 18.5 266.000037 18.5 261.000037 18.5 261.000037 18.5
+glyph 430 " " font "TestMono" size 5 whitespace 1 quad 266.000037 18.5 266.000037 18.5 261.000037 18.5 261.000037 18.5
+glyph 432 " " font "TestMono" size 5 whitespace 1 quad 266.000037 18.5 266.000037 18.5 261.000037 18.5 261.000037 18.5
+glyph 433 " " font "TestMono" size 5 whitespace 1 quad 266.000037 18.5 266.000037 18.5 261.000037 18.5 261.000037 18.5
+glyph 340 " " font "TestMono" size 0 whitespace 1 quad 16.25 349 16.25 349 16.25 349 16.25 349
+glyph 341 " " font "TestMono" size 0 whitespace 1 quad 16.25 349 16.25 349 16.25 349 16.25 349
+glyph 342 " " font "TestMono" size 0 whitespace 1 quad 16.25 349 16.25 349 16.25 349 16.25 349
+glyph 343 " " font "TestMono" size 0 whitespace 1 quad 16.25 349 16.25 349 16.25 349 16.25 349
+glyph 344 "a" font "TestMono" size 0 whitespace 0 quad 16.25 349 16.25 349 16.25 349 16.25 349
+glyph 345 "b" font "TestMono" size 0 whitespace 0 quad 16.25 349 16.25 349 16.25 349 16.25 349
+glyph 312 "b" font "TestMono" size 20.155644370746373 whitespace 0 quad 106.375 -54 107 -59 104.5 -39 103.875 -34
+glyph 311 " " font "TestMono" size 20.155644370746373 whitespace 1 quad 105.9375 -50.5 106.5625 -55.5 104.0625 -35.5 103.4375 -30.5
+glyph 310 "a" font "TestMono" size 20.155644370746373 whitespace 0 quad 105.5 -47 106.125 -52 103.625 -32 103 -27
+glyph 699 "w" font "TestMono" size 17.67766952966369 whitespace 0 quad 89.3740625 774.882472015 89.6865625 772.382467015 87.1865625 789.882467015 86.8740625 792.382472015
+glyph 698 " " font "TestMono" size 17.67766952966369 whitespace 1 quad 89.1553125 776.632475515 89.4678125 774.132470515 86.9678125 791.632470515 86.6553125 794.132475515
+glyph 697 "z" font "TestMono" size 17.67766952966369 whitespace 0 quad 88.9365625 778.382479015 89.2490625 775.882474015 86.7490625 793.382474015 86.4365625 795.882479015
+glyph 696 "y" font "TestMono" size 17.67766952966369 whitespace 0 quad 88.7178125 780.132482515 89.0303125 777.632477515 86.5303125 795.132477515 86.2178125 797.632482515
+glyph 695 "x" font "TestMono" size 17.67766952966369 whitespace 0 quad 88.4990625 781.882486015 88.8115625 779.382481015 86.3115625 796.882481015 85.9990625 799.382486015
+glyph 694 "b" font "TestMono" size 17.67766952966369 whitespace 0 quad 88.28125 783.6249895 88.59375 781.1249845 86.09375 798.6249845 85.78125 801.1249895
+glyph 693 " " font "TestMono" size 17.67766952966369 whitespace 1 quad 88.0625 785.374993 88.375 782.874988 85.875 800.374988 85.5625 802.874993
+glyph 692 "a" font "TestMono" size 17.67766952966369 whitespace 0 quad 87.84375 787.1249965 88.15625 784.6249915 85.65625 802.1249915 85.34375 804.6249965
+glyph 691 "m" font "TestMono" size 17.67766952966369 whitespace 0 quad 87.625 788.875 87.9375 786.374995 85.4375 803.874995 85.125 806.375
+glyph 628 "a" font "TestMono" size 0 whitespace 0 quad 262.000004 333 262.000004 333 262.000004 333 262.000004 333
+glyph 629 " " font "TestMono" size 0 whitespace 1 quad 261.625004375 333.375 261.625004375 333.375 261.625004375 333.375 261.625004375 333.375
+glyph 630 "b" font "TestMono" size 0 whitespace 0 quad 261.25000475 333.75 261.25000475 333.75 261.25000475 333.75 261.25000475 333.75
+glyph 631 "a" font "TestMono" size 0 whitespace 0 quad 260.87500512500003 334.125 260.87500512500003 334.125 260.87500512500003 334.125 260.87500512500003 334.125
+glyph 632 " " font "TestMono" size 0 whitespace 1 quad 260.5000055 334.5 260.5000055 334.5 260.5000055 334.5 260.5000055 334.5
+glyph 633 "b" font "TestMono" size 0 whitespace 0 quad 260.125005875 334.875 260.125005875 334.875 260.125005875 334.875 260.125005875 334.875
+glyph 634 "a" font "TestMono" size 0 whitespace 0 quad 259.75000625 335.25 259.75000625 335.25 259.75000625 335.25 259.75000625 335.25
+glyph 635 "b" font "TestMono" size 0 whitespace 0 quad 259.37500662499997 335.625 259.37500662499997 335.625 259.37500662499997 335.625 259.37500662499997 335.625
+glyph 450 " " font "TestMono" size 1.4252192813739224 whitespace 1 quad 46.275 575.325 46.2125 575.3875 47.3375 576.2625 47.4 576.2
+glyph 451 " " font "TestMono" size 1.4252192813739224 whitespace 1 quad 46.2125 575.3875 46.15 575.45 47.275 576.325 47.3375 576.2625
+glyph 452 "a" font "TestMono" size 1.4252192813739224 whitespace 0 quad 46.15 575.45 46.0875 575.5125 47.2125 576.3875 47.275 576.325
+glyph 453 "b" font "TestMono" size 1.4252192813739224 whitespace 0 quad 46.0875 575.5125 46.025 575.575 47.15 576.45 47.2125 576.3875
+glyph 389 "b" font "TestMono" size 0 whitespace 0 quad 201.375 473 201.375 473 201.375 473 201.375 473
+glyph 388 "a" font "TestMono" size 0 whitespace 0 quad 197.375 477 197.375 477 197.375 477 197.375 477
+glyph 387 "b" font "TestMono" size 0 whitespace 0 quad 193.375 481 193.375 481 193.375 481 193.375 481
+glyph 386 " " font "TestMono" size 0 whitespace 1 quad 189.375 485 189.375 485 189.375 485 189.375 485
+glyph 385 "a" font "TestMono" size 0 whitespace 0 quad 185.375 489 185.375 489 185.375 489 185.375 489
+glyph 384 "m" font "TestMono" size 0 whitespace 0 quad 181.375 493 181.375 493 181.375 493 181.375 493
+glyph 577 "m" font "TestMono" size 0 whitespace 0 quad 339 692 339 692 339 692 339 692
+glyph 578 "a" font "TestMono" size 0 whitespace 0 quad 339 692 339 692 339 692 339 692
+glyph 579 "b" font "TestMono" size 0 whitespace 0 quad 339 692 339 692 339 692 339 692
+glyph 581 " " font "TestMono" size 0 whitespace 1 quad 339 692 339 692 339 692 339 692
+glyph 494 "x" font "TestMono" size 33.941125496954285 whitespace 0 quad 318.7 16.8 342.7 -7.199999999999999 366.7 -31.200000000000003 342.7 -7.200000000000003
+glyph 495 "y" font "TestMono" size 33.941125496954285 whitespace 0 quad 338.7 -3.1999999999999993 362.7 -27.2 386.7 -51.2 362.7 -27.200000000000003
+glyph 496 "z" font "TestMono" size 33.941125496954285 whitespace 0 quad 358.7 -23.2 382.7 -47.2 406.7 -71.2 382.7 -47.2
+glyph 497 " " font "TestMono" size 33.941125496954285 whitespace 1 quad 378.7 -43.2 402.7 -67.2 426.7 -91.2 402.7 -67.2
+glyph 498 "w" font "TestMono" size 33.941125496954285 whitespace 0 quad 394.7 -59.2 418.7 -83.2 442.7 -107.2 418.7 -83.2
+glyph 289 " " font "TestMono" size 28.28428538960106 whitespace 1 quad -8 326.00000500000004 -5.5 323.5 -25.5 343.50002 -28 346.00002500000005
+glyph 290 " " font "TestMono" size 28.28428538960106 whitespace 1 quad -6.5 324.500002 -4 321.99999699999995 -24 342.00001699999996 -26.5 344.50002199999994
+glyph 291 " " font "TestMono" size 28.28428538960106 whitespace 1 quad -5 322.999999 -2.5 320.49999399999996 -22.5 340.50001399999996 -25 343.00001899999995
+glyph 292 " " font "TestMono" size 28.28428538960106 whitespace 1 quad -3.5 321.499996 -1 318.99999099999997 -21 339.000011 -23.5 341.50001599999996
+glyph 293 " " font "TestMono" size 28.28428538960106 whitespace 1 quad -1.9900000000000002 319.98999298 0.5099999999999998 317.48998797999997 -19.490000000000002 337.49000798 -21.990000000000002 339.99001297999996
+glyph 294 " " font "TestMono" size 28.28428538960106 whitespace 1 quad -0.4900000000000002 318.48998998 2.01 315.98998498 -17.990000000000002 335.99000498 -20.490000000000002 338.49000997999997
+glyph 72 "x" font "TestMono" size 50 whitespace 0 quad 79 746 79 746 119 776 119 776
+glyph 73 "y" font "TestMono" size 50 whitespace 0 quad 79 746 79 746 119 776 119 776
+glyph 74 "z" font "TestMono" size 50 whitespace 0 quad 79 746 79 746 119 776 119 776
+glyph 75 " " font "TestMono" size 50 whitespace 1 quad 79 746 79 746 119 776 119 776
+glyph 76 "w" font "TestMono" size 50 whitespace 0 quad 79 746 79 746 119 776 119 776
+glyph 677 "b" font "TestMono" size 0 whitespace 0 quad -1 513.5 -1 513.5 -1 513.5 -1 513.5
+glyph 675 "a" font "TestMono" size 0 whitespace 0 quad 0 513 0 513 0 513 0 513
+glyph 676 " " font "TestMono" size 0 whitespace 1 quad 0 513 0 513 0 513 0 513
+glyph 588 " " font "TestMono" size 0 whitespace 1 quad 226 105 226 105 226 105 226 105
+glyph 589 " " font "TestMono" size 0 whitespace 1 quad 226 105 226 105 226 105 226 105
+glyph 188 "m" font "TestMono" size 5.000020000009999 whitespace 0 quad 288.5 -44 288.5 -44 283.49998 -43.99999 283.49998 -43.99999
+glyph 190 "a" font "TestMono" size 5.000020000009999 whitespace 0 quad 288.5 -44 288.5 -44 283.49998 -43.99999 283.49998 -43.99999
+glyph 191 " " font "TestMono" size 5.000020000009999 whitespace 1 quad 288.5 -44 288.5 -44 283.49998 -43.99999 283.49998 -43.99999
+glyph 192 "b" font "TestMono" size 5.000020000009999 whitespace 0 quad 288.5 -44 288.5 -44 283.49998 -43.99999 283.49998 -43.99999
+glyph 295 "a" font "TestMono" size 0 whitespace 0 quad 417 412 417 412 417 412 417 412
+glyph 296 " " font "TestMono" size 0 whitespace 1 quad 418.5 409 418.5 409 418.5 409 418.5 409
+glyph 297 "b" font "TestMono" size 0 whitespace 0 quad 420 406 420 406 420 406 420 406
+glyph 298 "a" font "TestMono" size 0 whitespace 0 quad 421.5 403 421.5 403 421.5 403 421.5 403
+glyph 299 " " font "TestMono" size 0 whitespace 1 quad 423 400 423 400 423 400 423 400
+glyph 300 "b" font "TestMono" size 0 whitespace 0 quad 424.5 397 424.5 397 424.5 397 424.5 397
+glyph 301 "m" font "TestMono" size 0 whitespace 0 quad 426 394 426 394 426 394 426 394
+glyph 133 " " font "TestMono" size 40.24922359499622 whitespace 1 quad 11.899999999999999 328.55 11.899999999999999 328.55 29.900000000000002 364.55 29.900000000000002 364.55
+glyph 134 " " font "TestMono" size 40.24922359499622 whitespace 1 quad 11.899999999999999 328.55 11.899999999999999 328.55 29.900000000000002 364.55 29.900000000000002 364.55
+glyph 135 "m" font "TestMono" size 40.24922359499622 whitespace 0 quad 11.899999999999999 328.55 11.899999999999999 328.55 29.900000000000002 364.55 29.900000000000002 364.55
+glyph 136 "a" font "TestMono" size 40.24922359499622 whitespace 0 quad 11.899999999999999 328.55 11.899999999999999 328.55 29.900000000000002 364.55 29.900000000000002 364.55
+glyph 137 "b" font "TestMono" size 40.24922359499622 whitespace 0 quad 11.899999999999999 328.55 11.899999999999999 328.55 29.900000000000002 364.55 29.900000000000002 364.55
+glyph 227 " " font "TestMono" size 72.99315036357864 whitespace 1 quad 377.1 69.65 395.1 71.15 467.1 59.15 449.1 57.65
+glyph 228 " " font "TestMono" size 72.99315036357864 whitespace 1 quad 399.6 71.525 417.6 73.025 489.6 61.025 471.6 59.525
+glyph 229 "a" font "TestMono" size 72.99315036357864 whitespace 0 quad 422.1 73.4 440.1 74.9 512.1 62.9 494.1 61.4
+glyph 230 "b" font "TestMono" size 72.99315036357864 whitespace 0 quad 442.35 75.0875 460.35 76.5875 532.35 64.5875 514.35 63.0875
+glyph 231 "x" font "TestMono" size 72.99315036357864 whitespace 0 quad 462.6 76.775 480.6 78.275 552.6 66.275 534.6 64.775
+glyph 232 "y" font "TestMono" size 72.99315036357864 whitespace 0 quad 482.85 78.4625 500.85 79.9625 572.85 67.9625 554.85 66.4625
+glyph 233 "z" font "TestMono" size 72.99315036357864 whitespace 0 quad 503.1 80.15 521.1 81.65 593.1 69.65 575.1 68.15
+glyph 234 " " font "TestMono" size 72.99315036357864 whitespace 1 quad 523.35 81.8375 541.35 83.3375 613.35 71.3375 595.35 69.8375
+glyph 235 "w" font "TestMono" size 72.99315036357864 whitespace 0 quad 545.85 83.7125 563.85 85.2125 635.85 73.2125 617.85 71.7125
+glyph 683 " " font "TestMono" size 0 whitespace 1 quad 200.499998 383.999996 200.499998 383.999996 200.499998 383.999996 200.499998 383.999996
+glyph 682 " " font "TestMono" size 0 whitespace 1 quad 199.999998 382.999996 199.999998 382.999996 199.999998 382.999996 199.999998 382.999996
+glyph 681 "b" font "TestMono" size 0 whitespace 0 quad 197.999998 378.999996 197.999998 378.999996 197.999998 378.999996 197.999998 378.999996
+glyph 680 "a" font "TestMono" size 0 whitespace 0 quad 195.999998 374.999996 195.999998 374.999996 195.999998 374.999996 195.999998 374.999996
+glyph 679 "b" font "TestMono" size 0 whitespace 0 quad 193.999998 370.999996 193.999998 370.999996 193.999998 370.999996 193.999998 370.999996
+glyph 678 "a" font "TestMono" size 0 whitespace 0 quad 191.999998 366.999996 191.999998 366.999996 191.999998 366.999996 191.999998 366.999996
+glyph 274 "m" font "TestMono" size 0 whitespace 0 quad 19.25 134.25 19.25 134.25 19.25 134.25 19.25 134.25
+glyph 776 " " font "TestMono" size 2.4999999999912497 whitespace 1 quad 242.000001 715.999999999996 240.750001 713.500004999996 240.7499985 711.000005000006 241.9999985 713.500000000006
+glyph 777 " " font "TestMono" size 2.4999999999912497 whitespace 1 quad 240.875001 713.7500044999961 239.625001 711.250009499996 239.6249985 708.7500095000061 240.8749985 711.2500045000061
+glyph 255 "m" font "TestMono" size 20 whitespace 0 quad 376 746 376 746 396 746 396 746
+glyph 256 "a" font "TestMono" size 20 whitespace 0 quad 376 746 376 746 396 746 396 746
+glyph 257 "b" font "TestMono" size 20 whitespace 0 quad 376 746 376 746 396 746 396 746
+glyph 259 " " font "TestMono" size 20 whitespace 1 quad 376 746 376 746 396 746 396 746
+glyph 728 "a" font "TestMono" size 0 whitespace 0 quad 9.500049 753.000049 9.500049 753.000049 9.500049 753.000049 9.500049 753.000049
+glyph 729 " " font "TestMono" size 0 whitespace 1 quad 9.500049 753.000049 9.500049 753.000049 9.500049 753.000049 9.500049 753.000049
+glyph 730 "b" font "TestMono" size 0 whitespace 0 quad 9.500049 753.000049 9.500049 753.000049 9.500049 753.000049 9.500049 753.000049
+glyph 732 " " font "TestMono" size 0 whitespace 1 quad 9.500049 753.000049 9.500049 753.000049 9.500049 753.000049 9.500049 753.000049
+glyph 539 "m" font "TestMono" size 1.2499800000900014 whitespace 0 quad -9.687493 298.00004225000004 -9.687493 298.00004225000004 -8.437513 298.00002725 -8.437513 298.00002725
+glyph 540 "x" font "TestMono" size 1.2499800000900014 whitespace 0 quad -9.687493 298.00004225000004 -9.687493 298.00004225000004 -8.437513 298.00002725 -8.437513 298.00002725
+glyph 541 "y" font "TestMono" size 1.2499800000900014 whitespace 0 quad -9.687493 298.00004225000004 -9.687493 298.00004225000004 -8.437513 298.00002725 -8.437513 298.00002725
+glyph 542 "z" font "TestMono" size 1.2499800000900014 whitespace 0 quad -9.687493 298.00004225000004 -9.687493 298.00004225000004 -8.437513 298.00002725 -8.437513 298.00002725
+glyph 543 " " font "TestMono" size 1.2499800000900014 whitespace 1 quad -9.687493 298.00004225000004 -9.687493 298.00004225000004 -8.437513 298.00002725 -8.437513 298.00002725
+glyph 544 "w" font "TestMono" size 1.2499800000900014 whitespace 0 quad -9.687493 298.00004225000004 -9.687493 298.00004225000004 -8.437513 298.00002725 -8.437513 298.00002725
+glyph 545 "a" font "TestMono" size 1.2499800000900014 whitespace 0 quad -9.687493 298.00004225000004 -9.687493 298.00004225000004 -8.437513 298.00002725 -8.437513 298.00002725
+glyph 546 "b" font "TestMono" size 1.2499800000900014 whitespace 0 quad -9.687493 298.00004225000004 -9.687493 298.00004225000004 -8.437513 298.00002725 -8.437513 298.00002725
+glyph 333 "x" font "TestMono" size 13.416386398814847 whitespace 0 quad 97.65 355.8249934 98.4 379.8249904 86.4 373.8250384 85.65 349.8250414
+glyph 334 "y" font "TestMono" size 13.416386398814847 whitespace 0 quad 98.275 375.8249909 99.025 399.8249879 87.025 393.8250359 86.275 369.8250389
+glyph 335 "z" font "TestMono" size 13.416386398814847 whitespace 0 quad 98.9 395.8249884 99.65 419.8249854 87.65 413.8250334 86.9 389.8250364
+glyph 336 " " font "TestMono" size 13.416386398814847 whitespace 1 quad 99.525 415.8249859 100.275 439.8249829 88.275 433.8250309 87.525 409.8250339
+glyph 337 "w" font "TestMono" size 13.416386398814847 whitespace 0 quad 100.15 435.8249834 100.9 459.8249804 88.9 453.8250284 88.15 429.8250314
+glyph 338 "m" font "TestMono" size 13.416386398814847 whitespace 0 quad 100.775 455.82498089999996 101.525 479.82497789999996 89.525 473.82502589999996 88.775 449.82502889999995
+glyph 339 "m" font "TestMono" size 13.416386398814847 whitespace 0 quad 101.4 475.8249784 102.15 499.8249754 90.15 493.8250234 89.4 469.8250264
+glyph 150 "x" font "TestMono" size 10.606601717798213 whitespace 0 quad 76.1 642.05 76.1 642.05 65.6 640.55 65.6 640.55
+glyph 151 "y" font "TestMono" size 10.606601717798213 whitespace 0 quad 76.1 642.05 76.1 642.05 65.6 640.55 65.6 640.55
+glyph 152 "z" font "TestMono" size 10.606601717798213 whitespace 0 quad 76.1 642.05 76.1 642.05 65.6 640.55 65.6 640.55
+glyph 153 " " font "TestMono" size 10.606601717798213 whitespace 1 quad 76.1 642.05 76.1 642.05 65.6 640.55 65.6 640.55
+glyph 154 "w" font "TestMono" size 10.606601717798213 whitespace 0 quad 76.1 642.05 76.1 642.05 65.6 640.55 65.6 640.55
+glyph 155 "a" font "TestMono" size 10.606601717798213 whitespace 0 quad 76.1 642.05 76.1 642.05 65.6 640.55 65.6 640.55
+glyph 156 "b" font "TestMono" size 10.606601717798213 whitespace 0 quad 76.1 642.05 76.1 642.05 65.6 640.55 65.6 640.55
+glyph 792 "a" font "TestMono" size 11.180339887498949 whitespace 0 quad 52.5 665 52.5 665 47.5 655 47.5 655
+glyph 793 " " font "TestMono" size 11.180339887498949 whitespace 1 quad 52.5 665 52.5 665 47.5 655 47.5 655
+glyph 794 "b" font "TestMono" size 11.180339887498949 whitespace 0 quad 52.5 665 52.5 665 47.5 655 47.5 655
+glyph 273 "b" font "TestMono" size 6.73145600891813 whitespace 0 quad -15.375 4.25 -19.125 6.75 -12.875 4.25 -9.125 1.75
+glyph 272 " " font "TestMono" size 6.73145600891813 whitespace 1 quad -12.75 2.5 -16.5 5 -10.25 2.5 -6.5 0
+glyph 271 "a" font "TestMono" size 6.73145600891813 whitespace 0 quad -9 0 -12.75 2.5 -6.5 0 -2.75 -2.5
+glyph 612 "m" font "TestMono" size 2.0615528128088305E-05 whitespace 0 quad 75.50000025 581.999999 75.499999 582.000004 75.499994 582.000024 75.49999525 582.000019
+glyph 346 "a" font "TestMono" size 20.615523277384934 whitespace 0 quad 96 550.000034 96 550.000034 76 555.0000140000001 76 555.0000140000001
+glyph 347 " " font "TestMono" size 20.615523277384934 whitespace 1 quad 96 550.000034 96 550.000034 76 555.0000140000001 76 555.0000140000001
+glyph 348 "b" font "TestMono" size 20.615523277384934 whitespace 0 quad 96 550.000034 96 550.000034 76 555.0000140000001 76 555.0000140000001
+glyph 656 "a" font "TestMono" size 0 whitespace 0 quad 534.250002625 84.000003 534.250002625 84.000003 534.250002625 84.000003 534.250002625 84.000003
+glyph 657 "b" font "TestMono" size 0 whitespace 0 quad 534.250002625 84.000003 534.250002625 84.000003 534.250002625 84.000003 534.250002625 84.000003
+glyph 361 "m" font "TestMono" size 0 whitespace 0 quad 391.5 -4.625 391.5 -4.625 391.5 -4.625 391.5 -4.625
+glyph 360 " " font "TestMono" size 0 whitespace 1 quad 394 -4.5 394 -4.5 394 -4.5 394 -4.5
+glyph 359 " " font "TestMono" size 0 whitespace 1 quad 396.5 -4.375 396.5 -4.375 396.5 -4.375 396.5 -4.375
+glyph 358 "b" font "TestMono" size 0 whitespace 0 quad 397.75 -4.3125 397.75 -4.3125 397.75 -4.3125 397.75 -4.3125
+glyph 357 "a" font "TestMono" size 0 whitespace 0 quad 399 -4.25 399 -4.25 399 -4.25 399 -4.25
+glyph 602 "m" font "TestMono" size 0 whitespace 0 quad 7.25 562.5 7.25 562.5 7.25 562.5 7.25 562.5
+glyph 603 "a" font "TestMono" size 0 whitespace 0 quad 7.25 562.5 7.25 562.5 7.25 562.5 7.25 562.5
+glyph 604 " " font "TestMono" size 0 whitespace 1 quad 7.25 562.5 7.25 562.5 7.25 562.5 7.25 562.5
+glyph 605 "b" font "TestMono" size 0 whitespace 0 quad 7.25 562.5 7.25 562.5 7.25 562.5 7.25 562.5
+glyph 607 " " font "TestMono" size 0 whitespace 1 quad 7.25 562.5 7.25 562.5 7.25 562.5 7.25 562.5
+glyph 390 "a" font "TestMono" size 2.7950849718747373 whitespace 0 quad -0.999966 834.5 0.2500389999999998 843.875 2.7500389999999997 842.625 1.500034 833.25
+glyph 391 "b" font "TestMono" size 2.7950849718747373 whitespace 0 quad -0.24996300000000005 840.125 1.0000419999999997 849.5 3.5000419999999997 848.25 2.250037 838.875
+glyph 392 "m" font "TestMono" size 2.7950849718747373 whitespace 0 quad 0.496289985 845.721875 1.7462949849999998 855.096875 4.246294985 853.846875 2.9962899849999998 844.471875
+glyph 393 "a" font "TestMono" size 2.7950849718747373 whitespace 0 quad 1.2462929849999997 851.346875 2.4962979849999996 860.721875 4.996297985 859.471875 3.7462929849999997 850.096875
+glyph 394 "b" font "TestMono" size 2.7950849718747373 whitespace 0 quad 1.9962959849999997 856.971875 3.2463009849999995 866.346875 5.7463009849999995 865.096875 4.496295985 855.721875
+glyph 372 "a" font "TestMono" size 96.74709595641916 whitespace 0 quad 357.1500068 6.799999999999997 342.1500068 30.799999999999997 330.1499828 126.80000000000001 345.1499828 102.80000000000001
+glyph 373 "b" font "TestMono" size 96.74709595641916 whitespace 0 quad 344.6500068 26.799999999999997 329.6500068 50.8 317.6499828 146.8 332.6499828 122.80000000000001
+glyph 374 " " font "TestMono" size 96.74709595641916 whitespace 1 quad 332.19500680000004 46.727999999999994 317.1950068 70.728 305.1949828 166.728 320.1949828 142.728
+glyph 375 " " font "TestMono" size 96.74709595641916 whitespace 1 quad 319.69500680000004 66.728 304.6950068 90.728 292.6949828 186.728 307.6949828 162.728
+glyph 376 "m" font "TestMono" size 96.74709595641916 whitespace 0 quad 307.19500680000004 86.728 292.1950068 110.728 280.1949828 206.728 295.1949828 182.728
+glyph 32 "a" font "TestMono" size 49.477266052198516 whitespace 0 quad 222.4 -11.6499983 222.4 -11.6499983 270.4 0.3499957000000009 270.4 0.3499957000000009
+glyph 33 " " font "TestMono" size 49.477266052198516 whitespace 1 quad 222.4 -11.6499983 222.4 -11.6499983 270.4 0.3499957000000009 270.4 0.3499957000000009
+glyph 34 "b" font "TestMono" size 49.477266052198516 whitespace 0 quad 222.4 -11.6499983 222.4 -11.6499983 270.4 0.3499957000000009 270.4 0.3499957000000009
+glyph 350 "a" font "TestMono" size 1.0307764064044152E-05 whitespace 0 quad 479.9999995 371.999998 479.9999995 371.999998 480.000002 372.000008 480.000002 372.000008
+glyph 351 " " font "TestMono" size 1.0307764064044152E-05 whitespace 1 quad 479.9999995 371.999998 479.9999995 371.999998 480.000002 372.000008 480.000002 372.000008
+glyph 352 "b" font "TestMono" size 1.0307764064044152E-05 whitespace 0 quad 479.9999995 371.999998 479.9999995 371.999998 480.000002 372.000008 480.000002 372.000008
+glyph 509 "m" font "TestMono" size 1.0307764064044151E-06 whitespace 0 quad 582.0000007 492.0000028 581.9843757 491.9375028 581.98437595 491.9375038 582.00000095 492.0000038
+glyph 8 " " font "TestMono" size 0 whitespace 1 quad 22.25 5 22.25 5 22.25 5 22.25 5
+glyph 9 " " font "TestMono" size 0 whitespace 1 quad 22.25 5 22.25 5 22.25 5 22.25 5
+glyph 688 "a" font "TestMono" size 3.394114246752127E-05 whitespace 0 quad 45.9999932 304.9999951999932 -2.0000068000000013 280.9999951999932 -1.999982799999998 281.0000192000172 46.0000172 305.0000192000172
+glyph 689 " " font "TestMono" size 3.394114246752127E-05 whitespace 1 quad 5.9999932 284.9999951999932 -42.0000068 260.9999951999932 -41.9999828 261.0000192000172 6.0000172 285.0000192000172
+glyph 690 "b" font "TestMono" size 3.394114246752127E-05 whitespace 0 quad -34.0000068 264.9999951999932 -82.0000068 240.99999519999318 -81.9999828 241.0000192000172 -33.9999828 265.0000192000172
+glyph 686 "a" font "TestMono" size 0.279508888499571 whitespace 0 quad 199.2999986 367.84999965 199.2374986 367.83437465 198.9874981 367.959374525 199.0499981 367.974999525
+glyph 687 "b" font "TestMono" size 0.279508888499571 whitespace 0 quad 199.2374986 367.83437465 199.1749986 367.81874965 198.9249981 367.943749525 198.9874981 367.959374525
+glyph 666 "m" font "TestMono" size 0 whitespace 0 quad 0 481 -20 476 -20 476 0 481
+glyph 611 "b" font "TestMono" size 10 whitespace 0 quad 353 44 365.5 46.5 355.5 46.5 343 44
+glyph 610 " " font "TestMono" size 10 whitespace 1 quad 340.5 41.5 353 44 343 44 330.5 41.5
+glyph 609 "a" font "TestMono" size 10 whitespace 0 quad 328 39 340.5 41.5 330.5 41.5 318 39
+glyph 276 " " font "TestMono" size 5.153882032022076 whitespace 1 quad -55.249998625 622.124989 -60.24999737500001 620.874979 -55.24999737500001 622.124979 -50.249998625 623.374989
+glyph 275 " " font "TestMono" size 5.153882032022076 whitespace 1 quad -49.75 623.5 -54.74999875 622.24999 -49.74999875 623.49999 -44.75 624.75
+glyph 709 " " font "TestMono" size 10.307747086560672 whitespace 1 quad -36.000002 60.000004 -36.000002 60.000004 -33.499992 69.999984 -33.499992 69.999984
+glyph 710 " " font "TestMono" size 10.307747086560672 whitespace 1 quad -36.000002 60.000004 -36.000002 60.000004 -33.499992 69.999984 -33.499992 69.999984
+glyph 737 "b" font "TestMono" size 1.118033988749895 whitespace 0 quad 558.95 -49.975 558.7 -49.85 557.7 -49.35 557.95 -49.475
+glyph 736 "a" font "TestMono" size 1.118033988749895 whitespace 0 quad 557.2 -49.1 556.95 -48.975 555.95 -48.475 556.2 -48.6
+glyph 684 " " font "TestMono" size 1.3975424859373686 whitespace 1 quad 142 568.25 142 568.25 143.25 567.625 143.25 567.625
+glyph 685 " " font "TestMono" size 1.3975424859373686 whitespace 1 quad 142 568.25 142 568.25 143.25 567.625 143.25 567.625
+glyph 465 "b" font "TestMono" size 30.413812651491096 whitespace 0 quad 139 183.5 154 181 124 176 109 178.5
+glyph 464 "a" font "TestMono" size 30.413812651491096 whitespace 0 quad 124 186 139 183.5 109 178.5 94 181
+glyph 249 "m" font "TestMono" size 26.92582403567252 whitespace 0 quad 527.5 58.75 532.5 51.25 542.5 76.25 537.5 83.75
+glyph 31 "m" font "TestMono" size 10.000002500000312 whitespace 0 quad 364.2500005 -6.7499994999999995 363.0000005 -10.4999995 362.999998 -20.500002000000002 364.249998 -16.750002000000002
+glyph 119 "m" font "TestMono" size 5.0000000000025E-07 whitespace 0 quad 237.9999999999999 1E-07 237.7500001249999 -0.3749999 237.7500001250004 -0.3750004 238.0000000000004 -4E-07
+glyph 591 "m" font "TestMono" size 9.762812094883317 whitespace 0 quad -43.1875 43.625 -43.1875 43.625 -36.9375 36.125 -36.9375 36.125

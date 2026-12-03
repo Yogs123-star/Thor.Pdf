@@ -1,0 +1,38 @@
+% Source of latex-annotations.pdf, a test fixture of Thor.Pdf. Rebuild with scripts/build_fixtures.py.
+% Each annotation is written with pdfTeX primitives: TeX typesets its text into a form XObject (\pdfxform), which the
+% annotation names as its normal appearance (/AP /N). That text is therefore in no page content stream.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a5paper,margin=2cm]{geometry}
+\pagestyle{empty}
+\newdimen\annotwidth
+\newdimen\annotheight
+\newdimen\annotdepth
+\def\fields{}
+% \annotation{entries}{text}: an annotation as large as the typeset text, whose appearance draws that text in place.
+\newcommand{\annotation}[2]{%
+  \leavevmode
+  \setbox0=\hbox{#2}%
+  \annotwidth=\wd0 \annotheight=\ht0 \annotdepth=\dp0
+  \immediate\pdfxform0
+  \pdfannot width \annotwidth height \annotheight depth \annotdepth {#1 /AP << /N \the\pdflastxform\space 0 R >>}%
+  \kern\annotwidth}
+\newcommand{\field}[2]{\annotation{/Subtype /Widget /FT /Tx /T (#1) /V (#2) /F 4}{#2}\xdef\fields{\fields\space\the\pdflastannot\space 0 R}}
+\begin{document}
+\section*{Formulaire d'inscription}
+Nom : \field{nom}{Jean Dupont}
+
+Ville : \field{ville}{Lyon}
+
+\medskip
+\annotation{/Subtype /FreeText /F 4 /Contents <4E6F7465203A2076E9726966696572206C2761647265737365> /DA (/Helv 11 Tf 0 g)}{Note : vérifier l'adresse}
+
+\medskip
+\annotation{/Subtype /FreeText /F 2 /Contents (Masque)}{Texte masqué}
+
+\medskip
+Signature du demandeur
+\pdfcatalog{/AcroForm << /Fields [\fields] /DA (/Helv 0 Tf 0 g) >>}
+\end{document}

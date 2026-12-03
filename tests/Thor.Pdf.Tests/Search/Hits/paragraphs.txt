@@ -1,0 +1,1151 @@
+query "\x005CS+" regex, context 3
+hit page 1 at 0 length 5 text "Lorem" context "Lorem ip\x2026"
+  rect 50 746 75 756
+  quad 50 746 75 746 75 756 50 756
+hit page 1 at 6 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 80 746 105 756
+  quad 80 746 105 746 105 756 80 756
+hit page 1 at 12 length 5 text "dolor" context "\x2026um dolor si\x2026"
+  rect 110 746 135 756
+  quad 110 746 135 746 135 756 110 756
+hit page 1 at 18 length 3 text "sit" context "\x2026or sit am\x2026"
+  rect 140 746 155 756
+  quad 140 746 155 746 155 756 140 756
+hit page 1 at 22 length 5 text "amet," context "\x2026it amet, l'\x2026"
+  rect 160 746 185 756
+  quad 160 746 185 746 185 756 160 756
+hit page 1 at 28 length 7 text "l'ecole" context "\x2026t, l'ecole 20\x2026"
+  rect 190 746 225 756
+  quad 190 746 225 746 225 756 190 756
+hit page 1 at 36 length 7 text "2026-01" context "\x2026le 2026-01 co\x2026"
+  rect 230 746 265 756
+  quad 230 746 265 746 265 756 230 756
+hit page 1 at 44 length 11 text "consectetur" context "\x202601 consectetur ad\x2026"
+  rect 270 746 325 756
+  quad 270 746 325 746 325 756 270 756
+hit page 1 at 56 length 10 text "adipiscing" context "\x2026ur adipiscing el\x2026"
+  rect 330 746 380 756
+  quad 330 746 380 746 380 756 330 756
+hit page 1 at 67 length 5 text "elit." context "\x2026ng elit. Lo\x2026"
+  rect 385 746 410 756
+  quad 385 746 410 746 410 756 385 756
+hit page 1 at 73 length 5 text "Lorem" context "\x2026t. Lorem ip\x2026"
+  rect 50 734 75 744
+  quad 50 734 75 734 75 744 50 744
+hit page 1 at 79 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 80 734 105 744
+  quad 80 734 105 734 105 744 80 744
+hit page 1 at 85 length 5 text "dolor" context "\x2026um dolor si\x2026"
+  rect 110 734 135 744
+  quad 110 734 135 734 135 744 110 744
+hit page 1 at 91 length 3 text "sit" context "\x2026or sit am\x2026"
+  rect 140 734 155 744
+  quad 140 734 155 734 155 744 140 744
+hit page 1 at 95 length 5 text "amet," context "\x2026it amet, l'\x2026"
+  rect 160 734 185 744
+  quad 160 734 185 734 185 744 160 744
+hit page 1 at 101 length 7 text "l'ecole" context "\x2026t, l'ecole 20\x2026"
+  rect 190 734 225 744
+  quad 190 734 225 734 225 744 190 744
+hit page 1 at 109 length 7 text "2026-02" context "\x2026le 2026-02 co\x2026"
+  rect 230 734 265 744
+  quad 230 734 265 734 265 744 230 744
+hit page 1 at 117 length 11 text "consectetur" context "\x202602 consectetur ad\x2026"
+  rect 270 734 325 744
+  quad 270 734 325 734 325 744 270 744
+hit page 1 at 129 length 10 text "adipiscing" context "\x2026ur adipiscing el\x2026"
+  rect 330 734 380 744
+  quad 330 734 380 734 380 744 330 744
+hit page 1 at 140 length 5 text "elit." context "\x2026ng elit. Lo\x2026"
+  rect 385 734 410 744
+  quad 385 734 410 734 410 744 385 744
+hit page 1 at 146 length 5 text "Lorem" context "\x2026t. Lorem ip\x2026"
+  rect 50 722 75 732
+  quad 50 722 75 722 75 732 50 732
+hit page 1 at 152 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 80 722 105 732
+  quad 80 722 105 722 105 732 80 732
+hit page 1 at 158 length 5 text "dolor" context "\x2026um dolor si\x2026"
+  rect 110 722 135 732
+  quad 110 722 135 722 135 732 110 732
+hit page 1 at 164 length 3 text "sit" context "\x2026or sit am\x2026"
+  rect 140 722 155 732
+  quad 140 722 155 722 155 732 140 732
+hit page 1 at 168 length 5 text "amet," context "\x2026it amet, l'\x2026"
+  rect 160 722 185 732
+  quad 160 722 185 722 185 732 160 732
+hit page 1 at 174 length 7 text "l'ecole" context "\x2026t, l'ecole 20\x2026"
+  rect 190 722 225 732
+  quad 190 722 225 722 225 732 190 732
+hit page 1 at 182 length 7 text "2026-03" context "\x2026le 2026-03 co\x2026"
+  rect 230 722 265 732
+  quad 230 722 265 722 265 732 230 732
+hit page 1 at 190 length 11 text "consectetur" context "\x202603 consectetur ad\x2026"
+  rect 270 722 325 732
+  quad 270 722 325 722 325 732 270 732
+hit page 1 at 202 length 10 text "adipiscing" context "\x2026ur adipiscing el\x2026"
+  rect 330 722 380 732
+  quad 330 722 380 722 380 732 330 732
+hit page 1 at 213 length 5 text "elit." context "\x2026ng elit. Lo\x2026"
+  rect 385 722 410 732
+  quad 385 722 410 722 410 732 385 732
+hit page 1 at 219 length 5 text "Lorem" context "\x2026t. Lorem ip\x2026"
+  rect 50 710 75 720
+  quad 50 710 75 710 75 720 50 720
+hit page 1 at 225 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 80 710 105 720
+  quad 80 710 105 710 105 720 80 720
+hit page 1 at 231 length 5 text "dolor" context "\x2026um dolor si\x2026"
+  rect 110 710 135 720
+  quad 110 710 135 710 135 720 110 720
+hit page 1 at 237 length 3 text "sit" context "\x2026or sit am\x2026"
+  rect 140 710 155 720
+  quad 140 710 155 710 155 720 140 720
+hit page 1 at 241 length 5 text "amet," context "\x2026it amet, l'\x2026"
+  rect 160 710 185 720
+  quad 160 710 185 710 185 720 160 720
+hit page 1 at 247 length 7 text "l'ecole" context "\x2026t, l'ecole 20\x2026"
+  rect 190 710 225 720
+  quad 190 710 225 710 225 720 190 720
+hit page 1 at 255 length 7 text "2026-04" context "\x2026le 2026-04 co\x2026"
+  rect 230 710 265 720
+  quad 230 710 265 710 265 720 230 720
+hit page 1 at 263 length 11 text "consectetur" context "\x202604 consectetur ad\x2026"
+  rect 270 710 325 720
+  quad 270 710 325 710 325 720 270 720
+hit page 1 at 275 length 10 text "adipiscing" context "\x2026ur adipiscing el\x2026"
+  rect 330 710 380 720
+  quad 330 710 380 710 380 720 330 720
+hit page 1 at 286 length 5 text "elit." context "\x2026ng elit. Lo\x2026"
+  rect 385 710 410 720
+  quad 385 710 410 710 410 720 385 720
+hit page 1 at 292 length 5 text "Lorem" context "\x2026t. Lorem ip\x2026"
+  rect 50 698 75 708
+  quad 50 698 75 698 75 708 50 708
+hit page 1 at 298 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 80 698 105 708
+  quad 80 698 105 698 105 708 80 708
+hit page 1 at 304 length 5 text "dolor" context "\x2026um dolor si\x2026"
+  rect 110 698 135 708
+  quad 110 698 135 698 135 708 110 708
+hit page 1 at 310 length 3 text "sit" context "\x2026or sit am\x2026"
+  rect 140 698 155 708
+  quad 140 698 155 698 155 708 140 708
+hit page 1 at 314 length 5 text "amet," context "\x2026it amet, l'\x2026"
+  rect 160 698 185 708
+  quad 160 698 185 698 185 708 160 708
+hit page 1 at 320 length 7 text "l'ecole" context "\x2026t, l'ecole 20\x2026"
+  rect 190 698 225 708
+  quad 190 698 225 698 225 708 190 708
+hit page 1 at 328 length 7 text "2026-05" context "\x2026le 2026-05 co\x2026"
+  rect 230 698 265 708
+  quad 230 698 265 698 265 708 230 708
+hit page 1 at 336 length 11 text "consectetur" context "\x202605 consectetur ad\x2026"
+  rect 270 698 325 708
+  quad 270 698 325 698 325 708 270 708
+hit page 1 at 348 length 10 text "adipiscing" context "\x2026ur adipiscing el\x2026"
+  rect 330 698 380 708
+  quad 330 698 380 698 380 708 330 708
+hit page 1 at 359 length 5 text "elit." context "\x2026ng elit. Lo\x2026"
+  rect 385 698 410 708
+  quad 385 698 410 698 410 708 385 708
+hit page 1 at 365 length 5 text "Lorem" context "\x2026t. Lorem ip\x2026"
+  rect 50 686 75 696
+  quad 50 686 75 686 75 696 50 696
+hit page 1 at 371 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 80 686 105 696
+  quad 80 686 105 686 105 696 80 696
+hit page 1 at 377 length 5 text "dolor" context "\x2026um dolor si\x2026"
+  rect 110 686 135 696
+  quad 110 686 135 686 135 696 110 696
+hit page 1 at 383 length 3 text "sit" context "\x2026or sit am\x2026"
+  rect 140 686 155 696
+  quad 140 686 155 686 155 696 140 696
+hit page 1 at 387 length 5 text "amet," context "\x2026it amet, l'\x2026"
+  rect 160 686 185 696
+  quad 160 686 185 686 185 696 160 696
+hit page 1 at 393 length 7 text "l'ecole" context "\x2026t, l'ecole 20\x2026"
+  rect 190 686 225 696
+  quad 190 686 225 686 225 696 190 696
+hit page 1 at 401 length 7 text "2026-06" context "\x2026le 2026-06 co\x2026"
+  rect 230 686 265 696
+  quad 230 686 265 686 265 696 230 696
+hit page 1 at 409 length 11 text "consectetur" context "\x202606 consectetur ad\x2026"
+  rect 270 686 325 696
+  quad 270 686 325 686 325 696 270 696
+hit page 1 at 421 length 10 text "adipiscing" context "\x2026ur adipiscing el\x2026"
+  rect 330 686 380 696
+  quad 330 686 380 686 380 696 330 696
+hit page 1 at 432 length 5 text "elit." context "\x2026ng elit. Lo\x2026"
+  rect 385 686 410 696
+  quad 385 686 410 686 410 696 385 696
+hit page 1 at 438 length 5 text "Lorem" context "\x2026t. Lorem ip\x2026"
+  rect 50 674 75 684
+  quad 50 674 75 674 75 684 50 684
+hit page 1 at 444 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 80 674 105 684
+  quad 80 674 105 674 105 684 80 684
+hit page 1 at 450 length 5 text "dolor" context "\x2026um dolor si\x2026"
+  rect 110 674 135 684
+  quad 110 674 135 674 135 684 110 684
+hit page 1 at 456 length 3 text "sit" context "\x2026or sit am\x2026"
+  rect 140 674 155 684
+  quad 140 674 155 674 155 684 140 684
+hit page 1 at 460 length 5 text "amet," context "\x2026it amet, l'\x2026"
+  rect 160 674 185 684
+  quad 160 674 185 674 185 684 160 684
+hit page 1 at 466 length 7 text "l'ecole" context "\x2026t, l'ecole 20\x2026"
+  rect 190 674 225 684
+  quad 190 674 225 674 225 684 190 684
+hit page 1 at 474 length 7 text "2026-07" context "\x2026le 2026-07 co\x2026"
+  rect 230 674 265 684
+  quad 230 674 265 674 265 684 230 684
+hit page 1 at 482 length 11 text "consectetur" context "\x202607 consectetur ad\x2026"
+  rect 270 674 325 684
+  quad 270 674 325 674 325 684 270 684
+hit page 1 at 494 length 10 text "adipiscing" context "\x2026ur adipiscing el\x2026"
+  rect 330 674 380 684
+  quad 330 674 380 674 380 684 330 684
+hit page 1 at 505 length 5 text "elit." context "\x2026ng elit. Lo\x2026"
+  rect 385 674 410 684
+  quad 385 674 410 674 410 684 385 684
+hit page 1 at 511 length 5 text "Lorem" context "\x2026t. Lorem ip\x2026"
+  rect 50 662 75 672
+  quad 50 662 75 662 75 672 50 672
+hit page 1 at 517 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 80 662 105 672
+  quad 80 662 105 662 105 672 80 672
+hit page 1 at 523 length 5 text "dolor" context "\x2026um dolor si\x2026"
+  rect 110 662 135 672
+  quad 110 662 135 662 135 672 110 672
+hit page 1 at 529 length 3 text "sit" context "\x2026or sit am\x2026"
+  rect 140 662 155 672
+  quad 140 662 155 662 155 672 140 672
+hit page 1 at 533 length 5 text "amet," context "\x2026it amet, l'\x2026"
+  rect 160 662 185 672
+  quad 160 662 185 662 185 672 160 672
+hit page 1 at 539 length 7 text "l'ecole" context "\x2026t, l'ecole 20\x2026"
+  rect 190 662 225 672
+  quad 190 662 225 662 225 672 190 672
+hit page 1 at 547 length 7 text "2026-08" context "\x2026le 2026-08 co\x2026"
+  rect 230 662 265 672
+  quad 230 662 265 662 265 672 230 672
+hit page 1 at 555 length 11 text "consectetur" context "\x202608 consectetur ad\x2026"
+  rect 270 662 325 672
+  quad 270 662 325 662 325 672 270 672
+hit page 1 at 567 length 10 text "adipiscing" context "\x2026ur adipiscing el\x2026"
+  rect 330 662 380 672
+  quad 330 662 380 662 380 672 330 672
+hit page 1 at 578 length 5 text "elit." context "\x2026ng elit. Lo\x2026"
+  rect 385 662 410 672
+  quad 385 662 410 662 410 672 385 672
+hit page 1 at 584 length 5 text "Lorem" context "\x2026t. Lorem ip\x2026"
+  rect 50 650 75 660
+  quad 50 650 75 650 75 660 50 660
+hit page 1 at 590 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 80 650 105 660
+  quad 80 650 105 650 105 660 80 660
+hit page 1 at 596 length 5 text "dolor" context "\x2026um dolor si\x2026"
+  rect 110 650 135 660
+  quad 110 650 135 650 135 660 110 660
+hit page 1 at 602 length 3 text "sit" context "\x2026or sit am\x2026"
+  rect 140 650 155 660
+  quad 140 650 155 650 155 660 140 660
+hit page 1 at 606 length 5 text "amet," context "\x2026it amet, l'\x2026"
+  rect 160 650 185 660
+  quad 160 650 185 650 185 660 160 660
+hit page 1 at 612 length 7 text "l'ecole" context "\x2026t, l'ecole 20\x2026"
+  rect 190 650 225 660
+  quad 190 650 225 650 225 660 190 660
+hit page 1 at 620 length 7 text "2026-09" context "\x2026le 2026-09 co\x2026"
+  rect 230 650 265 660
+  quad 230 650 265 650 265 660 230 660
+hit page 1 at 628 length 11 text "consectetur" context "\x202609 consectetur ad\x2026"
+  rect 270 650 325 660
+  quad 270 650 325 650 325 660 270 660
+hit page 1 at 640 length 10 text "adipiscing" context "\x2026ur adipiscing el\x2026"
+  rect 330 650 380 660
+  quad 330 650 380 650 380 660 330 660
+hit page 1 at 651 length 5 text "elit." context "\x2026ng elit. Lo\x2026"
+  rect 385 650 410 660
+  quad 385 650 410 650 410 660 385 660
+hit page 1 at 657 length 5 text "Lorem" context "\x2026t. Lorem ip\x2026"
+  rect 50 638 75 648
+  quad 50 638 75 638 75 648 50 648
+hit page 1 at 663 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 80 638 105 648
+  quad 80 638 105 638 105 648 80 648
+hit page 1 at 669 length 5 text "dolor" context "\x2026um dolor si\x2026"
+  rect 110 638 135 648
+  quad 110 638 135 638 135 648 110 648
+hit page 1 at 675 length 3 text "sit" context "\x2026or sit am\x2026"
+  rect 140 638 155 648
+  quad 140 638 155 638 155 648 140 648
+hit page 1 at 679 length 5 text "amet," context "\x2026it amet, l'\x2026"
+  rect 160 638 185 648
+  quad 160 638 185 638 185 648 160 648
+hit page 1 at 685 length 7 text "l'ecole" context "\x2026t, l'ecole 20\x2026"
+  rect 190 638 225 648
+  quad 190 638 225 638 225 648 190 648
+hit page 1 at 693 length 7 text "2026-10" context "\x2026le 2026-10 co\x2026"
+  rect 230 638 265 648
+  quad 230 638 265 638 265 648 230 648
+hit page 1 at 701 length 11 text "consectetur" context "\x202610 consectetur ad\x2026"
+  rect 270 638 325 648
+  quad 270 638 325 638 325 648 270 648
+hit page 1 at 713 length 10 text "adipiscing" context "\x2026ur adipiscing el\x2026"
+  rect 330 638 380 648
+  quad 330 638 380 638 380 648 330 648
+hit page 1 at 724 length 5 text "elit." context "\x2026ng elit. Lo\x2026"
+  rect 385 638 410 648
+  quad 385 638 410 638 410 648 385 648
+hit page 1 at 730 length 5 text "Lorem" context "\x2026t. Lorem ip\x2026"
+  rect 50 626 75 636
+  quad 50 626 75 626 75 636 50 636
+hit page 1 at 736 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 80 626 105 636
+  quad 80 626 105 626 105 636 80 636
+hit page 1 at 742 length 5 text "dolor" context "\x2026um dolor si\x2026"
+  rect 110 626 135 636
+  quad 110 626 135 626 135 636 110 636
+hit page 1 at 748 length 3 text "sit" context "\x2026or sit am\x2026"
+  rect 140 626 155 636
+  quad 140 626 155 626 155 636 140 636
+hit page 1 at 752 length 5 text "amet," context "\x2026it amet, l'\x2026"
+  rect 160 626 185 636
+  quad 160 626 185 626 185 636 160 636
+hit page 1 at 758 length 7 text "l'ecole" context "\x2026t, l'ecole 20\x2026"
+  rect 190 626 225 636
+  quad 190 626 225 626 225 636 190 636
+hit page 1 at 766 length 7 text "2026-11" context "\x2026le 2026-11 co\x2026"
+  rect 230 626 265 636
+  quad 230 626 265 626 265 636 230 636
+hit page 1 at 774 length 11 text "consectetur" context "\x202611 consectetur ad\x2026"
+  rect 270 626 325 636
+  quad 270 626 325 626 325 636 270 636
+hit page 1 at 786 length 10 text "adipiscing" context "\x2026ur adipiscing el\x2026"
+  rect 330 626 380 636
+  quad 330 626 380 626 380 636 330 636
+hit page 1 at 797 length 5 text "elit." context "\x2026ng elit. Lo\x2026"
+  rect 385 626 410 636
+  quad 385 626 410 626 410 636 385 636
+hit page 1 at 803 length 5 text "Lorem" context "\x2026t. Lorem ip\x2026"
+  rect 50 614 75 624
+  quad 50 614 75 614 75 624 50 624
+hit page 1 at 809 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 80 614 105 624
+  quad 80 614 105 614 105 624 80 624
+hit page 1 at 815 length 5 text "dolor" context "\x2026um dolor si\x2026"
+  rect 110 614 135 624
+  quad 110 614 135 614 135 624 110 624
+hit page 1 at 821 length 3 text "sit" context "\x2026or sit am\x2026"
+  rect 140 614 155 624
+  quad 140 614 155 614 155 624 140 624
+hit page 1 at 825 length 5 text "amet," context "\x2026it amet, l'\x2026"
+  rect 160 614 185 624
+  quad 160 614 185 614 185 624 160 624
+hit page 1 at 831 length 7 text "l'ecole" context "\x2026t, l'ecole 20\x2026"
+  rect 190 614 225 624
+  quad 190 614 225 614 225 624 190 624
+hit page 1 at 839 length 7 text "2026-12" context "\x2026le 2026-12 co\x2026"
+  rect 230 614 265 624
+  quad 230 614 265 614 265 624 230 624
+hit page 1 at 847 length 11 text "consectetur" context "\x202612 consectetur ad\x2026"
+  rect 270 614 325 624
+  quad 270 614 325 614 325 624 270 624
+hit page 1 at 859 length 10 text "adipiscing" context "\x2026ur adipiscing el\x2026"
+  rect 330 614 380 624
+  quad 330 614 380 614 380 624 330 624
+hit page 1 at 870 length 5 text "elit." context "\x2026ng elit."
+  rect 385 614 410 624
+  quad 385 614 410 614 410 624 385 624
+hit page 2 at 0 length 5 text "Lorem" context "Lorem ip\x2026"
+  rect 50 758 74.85 768
+  quad 50 758 74.85 758 74.85 768 50 768
+hit page 2 at 6 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 79.85 758 104.94999999999999 768
+  quad 79.85 758 104.94999999999999 758 104.94999999999999 768 79.85 768
+hit page 2 at 12 length 8 text "dolorsit" context "\x2026um dolorsit 0\x2026"
+  rect 109.94999999999999 758 149.64999999999998 768
+  quad 109.94999999999999 758 149.64999999999998 758 149.64999999999998 768 109.94999999999999 768
+hit page 2 at 21 length 1 text "0" context "\x2026it 0 Lo\x2026"
+  rect 154.64999999999998 758 159.64999999999998 768
+  quad 154.64999999999998 758 159.64999999999998 758 159.64999999999998 768 154.64999999999998 768
+hit page 2 at 23 length 5 text "Lorem" context "\x20260 Lorem ip\x2026"
+  rect 50 746 74.85 756
+  quad 50 746 74.85 746 74.85 756 50 756
+hit page 2 at 29 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 79.85 746 104.94999999999999 756
+  quad 79.85 746 104.94999999999999 746 104.94999999999999 756 79.85 756
+hit page 2 at 35 length 8 text "dolorsit" context "\x2026um dolorsit 1\x2026"
+  rect 109.94999999999999 746 149.64999999999998 756
+  quad 109.94999999999999 746 149.64999999999998 746 149.64999999999998 756 109.94999999999999 756
+hit page 2 at 44 length 1 text "1" context "\x2026it 1 Lo\x2026"
+  rect 154.64999999999998 746 159.64999999999998 756
+  quad 154.64999999999998 746 159.64999999999998 746 159.64999999999998 756 154.64999999999998 756
+hit page 2 at 46 length 5 text "Lorem" context "\x20261 Lorem ip\x2026"
+  rect 50 734 74.85 744
+  quad 50 734 74.85 734 74.85 744 50 744
+hit page 2 at 52 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 79.85 734 104.94999999999999 744
+  quad 79.85 734 104.94999999999999 734 104.94999999999999 744 79.85 744
+hit page 2 at 58 length 8 text "dolorsit" context "\x2026um dolorsit 2\x2026"
+  rect 109.94999999999999 734 149.64999999999998 744
+  quad 109.94999999999999 734 149.64999999999998 734 149.64999999999998 744 109.94999999999999 744
+hit page 2 at 67 length 1 text "2" context "\x2026it 2 Lo\x2026"
+  rect 154.64999999999998 734 159.64999999999998 744
+  quad 154.64999999999998 734 159.64999999999998 734 159.64999999999998 744 154.64999999999998 744
+hit page 2 at 69 length 5 text "Lorem" context "\x20262 Lorem ip\x2026"
+  rect 50 722 74.85 732
+  quad 50 722 74.85 722 74.85 732 50 732
+hit page 2 at 75 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 79.85 722 104.94999999999999 732
+  quad 79.85 722 104.94999999999999 722 104.94999999999999 732 79.85 732
+hit page 2 at 81 length 8 text "dolorsit" context "\x2026um dolorsit 3\x2026"
+  rect 109.94999999999999 722 149.64999999999998 732
+  quad 109.94999999999999 722 149.64999999999998 722 149.64999999999998 732 109.94999999999999 732
+hit page 2 at 90 length 1 text "3" context "\x2026it 3 Lo\x2026"
+  rect 154.64999999999998 722 159.64999999999998 732
+  quad 154.64999999999998 722 159.64999999999998 722 159.64999999999998 732 154.64999999999998 732
+hit page 2 at 92 length 5 text "Lorem" context "\x20263 Lorem ip\x2026"
+  rect 50 710 74.85 720
+  quad 50 710 74.85 710 74.85 720 50 720
+hit page 2 at 98 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 79.85 710 104.94999999999999 720
+  quad 79.85 710 104.94999999999999 710 104.94999999999999 720 79.85 720
+hit page 2 at 104 length 8 text "dolorsit" context "\x2026um dolorsit 4\x2026"
+  rect 109.94999999999999 710 149.64999999999998 720
+  quad 109.94999999999999 710 149.64999999999998 710 149.64999999999998 720 109.94999999999999 720
+hit page 2 at 113 length 1 text "4" context "\x2026it 4 Lo\x2026"
+  rect 154.64999999999998 710 159.64999999999998 720
+  quad 154.64999999999998 710 159.64999999999998 710 159.64999999999998 720 154.64999999999998 720
+hit page 2 at 115 length 5 text "Lorem" context "\x20264 Lorem ip\x2026"
+  rect 50 698 74.85 708
+  quad 50 698 74.85 698 74.85 708 50 708
+hit page 2 at 121 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 79.85 698 104.94999999999999 708
+  quad 79.85 698 104.94999999999999 698 104.94999999999999 708 79.85 708
+hit page 2 at 127 length 8 text "dolorsit" context "\x2026um dolorsit 5\x2026"
+  rect 109.94999999999999 698 149.64999999999998 708
+  quad 109.94999999999999 698 149.64999999999998 698 149.64999999999998 708 109.94999999999999 708
+hit page 2 at 136 length 1 text "5" context "\x2026it 5 Lo\x2026"
+  rect 154.64999999999998 698 159.64999999999998 708
+  quad 154.64999999999998 698 159.64999999999998 698 159.64999999999998 708 154.64999999999998 708
+hit page 2 at 138 length 5 text "Lorem" context "\x20265 Lorem ip\x2026"
+  rect 50 686 74.85 696
+  quad 50 686 74.85 686 74.85 696 50 696
+hit page 2 at 144 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 79.85 686 104.94999999999999 696
+  quad 79.85 686 104.94999999999999 686 104.94999999999999 696 79.85 696
+hit page 2 at 150 length 8 text "dolorsit" context "\x2026um dolorsit 6\x2026"
+  rect 109.94999999999999 686 149.64999999999998 696
+  quad 109.94999999999999 686 149.64999999999998 686 149.64999999999998 696 109.94999999999999 696
+hit page 2 at 159 length 1 text "6" context "\x2026it 6 Lo\x2026"
+  rect 154.64999999999998 686 159.64999999999998 696
+  quad 154.64999999999998 686 159.64999999999998 686 159.64999999999998 696 154.64999999999998 696
+hit page 2 at 161 length 5 text "Lorem" context "\x20266 Lorem ip\x2026"
+  rect 50 674 74.85 684
+  quad 50 674 74.85 674 74.85 684 50 684
+hit page 2 at 167 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 79.85 674 104.94999999999999 684
+  quad 79.85 674 104.94999999999999 674 104.94999999999999 684 79.85 684
+hit page 2 at 173 length 8 text "dolorsit" context "\x2026um dolorsit 7\x2026"
+  rect 109.94999999999999 674 149.64999999999998 684
+  quad 109.94999999999999 674 149.64999999999998 674 149.64999999999998 684 109.94999999999999 684
+hit page 2 at 182 length 1 text "7" context "\x2026it 7 Lo\x2026"
+  rect 154.64999999999998 674 159.64999999999998 684
+  quad 154.64999999999998 674 159.64999999999998 674 159.64999999999998 684 154.64999999999998 684
+hit page 2 at 184 length 5 text "Lorem" context "\x20267 Lorem ip\x2026"
+  rect 50 662 74.85 672
+  quad 50 662 74.85 662 74.85 672 50 672
+hit page 2 at 190 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 79.85 662 104.94999999999999 672
+  quad 79.85 662 104.94999999999999 662 104.94999999999999 672 79.85 672
+hit page 2 at 196 length 8 text "dolorsit" context "\x2026um dolorsit 8\x2026"
+  rect 109.94999999999999 662 149.64999999999998 672
+  quad 109.94999999999999 662 149.64999999999998 662 149.64999999999998 672 109.94999999999999 672
+hit page 2 at 205 length 1 text "8" context "\x2026it 8 Lo\x2026"
+  rect 154.64999999999998 662 159.64999999999998 672
+  quad 154.64999999999998 662 159.64999999999998 662 159.64999999999998 672 154.64999999999998 672
+hit page 2 at 207 length 5 text "Lorem" context "\x20268 Lorem ip\x2026"
+  rect 50 650 74.85 660
+  quad 50 650 74.85 650 74.85 660 50 660
+hit page 2 at 213 length 5 text "ipsum" context "\x2026em ipsum do\x2026"
+  rect 79.85 650 104.94999999999999 660
+  quad 79.85 650 104.94999999999999 650 104.94999999999999 660 79.85 660
+hit page 2 at 219 length 8 text "dolorsit" context "\x2026um dolorsit 9"
+  rect 109.94999999999999 650 149.64999999999998 660
+  quad 109.94999999999999 650 149.64999999999998 650 149.64999999999998 660 109.94999999999999 660
+hit page 2 at 228 length 1 text "9" context "\x2026it 9"
+  rect 154.64999999999998 650 159.64999999999998 660
+  quad 154.64999999999998 650 159.64999999999998 650 159.64999999999998 660 154.64999999999998 660
+query "e" ignoring diacritics
+hit page 1 at 3 length 1 text "e" context "Lorem ipsum dolor sit amet, l'ecole 2026-01\x2026"
+  rect 65 746 70 756
+  quad 65 746 70 746 70 756 65 756
+hit page 1 at 24 length 1 text "e" context "Lorem ipsum dolor sit amet, l'ecole 2026-01 consectetur adipiscin\x2026"
+  rect 170 746 175 756
+  quad 170 746 175 746 175 756 170 756
+hit page 1 at 30 length 1 text "e" context "Lorem ipsum dolor sit amet, l'ecole 2026-01 consectetur adipiscing elit\x2026"
+  rect 200 746 205 756
+  quad 200 746 205 746 205 756 200 756
+hit page 1 at 34 length 1 text "e" context "Lorem ipsum dolor sit amet, l'ecole 2026-01 consectetur adipiscing elit. Lo\x2026"
+  rect 220 746 225 756
+  quad 220 746 225 746 225 756 220 756
+hit page 1 at 48 length 1 text "e" context "\x2026sum dolor sit amet, l'ecole 2026-01 consectetur adipiscing elit. Lorem ipsum dolo\x2026"
+  rect 290 746 295 756
+  quad 290 746 295 746 295 756 290 756
+hit page 1 at 51 length 1 text "e" context "\x2026dolor sit amet, l'ecole 2026-01 consectetur adipiscing elit. Lorem ipsum dolor s\x2026"
+  rect 305 746 310 756
+  quad 305 746 310 746 310 756 305 756
+hit page 1 at 67 length 1 text "e" context "\x2026l'ecole 2026-01 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole\x2026"
+  rect 385 746 390 756
+  quad 385 746 390 746 390 756 385 756
+hit page 1 at 76 length 1 text "e" context "\x20262026-01 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-02\x2026"
+  rect 65 734 70 744
+  quad 65 734 70 734 70 744 65 744
+hit page 1 at 97 length 1 text "e" context "\x2026dipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-02 consectetur adipiscin\x2026"
+  rect 170 734 175 744
+  quad 170 734 175 734 175 744 170 744
+hit page 1 at 103 length 1 text "e" context "\x2026ing elit. Lorem ipsum dolor sit amet, l'ecole 2026-02 consectetur adipiscing elit\x2026"
+  rect 200 734 205 744
+  quad 200 734 205 734 205 744 200 744
+hit page 1 at 107 length 1 text "e" context "\x2026elit. Lorem ipsum dolor sit amet, l'ecole 2026-02 consectetur adipiscing elit. Lo\x2026"
+  rect 220 734 225 744
+  quad 220 734 225 734 225 744 220 744
+hit page 1 at 121 length 1 text "e" context "\x2026sum dolor sit amet, l'ecole 2026-02 consectetur adipiscing elit. Lorem ipsum dolo\x2026"
+  rect 290 734 295 744
+  quad 290 734 295 734 295 744 290 744
+hit page 1 at 124 length 1 text "e" context "\x2026dolor sit amet, l'ecole 2026-02 consectetur adipiscing elit. Lorem ipsum dolor s\x2026"
+  rect 305 734 310 744
+  quad 305 734 310 734 310 744 305 744
+hit page 1 at 140 length 1 text "e" context "\x2026l'ecole 2026-02 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole\x2026"
+  rect 385 734 390 744
+  quad 385 734 390 734 390 744 385 744
+hit page 1 at 149 length 1 text "e" context "\x20262026-02 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-03\x2026"
+  rect 65 722 70 732
+  quad 65 722 70 722 70 732 65 732
+hit page 1 at 170 length 1 text "e" context "\x2026dipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-03 consectetur adipiscin\x2026"
+  rect 170 722 175 732
+  quad 170 722 175 722 175 732 170 732
+hit page 1 at 176 length 1 text "e" context "\x2026ing elit. Lorem ipsum dolor sit amet, l'ecole 2026-03 consectetur adipiscing elit\x2026"
+  rect 200 722 205 732
+  quad 200 722 205 722 205 732 200 732
+hit page 1 at 180 length 1 text "e" context "\x2026elit. Lorem ipsum dolor sit amet, l'ecole 2026-03 consectetur adipiscing elit. Lo\x2026"
+  rect 220 722 225 732
+  quad 220 722 225 722 225 732 220 732
+hit page 1 at 194 length 1 text "e" context "\x2026sum dolor sit amet, l'ecole 2026-03 consectetur adipiscing elit. Lorem ipsum dolo\x2026"
+  rect 290 722 295 732
+  quad 290 722 295 722 295 732 290 732
+hit page 1 at 197 length 1 text "e" context "\x2026dolor sit amet, l'ecole 2026-03 consectetur adipiscing elit. Lorem ipsum dolor s\x2026"
+  rect 305 722 310 732
+  quad 305 722 310 722 310 732 305 732
+hit page 1 at 213 length 1 text "e" context "\x2026l'ecole 2026-03 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole\x2026"
+  rect 385 722 390 732
+  quad 385 722 390 722 390 732 385 732
+hit page 1 at 222 length 1 text "e" context "\x20262026-03 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-04\x2026"
+  rect 65 710 70 720
+  quad 65 710 70 710 70 720 65 720
+hit page 1 at 243 length 1 text "e" context "\x2026dipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-04 consectetur adipiscin\x2026"
+  rect 170 710 175 720
+  quad 170 710 175 710 175 720 170 720
+hit page 1 at 249 length 1 text "e" context "\x2026ing elit. Lorem ipsum dolor sit amet, l'ecole 2026-04 consectetur adipiscing elit\x2026"
+  rect 200 710 205 720
+  quad 200 710 205 710 205 720 200 720
+hit page 1 at 253 length 1 text "e" context "\x2026elit. Lorem ipsum dolor sit amet, l'ecole 2026-04 consectetur adipiscing elit. Lo\x2026"
+  rect 220 710 225 720
+  quad 220 710 225 710 225 720 220 720
+hit page 1 at 267 length 1 text "e" context "\x2026sum dolor sit amet, l'ecole 2026-04 consectetur adipiscing elit. Lorem ipsum dolo\x2026"
+  rect 290 710 295 720
+  quad 290 710 295 710 295 720 290 720
+hit page 1 at 270 length 1 text "e" context "\x2026dolor sit amet, l'ecole 2026-04 consectetur adipiscing elit. Lorem ipsum dolor s\x2026"
+  rect 305 710 310 720
+  quad 305 710 310 710 310 720 305 720
+hit page 1 at 286 length 1 text "e" context "\x2026l'ecole 2026-04 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole\x2026"
+  rect 385 710 390 720
+  quad 385 710 390 710 390 720 385 720
+hit page 1 at 295 length 1 text "e" context "\x20262026-04 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-05\x2026"
+  rect 65 698 70 708
+  quad 65 698 70 698 70 708 65 708
+hit page 1 at 316 length 1 text "e" context "\x2026dipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-05 consectetur adipiscin\x2026"
+  rect 170 698 175 708
+  quad 170 698 175 698 175 708 170 708
+hit page 1 at 322 length 1 text "e" context "\x2026ing elit. Lorem ipsum dolor sit amet, l'ecole 2026-05 consectetur adipiscing elit\x2026"
+  rect 200 698 205 708
+  quad 200 698 205 698 205 708 200 708
+hit page 1 at 326 length 1 text "e" context "\x2026elit. Lorem ipsum dolor sit amet, l'ecole 2026-05 consectetur adipiscing elit. Lo\x2026"
+  rect 220 698 225 708
+  quad 220 698 225 698 225 708 220 708
+hit page 1 at 340 length 1 text "e" context "\x2026sum dolor sit amet, l'ecole 2026-05 consectetur adipiscing elit. Lorem ipsum dolo\x2026"
+  rect 290 698 295 708
+  quad 290 698 295 698 295 708 290 708
+hit page 1 at 343 length 1 text "e" context "\x2026dolor sit amet, l'ecole 2026-05 consectetur adipiscing elit. Lorem ipsum dolor s\x2026"
+  rect 305 698 310 708
+  quad 305 698 310 698 310 708 305 708
+hit page 1 at 359 length 1 text "e" context "\x2026l'ecole 2026-05 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole\x2026"
+  rect 385 698 390 708
+  quad 385 698 390 698 390 708 385 708
+hit page 1 at 368 length 1 text "e" context "\x20262026-05 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-06\x2026"
+  rect 65 686 70 696
+  quad 65 686 70 686 70 696 65 696
+hit page 1 at 389 length 1 text "e" context "\x2026dipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-06 consectetur adipiscin\x2026"
+  rect 170 686 175 696
+  quad 170 686 175 686 175 696 170 696
+hit page 1 at 395 length 1 text "e" context "\x2026ing elit. Lorem ipsum dolor sit amet, l'ecole 2026-06 consectetur adipiscing elit\x2026"
+  rect 200 686 205 696
+  quad 200 686 205 686 205 696 200 696
+hit page 1 at 399 length 1 text "e" context "\x2026elit. Lorem ipsum dolor sit amet, l'ecole 2026-06 consectetur adipiscing elit. Lo\x2026"
+  rect 220 686 225 696
+  quad 220 686 225 686 225 696 220 696
+hit page 1 at 413 length 1 text "e" context "\x2026sum dolor sit amet, l'ecole 2026-06 consectetur adipiscing elit. Lorem ipsum dolo\x2026"
+  rect 290 686 295 696
+  quad 290 686 295 686 295 696 290 696
+hit page 1 at 416 length 1 text "e" context "\x2026dolor sit amet, l'ecole 2026-06 consectetur adipiscing elit. Lorem ipsum dolor s\x2026"
+  rect 305 686 310 696
+  quad 305 686 310 686 310 696 305 696
+hit page 1 at 432 length 1 text "e" context "\x2026l'ecole 2026-06 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole\x2026"
+  rect 385 686 390 696
+  quad 385 686 390 686 390 696 385 696
+hit page 1 at 441 length 1 text "e" context "\x20262026-06 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-07\x2026"
+  rect 65 674 70 684
+  quad 65 674 70 674 70 684 65 684
+hit page 1 at 462 length 1 text "e" context "\x2026dipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-07 consectetur adipiscin\x2026"
+  rect 170 674 175 684
+  quad 170 674 175 674 175 684 170 684
+hit page 1 at 468 length 1 text "e" context "\x2026ing elit. Lorem ipsum dolor sit amet, l'ecole 2026-07 consectetur adipiscing elit\x2026"
+  rect 200 674 205 684
+  quad 200 674 205 674 205 684 200 684
+hit page 1 at 472 length 1 text "e" context "\x2026elit. Lorem ipsum dolor sit amet, l'ecole 2026-07 consectetur adipiscing elit. Lo\x2026"
+  rect 220 674 225 684
+  quad 220 674 225 674 225 684 220 684
+hit page 1 at 486 length 1 text "e" context "\x2026sum dolor sit amet, l'ecole 2026-07 consectetur adipiscing elit. Lorem ipsum dolo\x2026"
+  rect 290 674 295 684
+  quad 290 674 295 674 295 684 290 684
+hit page 1 at 489 length 1 text "e" context "\x2026dolor sit amet, l'ecole 2026-07 consectetur adipiscing elit. Lorem ipsum dolor s\x2026"
+  rect 305 674 310 684
+  quad 305 674 310 674 310 684 305 684
+hit page 1 at 505 length 1 text "e" context "\x2026l'ecole 2026-07 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole\x2026"
+  rect 385 674 390 684
+  quad 385 674 390 674 390 684 385 684
+hit page 1 at 514 length 1 text "e" context "\x20262026-07 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-08\x2026"
+  rect 65 662 70 672
+  quad 65 662 70 662 70 672 65 672
+hit page 1 at 535 length 1 text "e" context "\x2026dipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-08 consectetur adipiscin\x2026"
+  rect 170 662 175 672
+  quad 170 662 175 662 175 672 170 672
+hit page 1 at 541 length 1 text "e" context "\x2026ing elit. Lorem ipsum dolor sit amet, l'ecole 2026-08 consectetur adipiscing elit\x2026"
+  rect 200 662 205 672
+  quad 200 662 205 662 205 672 200 672
+hit page 1 at 545 length 1 text "e" context "\x2026elit. Lorem ipsum dolor sit amet, l'ecole 2026-08 consectetur adipiscing elit. Lo\x2026"
+  rect 220 662 225 672
+  quad 220 662 225 662 225 672 220 672
+hit page 1 at 559 length 1 text "e" context "\x2026sum dolor sit amet, l'ecole 2026-08 consectetur adipiscing elit. Lorem ipsum dolo\x2026"
+  rect 290 662 295 672
+  quad 290 662 295 662 295 672 290 672
+hit page 1 at 562 length 1 text "e" context "\x2026dolor sit amet, l'ecole 2026-08 consectetur adipiscing elit. Lorem ipsum dolor s\x2026"
+  rect 305 662 310 672
+  quad 305 662 310 662 310 672 305 672
+hit page 1 at 578 length 1 text "e" context "\x2026l'ecole 2026-08 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole\x2026"
+  rect 385 662 390 672
+  quad 385 662 390 662 390 672 385 672
+hit page 1 at 587 length 1 text "e" context "\x20262026-08 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-09\x2026"
+  rect 65 650 70 660
+  quad 65 650 70 650 70 660 65 660
+hit page 1 at 608 length 1 text "e" context "\x2026dipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-09 consectetur adipiscin\x2026"
+  rect 170 650 175 660
+  quad 170 650 175 650 175 660 170 660
+hit page 1 at 614 length 1 text "e" context "\x2026ing elit. Lorem ipsum dolor sit amet, l'ecole 2026-09 consectetur adipiscing elit\x2026"
+  rect 200 650 205 660
+  quad 200 650 205 650 205 660 200 660
+hit page 1 at 618 length 1 text "e" context "\x2026elit. Lorem ipsum dolor sit amet, l'ecole 2026-09 consectetur adipiscing elit. Lo\x2026"
+  rect 220 650 225 660
+  quad 220 650 225 650 225 660 220 660
+hit page 1 at 632 length 1 text "e" context "\x2026sum dolor sit amet, l'ecole 2026-09 consectetur adipiscing elit. Lorem ipsum dolo\x2026"
+  rect 290 650 295 660
+  quad 290 650 295 650 295 660 290 660
+hit page 1 at 635 length 1 text "e" context "\x2026dolor sit amet, l'ecole 2026-09 consectetur adipiscing elit. Lorem ipsum dolor s\x2026"
+  rect 305 650 310 660
+  quad 305 650 310 650 310 660 305 660
+hit page 1 at 651 length 1 text "e" context "\x2026l'ecole 2026-09 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole\x2026"
+  rect 385 650 390 660
+  quad 385 650 390 650 390 660 385 660
+hit page 1 at 660 length 1 text "e" context "\x20262026-09 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-10\x2026"
+  rect 65 638 70 648
+  quad 65 638 70 638 70 648 65 648
+hit page 1 at 681 length 1 text "e" context "\x2026dipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-10 consectetur adipiscin\x2026"
+  rect 170 638 175 648
+  quad 170 638 175 638 175 648 170 648
+hit page 1 at 687 length 1 text "e" context "\x2026ing elit. Lorem ipsum dolor sit amet, l'ecole 2026-10 consectetur adipiscing elit\x2026"
+  rect 200 638 205 648
+  quad 200 638 205 638 205 648 200 648
+hit page 1 at 691 length 1 text "e" context "\x2026elit. Lorem ipsum dolor sit amet, l'ecole 2026-10 consectetur adipiscing elit. Lo\x2026"
+  rect 220 638 225 648
+  quad 220 638 225 638 225 648 220 648
+hit page 1 at 705 length 1 text "e" context "\x2026sum dolor sit amet, l'ecole 2026-10 consectetur adipiscing elit. Lorem ipsum dolo\x2026"
+  rect 290 638 295 648
+  quad 290 638 295 638 295 648 290 648
+hit page 1 at 708 length 1 text "e" context "\x2026dolor sit amet, l'ecole 2026-10 consectetur adipiscing elit. Lorem ipsum dolor s\x2026"
+  rect 305 638 310 648
+  quad 305 638 310 638 310 648 305 648
+hit page 1 at 724 length 1 text "e" context "\x2026l'ecole 2026-10 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole\x2026"
+  rect 385 638 390 648
+  quad 385 638 390 638 390 648 385 648
+hit page 1 at 733 length 1 text "e" context "\x20262026-10 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-11\x2026"
+  rect 65 626 70 636
+  quad 65 626 70 626 70 636 65 636
+hit page 1 at 754 length 1 text "e" context "\x2026dipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-11 consectetur adipiscin\x2026"
+  rect 170 626 175 636
+  quad 170 626 175 626 175 636 170 636
+hit page 1 at 760 length 1 text "e" context "\x2026ing elit. Lorem ipsum dolor sit amet, l'ecole 2026-11 consectetur adipiscing elit\x2026"
+  rect 200 626 205 636
+  quad 200 626 205 626 205 636 200 636
+hit page 1 at 764 length 1 text "e" context "\x2026elit. Lorem ipsum dolor sit amet, l'ecole 2026-11 consectetur adipiscing elit. Lo\x2026"
+  rect 220 626 225 636
+  quad 220 626 225 626 225 636 220 636
+hit page 1 at 778 length 1 text "e" context "\x2026sum dolor sit amet, l'ecole 2026-11 consectetur adipiscing elit. Lorem ipsum dolo\x2026"
+  rect 290 626 295 636
+  quad 290 626 295 626 295 636 290 636
+hit page 1 at 781 length 1 text "e" context "\x2026dolor sit amet, l'ecole 2026-11 consectetur adipiscing elit. Lorem ipsum dolor s\x2026"
+  rect 305 626 310 636
+  quad 305 626 310 626 310 636 305 636
+hit page 1 at 797 length 1 text "e" context "\x2026l'ecole 2026-11 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole\x2026"
+  rect 385 626 390 636
+  quad 385 626 390 626 390 636 385 636
+hit page 1 at 806 length 1 text "e" context "\x20262026-11 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-12\x2026"
+  rect 65 614 70 624
+  quad 65 614 70 614 70 624 65 624
+hit page 1 at 827 length 1 text "e" context "\x2026dipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-12 consectetur adipiscin\x2026"
+  rect 170 614 175 624
+  quad 170 614 175 614 175 624 170 624
+hit page 1 at 833 length 1 text "e" context "\x2026ing elit. Lorem ipsum dolor sit amet, l'ecole 2026-12 consectetur adipiscing elit\x2026"
+  rect 200 614 205 624
+  quad 200 614 205 614 205 624 200 624
+hit page 1 at 837 length 1 text "e" context "\x2026elit. Lorem ipsum dolor sit amet, l'ecole 2026-12 consectetur adipiscing elit."
+  rect 220 614 225 624
+  quad 220 614 225 614 225 624 220 624
+hit page 1 at 851 length 1 text "e" context "\x2026sum dolor sit amet, l'ecole 2026-12 consectetur adipiscing elit."
+  rect 290 614 295 624
+  quad 290 614 295 614 295 624 290 624
+hit page 1 at 854 length 1 text "e" context "\x2026dolor sit amet, l'ecole 2026-12 consectetur adipiscing elit."
+  rect 305 614 310 624
+  quad 305 614 310 614 310 624 305 624
+hit page 1 at 870 length 1 text "e" context "\x2026l'ecole 2026-12 consectetur adipiscing elit."
+  rect 385 614 390 624
+  quad 385 614 390 614 390 624 385 624
+hit page 2 at 3 length 1 text "e" context "Lorem ipsum dolorsit 0 Lorem ipsum dolorsit\x2026"
+  rect 64.85 758 69.85 768
+  quad 64.85 758 69.85 758 69.85 768 64.85 768
+hit page 2 at 26 length 1 text "e" context "Lorem ipsum dolorsit 0 Lorem ipsum dolorsit 1 Lorem ipsum dolorsit\x2026"
+  rect 64.85 746 69.85 756
+  quad 64.85 746 69.85 746 69.85 756 64.85 756
+hit page 2 at 49 length 1 text "e" context "\x2026um dolorsit 0 Lorem ipsum dolorsit 1 Lorem ipsum dolorsit 2 Lorem ipsum dolorsit\x2026"
+  rect 64.85 734 69.85 744
+  quad 64.85 734 69.85 734 69.85 744 64.85 744
+hit page 2 at 72 length 1 text "e" context "\x2026um dolorsit 1 Lorem ipsum dolorsit 2 Lorem ipsum dolorsit 3 Lorem ipsum dolorsit\x2026"
+  rect 64.85 722 69.85 732
+  quad 64.85 722 69.85 722 69.85 732 64.85 732
+hit page 2 at 95 length 1 text "e" context "\x2026um dolorsit 2 Lorem ipsum dolorsit 3 Lorem ipsum dolorsit 4 Lorem ipsum dolorsit\x2026"
+  rect 64.85 710 69.85 720
+  quad 64.85 710 69.85 710 69.85 720 64.85 720
+hit page 2 at 118 length 1 text "e" context "\x2026um dolorsit 3 Lorem ipsum dolorsit 4 Lorem ipsum dolorsit 5 Lorem ipsum dolorsit\x2026"
+  rect 64.85 698 69.85 708
+  quad 64.85 698 69.85 698 69.85 708 64.85 708
+hit page 2 at 141 length 1 text "e" context "\x2026um dolorsit 4 Lorem ipsum dolorsit 5 Lorem ipsum dolorsit 6 Lorem ipsum dolorsit\x2026"
+  rect 64.85 686 69.85 696
+  quad 64.85 686 69.85 686 69.85 696 64.85 696
+hit page 2 at 164 length 1 text "e" context "\x2026um dolorsit 5 Lorem ipsum dolorsit 6 Lorem ipsum dolorsit 7 Lorem ipsum dolorsit\x2026"
+  rect 64.85 674 69.85 684
+  quad 64.85 674 69.85 674 69.85 684 64.85 684
+hit page 2 at 187 length 1 text "e" context "\x2026um dolorsit 6 Lorem ipsum dolorsit 7 Lorem ipsum dolorsit 8 Lorem ipsum dolorsit\x2026"
+  rect 64.85 662 69.85 672
+  quad 64.85 662 69.85 662 69.85 672 64.85 672
+hit page 2 at 210 length 1 text "e" context "\x2026um dolorsit 7 Lorem ipsum dolorsit 8 Lorem ipsum dolorsit 9"
+  rect 64.85 650 69.85 660
+  quad 64.85 650 69.85 650 69.85 660 64.85 660
+query "i" default
+hit page 1 at 6 length 1 text "i" context "Lorem ipsum dolor sit amet, l'ecole 2026-01 con\x2026"
+  rect 80 746 85 756
+  quad 80 746 85 746 85 756 80 756
+hit page 1 at 19 length 1 text "i" context "Lorem ipsum dolor sit amet, l'ecole 2026-01 consectetur adip\x2026"
+  rect 145 746 150 756
+  quad 145 746 150 746 150 756 145 756
+hit page 1 at 58 length 1 text "i" context "\x2026sit amet, l'ecole 2026-01 consectetur adipiscing elit. Lorem ipsum dolor sit amet\x2026"
+  rect 340 746 345 756
+  quad 340 746 345 746 345 756 340 756
+hit page 1 at 60 length 1 text "i" context "\x2026t amet, l'ecole 2026-01 consectetur adipiscing elit. Lorem ipsum dolor sit amet,\x2026"
+  rect 350 746 355 756
+  quad 350 746 355 746 355 756 350 756
+hit page 1 at 63 length 1 text "i" context "\x2026met, l'ecole 2026-01 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'e\x2026"
+  rect 365 746 370 756
+  quad 365 746 370 746 370 756 365 756
+hit page 1 at 69 length 1 text "i" context "\x2026'ecole 2026-01 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2\x2026"
+  rect 395 746 400 756
+  quad 395 746 400 746 400 756 395 756
+hit page 1 at 79 length 1 text "i" context "\x20266-01 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-02 con\x2026"
+  rect 80 734 85 744
+  quad 80 734 85 734 85 744 80 744
+hit page 1 at 92 length 1 text "i" context "\x2026tur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-02 consectetur adip\x2026"
+  rect 145 734 150 744
+  quad 145 734 150 734 150 744 145 744
+hit page 1 at 131 length 1 text "i" context "\x2026sit amet, l'ecole 2026-02 consectetur adipiscing elit. Lorem ipsum dolor sit amet\x2026"
+  rect 340 734 345 744
+  quad 340 734 345 734 345 744 340 744
+hit page 1 at 133 length 1 text "i" context "\x2026t amet, l'ecole 2026-02 consectetur adipiscing elit. Lorem ipsum dolor sit amet,\x2026"
+  rect 350 734 355 744
+  quad 350 734 355 734 355 744 350 744
+hit page 1 at 136 length 1 text "i" context "\x2026met, l'ecole 2026-02 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'e\x2026"
+  rect 365 734 370 744
+  quad 365 734 370 734 370 744 365 744
+hit page 1 at 142 length 1 text "i" context "\x2026'ecole 2026-02 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2\x2026"
+  rect 395 734 400 744
+  quad 395 734 400 734 400 744 395 744
+hit page 1 at 152 length 1 text "i" context "\x20266-02 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-03 con\x2026"
+  rect 80 722 85 732
+  quad 80 722 85 722 85 732 80 732
+hit page 1 at 165 length 1 text "i" context "\x2026tur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-03 consectetur adip\x2026"
+  rect 145 722 150 732
+  quad 145 722 150 722 150 732 145 732
+hit page 1 at 204 length 1 text "i" context "\x2026sit amet, l'ecole 2026-03 consectetur adipiscing elit. Lorem ipsum dolor sit amet\x2026"
+  rect 340 722 345 732
+  quad 340 722 345 722 345 732 340 732
+hit page 1 at 206 length 1 text "i" context "\x2026t amet, l'ecole 2026-03 consectetur adipiscing elit. Lorem ipsum dolor sit amet,\x2026"
+  rect 350 722 355 732
+  quad 350 722 355 722 355 732 350 732
+hit page 1 at 209 length 1 text "i" context "\x2026met, l'ecole 2026-03 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'e\x2026"
+  rect 365 722 370 732
+  quad 365 722 370 722 370 732 365 732
+hit page 1 at 215 length 1 text "i" context "\x2026'ecole 2026-03 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2\x2026"
+  rect 395 722 400 732
+  quad 395 722 400 722 400 732 395 732
+hit page 1 at 225 length 1 text "i" context "\x20266-03 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-04 con\x2026"
+  rect 80 710 85 720
+  quad 80 710 85 710 85 720 80 720
+hit page 1 at 238 length 1 text "i" context "\x2026tur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-04 consectetur adip\x2026"
+  rect 145 710 150 720
+  quad 145 710 150 710 150 720 145 720
+hit page 1 at 277 length 1 text "i" context "\x2026sit amet, l'ecole 2026-04 consectetur adipiscing elit. Lorem ipsum dolor sit amet\x2026"
+  rect 340 710 345 720
+  quad 340 710 345 710 345 720 340 720
+hit page 1 at 279 length 1 text "i" context "\x2026t amet, l'ecole 2026-04 consectetur adipiscing elit. Lorem ipsum dolor sit amet,\x2026"
+  rect 350 710 355 720
+  quad 350 710 355 710 355 720 350 720
+hit page 1 at 282 length 1 text "i" context "\x2026met, l'ecole 2026-04 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'e\x2026"
+  rect 365 710 370 720
+  quad 365 710 370 710 370 720 365 720
+hit page 1 at 288 length 1 text "i" context "\x2026'ecole 2026-04 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2\x2026"
+  rect 395 710 400 720
+  quad 395 710 400 710 400 720 395 720
+hit page 1 at 298 length 1 text "i" context "\x20266-04 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-05 con\x2026"
+  rect 80 698 85 708
+  quad 80 698 85 698 85 708 80 708
+hit page 1 at 311 length 1 text "i" context "\x2026tur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-05 consectetur adip\x2026"
+  rect 145 698 150 708
+  quad 145 698 150 698 150 708 145 708
+hit page 1 at 350 length 1 text "i" context "\x2026sit amet, l'ecole 2026-05 consectetur adipiscing elit. Lorem ipsum dolor sit amet\x2026"
+  rect 340 698 345 708
+  quad 340 698 345 698 345 708 340 708
+hit page 1 at 352 length 1 text "i" context "\x2026t amet, l'ecole 2026-05 consectetur adipiscing elit. Lorem ipsum dolor sit amet,\x2026"
+  rect 350 698 355 708
+  quad 350 698 355 698 355 708 350 708
+hit page 1 at 355 length 1 text "i" context "\x2026met, l'ecole 2026-05 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'e\x2026"
+  rect 365 698 370 708
+  quad 365 698 370 698 370 708 365 708
+hit page 1 at 361 length 1 text "i" context "\x2026'ecole 2026-05 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2\x2026"
+  rect 395 698 400 708
+  quad 395 698 400 698 400 708 395 708
+hit page 1 at 371 length 1 text "i" context "\x20266-05 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-06 con\x2026"
+  rect 80 686 85 696
+  quad 80 686 85 686 85 696 80 696
+hit page 1 at 384 length 1 text "i" context "\x2026tur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-06 consectetur adip\x2026"
+  rect 145 686 150 696
+  quad 145 686 150 686 150 696 145 696
+hit page 1 at 423 length 1 text "i" context "\x2026sit amet, l'ecole 2026-06 consectetur adipiscing elit. Lorem ipsum dolor sit amet\x2026"
+  rect 340 686 345 696
+  quad 340 686 345 686 345 696 340 696
+hit page 1 at 425 length 1 text "i" context "\x2026t amet, l'ecole 2026-06 consectetur adipiscing elit. Lorem ipsum dolor sit amet,\x2026"
+  rect 350 686 355 696
+  quad 350 686 355 686 355 696 350 696
+hit page 1 at 428 length 1 text "i" context "\x2026met, l'ecole 2026-06 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'e\x2026"
+  rect 365 686 370 696
+  quad 365 686 370 686 370 696 365 696
+hit page 1 at 434 length 1 text "i" context "\x2026'ecole 2026-06 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2\x2026"
+  rect 395 686 400 696
+  quad 395 686 400 686 400 696 395 696
+hit page 1 at 444 length 1 text "i" context "\x20266-06 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-07 con\x2026"
+  rect 80 674 85 684
+  quad 80 674 85 674 85 684 80 684
+hit page 1 at 457 length 1 text "i" context "\x2026tur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-07 consectetur adip\x2026"
+  rect 145 674 150 684
+  quad 145 674 150 674 150 684 145 684
+hit page 1 at 496 length 1 text "i" context "\x2026sit amet, l'ecole 2026-07 consectetur adipiscing elit. Lorem ipsum dolor sit amet\x2026"
+  rect 340 674 345 684
+  quad 340 674 345 674 345 684 340 684
+hit page 1 at 498 length 1 text "i" context "\x2026t amet, l'ecole 2026-07 consectetur adipiscing elit. Lorem ipsum dolor sit amet,\x2026"
+  rect 350 674 355 684
+  quad 350 674 355 674 355 684 350 684
+hit page 1 at 501 length 1 text "i" context "\x2026met, l'ecole 2026-07 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'e\x2026"
+  rect 365 674 370 684
+  quad 365 674 370 674 370 684 365 684
+hit page 1 at 507 length 1 text "i" context "\x2026'ecole 2026-07 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2\x2026"
+  rect 395 674 400 684
+  quad 395 674 400 674 400 684 395 684
+hit page 1 at 517 length 1 text "i" context "\x20266-07 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-08 con\x2026"
+  rect 80 662 85 672
+  quad 80 662 85 662 85 672 80 672
+hit page 1 at 530 length 1 text "i" context "\x2026tur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-08 consectetur adip\x2026"
+  rect 145 662 150 672
+  quad 145 662 150 662 150 672 145 672
+hit page 1 at 569 length 1 text "i" context "\x2026sit amet, l'ecole 2026-08 consectetur adipiscing elit. Lorem ipsum dolor sit amet\x2026"
+  rect 340 662 345 672
+  quad 340 662 345 662 345 672 340 672
+hit page 1 at 571 length 1 text "i" context "\x2026t amet, l'ecole 2026-08 consectetur adipiscing elit. Lorem ipsum dolor sit amet,\x2026"
+  rect 350 662 355 672
+  quad 350 662 355 662 355 672 350 672
+hit page 1 at 574 length 1 text "i" context "\x2026met, l'ecole 2026-08 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'e\x2026"
+  rect 365 662 370 672
+  quad 365 662 370 662 370 672 365 672
+hit page 1 at 580 length 1 text "i" context "\x2026'ecole 2026-08 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2\x2026"
+  rect 395 662 400 672
+  quad 395 662 400 662 400 672 395 672
+hit page 1 at 590 length 1 text "i" context "\x20266-08 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-09 con\x2026"
+  rect 80 650 85 660
+  quad 80 650 85 650 85 660 80 660
+hit page 1 at 603 length 1 text "i" context "\x2026tur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-09 consectetur adip\x2026"
+  rect 145 650 150 660
+  quad 145 650 150 650 150 660 145 660
+hit page 1 at 642 length 1 text "i" context "\x2026sit amet, l'ecole 2026-09 consectetur adipiscing elit. Lorem ipsum dolor sit amet\x2026"
+  rect 340 650 345 660
+  quad 340 650 345 650 345 660 340 660
+hit page 1 at 644 length 1 text "i" context "\x2026t amet, l'ecole 2026-09 consectetur adipiscing elit. Lorem ipsum dolor sit amet,\x2026"
+  rect 350 650 355 660
+  quad 350 650 355 650 355 660 350 660
+hit page 1 at 647 length 1 text "i" context "\x2026met, l'ecole 2026-09 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'e\x2026"
+  rect 365 650 370 660
+  quad 365 650 370 650 370 660 365 660
+hit page 1 at 653 length 1 text "i" context "\x2026'ecole 2026-09 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2\x2026"
+  rect 395 650 400 660
+  quad 395 650 400 650 400 660 395 660
+hit page 1 at 663 length 1 text "i" context "\x20266-09 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-10 con\x2026"
+  rect 80 638 85 648
+  quad 80 638 85 638 85 648 80 648
+hit page 1 at 676 length 1 text "i" context "\x2026tur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-10 consectetur adip\x2026"
+  rect 145 638 150 648
+  quad 145 638 150 638 150 648 145 648
+hit page 1 at 715 length 1 text "i" context "\x2026sit amet, l'ecole 2026-10 consectetur adipiscing elit. Lorem ipsum dolor sit amet\x2026"
+  rect 340 638 345 648
+  quad 340 638 345 638 345 648 340 648
+hit page 1 at 717 length 1 text "i" context "\x2026t amet, l'ecole 2026-10 consectetur adipiscing elit. Lorem ipsum dolor sit amet,\x2026"
+  rect 350 638 355 648
+  quad 350 638 355 638 355 648 350 648
+hit page 1 at 720 length 1 text "i" context "\x2026met, l'ecole 2026-10 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'e\x2026"
+  rect 365 638 370 648
+  quad 365 638 370 638 370 648 365 648
+hit page 1 at 726 length 1 text "i" context "\x2026'ecole 2026-10 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2\x2026"
+  rect 395 638 400 648
+  quad 395 638 400 638 400 648 395 648
+hit page 1 at 736 length 1 text "i" context "\x20266-10 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-11 con\x2026"
+  rect 80 626 85 636
+  quad 80 626 85 626 85 636 80 636
+hit page 1 at 749 length 1 text "i" context "\x2026tur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-11 consectetur adip\x2026"
+  rect 145 626 150 636
+  quad 145 626 150 626 150 636 145 636
+hit page 1 at 788 length 1 text "i" context "\x2026sit amet, l'ecole 2026-11 consectetur adipiscing elit. Lorem ipsum dolor sit amet\x2026"
+  rect 340 626 345 636
+  quad 340 626 345 626 345 636 340 636
+hit page 1 at 790 length 1 text "i" context "\x2026t amet, l'ecole 2026-11 consectetur adipiscing elit. Lorem ipsum dolor sit amet,\x2026"
+  rect 350 626 355 636
+  quad 350 626 355 626 355 636 350 636
+hit page 1 at 793 length 1 text "i" context "\x2026met, l'ecole 2026-11 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'e\x2026"
+  rect 365 626 370 636
+  quad 365 626 370 626 370 636 365 636
+hit page 1 at 799 length 1 text "i" context "\x2026'ecole 2026-11 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2\x2026"
+  rect 395 626 400 636
+  quad 395 626 400 626 400 636 395 636
+hit page 1 at 809 length 1 text "i" context "\x20266-11 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-12 con\x2026"
+  rect 80 614 85 624
+  quad 80 614 85 614 85 624 80 624
+hit page 1 at 822 length 1 text "i" context "\x2026tur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-12 consectetur adip\x2026"
+  rect 145 614 150 624
+  quad 145 614 150 614 150 624 145 624
+hit page 1 at 861 length 1 text "i" context "\x2026sit amet, l'ecole 2026-12 consectetur adipiscing elit."
+  rect 340 614 345 624
+  quad 340 614 345 614 345 624 340 624
+hit page 1 at 863 length 1 text "i" context "\x2026t amet, l'ecole 2026-12 consectetur adipiscing elit."
+  rect 350 614 355 624
+  quad 350 614 355 614 355 624 350 624
+hit page 1 at 866 length 1 text "i" context "\x2026met, l'ecole 2026-12 consectetur adipiscing elit."
+  rect 365 614 370 624
+  quad 365 614 370 614 370 624 365 624
+hit page 1 at 872 length 1 text "i" context "\x2026'ecole 2026-12 consectetur adipiscing elit."
+  rect 395 614 400 624
+  quad 395 614 400 614 400 624 395 624
+hit page 2 at 6 length 1 text "i" context "Lorem ipsum dolorsit 0 Lorem ipsum dolorsit 1 L\x2026"
+  rect 79.85 758 84.85 768
+  quad 79.85 758 84.85 758 84.85 768 79.85 768
+hit page 2 at 18 length 1 text "i" context "Lorem ipsum dolorsit 0 Lorem ipsum dolorsit 1 Lorem ipsum d\x2026"
+  rect 139.64999999999998 758 144.64999999999998 768
+  quad 139.64999999999998 758 144.64999999999998 758 144.64999999999998 768 139.64999999999998 768
+hit page 2 at 29 length 1 text "i" context "Lorem ipsum dolorsit 0 Lorem ipsum dolorsit 1 Lorem ipsum dolorsit 2 L\x2026"
+  rect 79.85 746 84.85 756
+  quad 79.85 746 84.85 746 84.85 756 79.85 756
+hit page 2 at 41 length 1 text "i" context "\x2026orem ipsum dolorsit 0 Lorem ipsum dolorsit 1 Lorem ipsum dolorsit 2 Lorem ipsum d\x2026"
+  rect 139.64999999999998 746 144.64999999999998 756
+  quad 139.64999999999998 746 144.64999999999998 746 144.64999999999998 756 139.64999999999998 756
+hit page 2 at 52 length 1 text "i" context "\x2026dolorsit 0 Lorem ipsum dolorsit 1 Lorem ipsum dolorsit 2 Lorem ipsum dolorsit 3 L\x2026"
+  rect 79.85 734 84.85 744
+  quad 79.85 734 84.85 734 84.85 744 79.85 744
+hit page 2 at 64 length 1 text "i" context "\x2026orem ipsum dolorsit 1 Lorem ipsum dolorsit 2 Lorem ipsum dolorsit 3 Lorem ipsum d\x2026"
+  rect 139.64999999999998 734 144.64999999999998 744
+  quad 139.64999999999998 734 144.64999999999998 734 144.64999999999998 744 139.64999999999998 744
+hit page 2 at 75 length 1 text "i" context "\x2026dolorsit 1 Lorem ipsum dolorsit 2 Lorem ipsum dolorsit 3 Lorem ipsum dolorsit 4 L\x2026"
+  rect 79.85 722 84.85 732
+  quad 79.85 722 84.85 722 84.85 732 79.85 732
+hit page 2 at 87 length 1 text "i" context "\x2026orem ipsum dolorsit 2 Lorem ipsum dolorsit 3 Lorem ipsum dolorsit 4 Lorem ipsum d\x2026"
+  rect 139.64999999999998 722 144.64999999999998 732
+  quad 139.64999999999998 722 144.64999999999998 722 144.64999999999998 732 139.64999999999998 732
+hit page 2 at 98 length 1 text "i" context "\x2026dolorsit 2 Lorem ipsum dolorsit 3 Lorem ipsum dolorsit 4 Lorem ipsum dolorsit 5 L\x2026"
+  rect 79.85 710 84.85 720
+  quad 79.85 710 84.85 710 84.85 720 79.85 720
+hit page 2 at 110 length 1 text "i" context "\x2026orem ipsum dolorsit 3 Lorem ipsum dolorsit 4 Lorem ipsum dolorsit 5 Lorem ipsum d\x2026"
+  rect 139.64999999999998 710 144.64999999999998 720
+  quad 139.64999999999998 710 144.64999999999998 710 144.64999999999998 720 139.64999999999998 720
+hit page 2 at 121 length 1 text "i" context "\x2026dolorsit 3 Lorem ipsum dolorsit 4 Lorem ipsum dolorsit 5 Lorem ipsum dolorsit 6 L\x2026"
+  rect 79.85 698 84.85 708
+  quad 79.85 698 84.85 698 84.85 708 79.85 708
+hit page 2 at 133 length 1 text "i" context "\x2026orem ipsum dolorsit 4 Lorem ipsum dolorsit 5 Lorem ipsum dolorsit 6 Lorem ipsum d\x2026"
+  rect 139.64999999999998 698 144.64999999999998 708
+  quad 139.64999999999998 698 144.64999999999998 698 144.64999999999998 708 139.64999999999998 708
+hit page 2 at 144 length 1 text "i" context "\x2026dolorsit 4 Lorem ipsum dolorsit 5 Lorem ipsum dolorsit 6 Lorem ipsum dolorsit 7 L\x2026"
+  rect 79.85 686 84.85 696
+  quad 79.85 686 84.85 686 84.85 696 79.85 696
+hit page 2 at 156 length 1 text "i" context "\x2026orem ipsum dolorsit 5 Lorem ipsum dolorsit 6 Lorem ipsum dolorsit 7 Lorem ipsum d\x2026"
+  rect 139.64999999999998 686 144.64999999999998 696
+  quad 139.64999999999998 686 144.64999999999998 686 144.64999999999998 696 139.64999999999998 696
+hit page 2 at 167 length 1 text "i" context "\x2026dolorsit 5 Lorem ipsum dolorsit 6 Lorem ipsum dolorsit 7 Lorem ipsum dolorsit 8 L\x2026"
+  rect 79.85 674 84.85 684
+  quad 79.85 674 84.85 674 84.85 684 79.85 684
+hit page 2 at 179 length 1 text "i" context "\x2026orem ipsum dolorsit 6 Lorem ipsum dolorsit 7 Lorem ipsum dolorsit 8 Lorem ipsum d\x2026"
+  rect 139.64999999999998 674 144.64999999999998 684
+  quad 139.64999999999998 674 144.64999999999998 674 144.64999999999998 684 139.64999999999998 684
+hit page 2 at 190 length 1 text "i" context "\x2026dolorsit 6 Lorem ipsum dolorsit 7 Lorem ipsum dolorsit 8 Lorem ipsum dolorsit 9"
+  rect 79.85 662 84.85 672
+  quad 79.85 662 84.85 662 84.85 672 79.85 672
+hit page 2 at 202 length 1 text "i" context "\x2026orem ipsum dolorsit 7 Lorem ipsum dolorsit 8 Lorem ipsum dolorsit 9"
+  rect 139.64999999999998 662 144.64999999999998 672
+  quad 139.64999999999998 662 144.64999999999998 662 144.64999999999998 672 139.64999999999998 672
+hit page 2 at 213 length 1 text "i" context "\x2026dolorsit 7 Lorem ipsum dolorsit 8 Lorem ipsum dolorsit 9"
+  rect 79.85 650 84.85 660
+  quad 79.85 650 84.85 650 84.85 660 79.85 660
+hit page 2 at 225 length 1 text "i" context "\x2026orem ipsum dolorsit 8 Lorem ipsum dolorsit 9"
+  rect 139.64999999999998 650 144.64999999999998 660
+  quad 139.64999999999998 650 144.64999999999998 650 144.64999999999998 660 139.64999999999998 660
+query "elit. Lorem" across lines
+hit page 1 at 67 length 11 text "elit.\x000ALorem" context "\x2026l'ecole 2026-01 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-02 c\x2026"
+  rect 385 746 410 756
+  rect 50 734 75 744
+  quad 385 746 410 746 410 756 385 756
+  quad 50 734 75 734 75 744 50 744
+hit page 1 at 140 length 11 text "elit.\x000ALorem" context "\x2026l'ecole 2026-02 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-03 c\x2026"
+  rect 385 734 410 744
+  rect 50 722 75 732
+  quad 385 734 410 734 410 744 385 744
+  quad 50 722 75 722 75 732 50 732
+hit page 1 at 213 length 11 text "elit.\x000ALorem" context "\x2026l'ecole 2026-03 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-04 c\x2026"
+  rect 385 722 410 732
+  rect 50 710 75 720
+  quad 385 722 410 722 410 732 385 732
+  quad 50 710 75 710 75 720 50 720
+hit page 1 at 286 length 11 text "elit.\x000ALorem" context "\x2026l'ecole 2026-04 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-05 c\x2026"
+  rect 385 710 410 720
+  rect 50 698 75 708
+  quad 385 710 410 710 410 720 385 720
+  quad 50 698 75 698 75 708 50 708
+hit page 1 at 359 length 11 text "elit.\x000ALorem" context "\x2026l'ecole 2026-05 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-06 c\x2026"
+  rect 385 698 410 708
+  rect 50 686 75 696
+  quad 385 698 410 698 410 708 385 708
+  quad 50 686 75 686 75 696 50 696
+hit page 1 at 432 length 11 text "elit.\x000ALorem" context "\x2026l'ecole 2026-06 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-07 c\x2026"
+  rect 385 686 410 696
+  rect 50 674 75 684
+  quad 385 686 410 686 410 696 385 696
+  quad 50 674 75 674 75 684 50 684
+hit page 1 at 505 length 11 text "elit.\x000ALorem" context "\x2026l'ecole 2026-07 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-08 c\x2026"
+  rect 385 674 410 684
+  rect 50 662 75 672
+  quad 385 674 410 674 410 684 385 684
+  quad 50 662 75 662 75 672 50 672
+hit page 1 at 578 length 11 text "elit.\x000ALorem" context "\x2026l'ecole 2026-08 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-09 c\x2026"
+  rect 385 662 410 672
+  rect 50 650 75 660
+  quad 385 662 410 662 410 672 385 672
+  quad 50 650 75 650 75 660 50 660
+hit page 1 at 651 length 11 text "elit.\x000ALorem" context "\x2026l'ecole 2026-09 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-10 c\x2026"
+  rect 385 650 410 660
+  rect 50 638 75 648
+  quad 385 650 410 650 410 660 385 660
+  quad 50 638 75 638 75 648 50 648
+hit page 1 at 724 length 11 text "elit.\x000ALorem" context "\x2026l'ecole 2026-10 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-11 c\x2026"
+  rect 385 638 410 648
+  rect 50 626 75 636
+  quad 385 638 410 638 410 648 385 648
+  quad 50 626 75 626 75 636 50 636
+hit page 1 at 797 length 11 text "elit.\x000ALorem" context "\x2026l'ecole 2026-11 consectetur adipiscing elit. Lorem ipsum dolor sit amet, l'ecole 2026-12 c\x2026"
+  rect 385 626 410 636
+  rect 50 614 75 624
+  quad 385 626 410 626 410 636 385 636
+  quad 50 614 75 614 75 624 50 624
+query "0 Lorem" across lines
+hit page 2 at 21 length 7 text "0\x000ALorem" context "Lorem ipsum dolorsit 0 Lorem ipsum dolorsit 1 Lorem ipsum dolorsit 2\x2026"
+  rect 154.64999999999998 758 159.64999999999998 768
+  rect 50 746 74.85 756
+  quad 154.64999999999998 758 159.64999999999998 758 159.64999999999998 768 154.64999999999998 768
+  quad 50 746 74.85 746 74.85 756 50 756
+query "1 Lorem" across lines
+hit page 2 at 44 length 7 text "1\x000ALorem" context "\x2026m ipsum dolorsit 0 Lorem ipsum dolorsit 1 Lorem ipsum dolorsit 2 Lorem ipsum dolorsit 3\x2026"
+  rect 154.64999999999998 746 159.64999999999998 756
+  rect 50 734 74.85 744
+  quad 154.64999999999998 746 159.64999999999998 746 159.64999999999998 756 154.64999999999998 756
+  quad 50 734 74.85 734 74.85 744 50 744
+query "2 Lorem" across lines
+hit page 2 at 67 length 7 text "2\x000ALorem" context "\x2026m ipsum dolorsit 1 Lorem ipsum dolorsit 2 Lorem ipsum dolorsit 3 Lorem ipsum dolorsit 4\x2026"
+  rect 154.64999999999998 734 159.64999999999998 744
+  rect 50 722 74.85 732
+  quad 154.64999999999998 734 159.64999999999998 734 159.64999999999998 744 154.64999999999998 744
+  quad 50 722 74.85 722 74.85 732 50 732
+query "3 Lorem" across lines
+hit page 2 at 90 length 7 text "3\x000ALorem" context "\x2026m ipsum dolorsit 2 Lorem ipsum dolorsit 3 Lorem ipsum dolorsit 4 Lorem ipsum dolorsit 5\x2026"
+  rect 154.64999999999998 722 159.64999999999998 732
+  rect 50 710 74.85 720
+  quad 154.64999999999998 722 159.64999999999998 722 159.64999999999998 732 154.64999999999998 732
+  quad 50 710 74.85 710 74.85 720 50 720
+query "4 Lorem" across lines
+hit page 2 at 113 length 7 text "4\x000ALorem" context "\x2026m ipsum dolorsit 3 Lorem ipsum dolorsit 4 Lorem ipsum dolorsit 5 Lorem ipsum dolorsit 6\x2026"
+  rect 154.64999999999998 710 159.64999999999998 720
+  rect 50 698 74.85 708
+  quad 154.64999999999998 710 159.64999999999998 710 159.64999999999998 720 154.64999999999998 720
+  quad 50 698 74.85 698 74.85 708 50 708
+query "5 Lorem" across lines
+hit page 2 at 136 length 7 text "5\x000ALorem" context "\x2026m ipsum dolorsit 4 Lorem ipsum dolorsit 5 Lorem ipsum dolorsit 6 Lorem ipsum dolorsit 7\x2026"
+  rect 154.64999999999998 698 159.64999999999998 708
+  rect 50 686 74.85 696
+  quad 154.64999999999998 698 159.64999999999998 698 159.64999999999998 708 154.64999999999998 708
+  quad 50 686 74.85 686 74.85 696 50 696
+query "6 Lorem" across lines
+hit page 2 at 159 length 7 text "6\x000ALorem" context "\x2026m ipsum dolorsit 5 Lorem ipsum dolorsit 6 Lorem ipsum dolorsit 7 Lorem ipsum dolorsit 8\x2026"
+  rect 154.64999999999998 686 159.64999999999998 696
+  rect 50 674 74.85 684
+  quad 154.64999999999998 686 159.64999999999998 686 159.64999999999998 696 154.64999999999998 696
+  quad 50 674 74.85 674 74.85 684 50 684
+query "7 Lorem" across lines
+hit page 2 at 182 length 7 text "7\x000ALorem" context "\x2026m ipsum dolorsit 6 Lorem ipsum dolorsit 7 Lorem ipsum dolorsit 8 Lorem ipsum dolorsit 9"
+  rect 154.64999999999998 674 159.64999999999998 684
+  rect 50 662 74.85 672
+  quad 154.64999999999998 674 159.64999999999998 674 159.64999999999998 684 154.64999999999998 684
+  quad 50 662 74.85 662 74.85 672 50 672
+query "8 Lorem" across lines
+hit page 2 at 205 length 7 text "8\x000ALorem" context "\x2026m ipsum dolorsit 7 Lorem ipsum dolorsit 8 Lorem ipsum dolorsit 9"
+  rect 154.64999999999998 662 159.64999999999998 672
+  rect 50 650 74.85 660
+  quad 154.64999999999998 662 159.64999999999998 662 159.64999999999998 672 154.64999999999998 672
+  quad 50 650 74.85 650 74.85 660 50 660

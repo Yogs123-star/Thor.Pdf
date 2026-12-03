@@ -1,0 +1,23 @@
+page 1 fonts "TestMono"
+glyph 0 "I" font 0 size 10 space 5 whitespace 0 quad 110 498 115 498 115 508 110 508 baseline 110 500 115 500 direction 1 0
+glyph 1 "n" font 0 size 10 space 5 whitespace 0 quad 115 498 120 498 120 508 115 508 baseline 115 500 120 500 direction 1 0
+glyph 2 " " font 0 size 10 space 5 whitespace 1 quad 120 498 125 498 125 508 120 508 baseline 120 500 125 500 direction 1 0
+glyph 3 "f" font 0 size 10 space 5 whitespace 0 quad 125 498 130 498 130 508 125 508 baseline 125 500 130 500 direction 1 0
+glyph 4 "o" font 0 size 10 space 5 whitespace 0 quad 130 498 135 498 135 508 130 508 baseline 130 500 135 500 direction 1 0
+glyph 5 "r" font 0 size 10 space 5 whitespace 0 quad 135 498 140 498 140 508 135 508 baseline 135 500 140 500 direction 1 0
+glyph 6 "m" font 0 size 10 space 5 whitespace 0 quad 140 498 145 498 145 508 140 508 baseline 140 500 145 500 direction 1 0
+glyph 7 "A" font 0 size 10 space 5 whitespace 0 quad 110 518 115 518 115 528 110 528 baseline 110 520 115 520 direction 1 0
+glyph 8 "b" font 0 size 10 space 5 whitespace 0 quad 115 518 120 518 120 528 115 528 baseline 115 520 120 520 direction 1 0
+glyph 9 "o" font 0 size 10 space 5 whitespace 0 quad 120 518 125 518 125 528 120 528 baseline 120 520 125 520 direction 1 0
+glyph 10 "v" font 0 size 10 space 5 whitespace 0 quad 125 518 130 518 130 528 125 528 baseline 125 520 130 520 direction 1 0
+glyph 11 "e" font 0 size 10 space 5 whitespace 0 quad 130 518 135 518 135 528 130 528 baseline 130 520 135 520 direction 1 0
+glyph 12 "P" font 0 size 10 space 5 whitespace 0 quad 72 698 77 698 77 708 72 708 baseline 72 700 77 700 direction 1 0
+glyph 13 "a" font 0 size 10 space 5 whitespace 0 quad 77 698 82 698 82 708 77 708 baseline 77 700 82 700 direction 1 0
+glyph 14 "g" font 0 size 10 space 5 whitespace 0 quad 82 698 87 698 87 708 82 708 baseline 82 700 87 700 direction 1 0
+glyph 15 "e" font 0 size 10 space 5 whitespace 0 quad 87 698 92 698 92 708 87 708 baseline 87 700 92 700 direction 1 0
+glyph 16 "B" font 0 size 10 space 5 whitespace 0 quad 110 498 115 498 115 508 110 508 baseline 110 500 115 500 direction 1 0
+glyph 17 "e" font 0 size 10 space 5 whitespace 0 quad 115 498 120 498 120 508 115 508 baseline 115 500 120 500 direction 1 0
+glyph 18 "s" font 0 size 10 space 5 whitespace 0 quad 120 498 125 498 125 508 120 508 baseline 120 500 125 500 direction 1 0
+glyph 19 "i" font 0 size 10 space 5 whitespace 0 quad 125 498 130 498 130 508 125 508 baseline 125 500 130 500 direction 1 0
+glyph 20 "d" font 0 size 10 space 5 whitespace 0 quad 130 498 135 498 135 508 130 508 baseline 130 500 135 500 direction 1 0
+glyph 21 "e" font 0 size 10 space 5 whitespace 0 quad 135 498 140 498 140 508 135 508 baseline 135 500 140 500 direction 1 0

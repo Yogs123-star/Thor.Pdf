@@ -1,0 +1,60 @@
+page 1 fonts "TestMono"
+glyph 0 "B" font 0 size 10 space 5 whitespace 0 quad 72 698 77 698 77 708 72 708 baseline 72 700 77 700 direction 1 0
+glyph 1 "o" font 0 size 10 space 5 whitespace 0 quad 77 698 82 698 82 708 77 708 baseline 77 700 82 700 direction 1 0
+glyph 2 "l" font 0 size 10 space 5 whitespace 0 quad 82 698 87 698 87 708 82 708 baseline 82 700 87 700 direction 1 0
+glyph 3 "d" font 0 size 10 space 5 whitespace 0 quad 87 698 92 698 92 708 87 708 baseline 87 700 92 700 direction 1 0
+glyph 4 "B" font 0 size 10 space 5 whitespace 0 quad 72.3 698.2 77.3 698.2 77.3 708.2 72.3 708.2 baseline 72.3 700.2 77.3 700.2 direction 1 0
+glyph 5 "o" font 0 size 10 space 5 whitespace 0 quad 77.3 698.2 82.3 698.2 82.3 708.2 77.3 708.2 baseline 77.3 700.2 82.3 700.2 direction 1 0
+glyph 6 "l" font 0 size 10 space 5 whitespace 0 quad 82.3 698.2 87.3 698.2 87.3 708.2 82.3 708.2 baseline 82.3 700.2 87.3 700.2 direction 1 0
+glyph 7 "d" font 0 size 10 space 5 whitespace 0 quad 87.3 698.2 92.3 698.2 92.3 708.2 87.3 708.2 baseline 87.3 700.2 92.3 700.2 direction 1 0
+glyph 8 "H" font 0 size 10 space 5 whitespace 0 quad 72 678 77 678 77 688 72 688 baseline 72 680 77 680 direction 1 0
+glyph 9 "e" font 0 size 10 space 5 whitespace 0 quad 77 678 82 678 82 688 77 688 baseline 77 680 82 680 direction 1 0
+glyph 10 "a" font 0 size 10 space 5 whitespace 0 quad 82 678 87 678 87 688 82 688 baseline 82 680 87 680 direction 1 0
+glyph 11 "d" font 0 size 10 space 5 whitespace 0 quad 87 678 92 678 92 688 87 688 baseline 87 680 92 680 direction 1 0
+glyph 12 "i" font 0 size 10 space 5 whitespace 0 quad 92 678 97 678 97 688 92 688 baseline 92 680 97 680 direction 1 0
+glyph 13 "n" font 0 size 10 space 5 whitespace 0 quad 97 678 102 678 102 688 97 688 baseline 97 680 102 680 direction 1 0
+glyph 14 "g" font 0 size 10 space 5 whitespace 0 quad 102 678 107 678 107 688 102 688 baseline 102 680 107 680 direction 1 0
+glyph 15 " " font 0 size 10 space 5 whitespace 1 quad 107 678 112 678 112 688 107 688 baseline 107 680 112 680 direction 1 0
+glyph 16 "l" font 0 size 10 space 5 whitespace 0 quad 112 678 117 678 117 688 112 688 baseline 112 680 117 680 direction 1 0
+glyph 17 "i" font 0 size 10 space 5 whitespace 0 quad 117 678 122 678 122 688 117 688 baseline 117 680 122 680 direction 1 0
+glyph 18 "n" font 0 size 10 space 5 whitespace 0 quad 122 678 127 678 127 688 122 688 baseline 122 680 127 680 direction 1 0
+glyph 19 "e" font 0 size 10 space 5 whitespace 0 quad 127 678 132 678 132 688 127 688 baseline 127 680 132 680 direction 1 0
+glyph 20 "O" font 0 size 10 space 5 whitespace 0 quad 72 658 77 658 77 668 72 668 baseline 72 660 77 660 direction 1 0
+glyph 21 "t" font 0 size 10 space 5 whitespace 0 quad 77 658 82 658 82 668 77 668 baseline 77 660 82 660 direction 1 0
+glyph 22 "h" font 0 size 10 space 5 whitespace 0 quad 82 658 87 658 87 668 82 668 baseline 82 660 87 660 direction 1 0
+glyph 23 "e" font 0 size 10 space 5 whitespace 0 quad 87 658 92 658 92 668 87 668 baseline 87 660 92 660 direction 1 0
+glyph 24 "r" font 0 size 10 space 5 whitespace 0 quad 92 658 97 658 97 668 92 668 baseline 92 660 97 660 direction 1 0
+glyph 25 "H" font 0 size 10 space 5 whitespace 0 quad 72.4 678.1 77.4 678.1 77.4 688.1 72.4 688.1 baseline 72.4 680.1 77.4 680.1 direction 1 0
+glyph 26 "e" font 0 size 10 space 5 whitespace 0 quad 77.4 678.1 82.4 678.1 82.4 688.1 77.4 688.1 baseline 77.4 680.1 82.4 680.1 direction 1 0
+glyph 27 "a" font 0 size 10 space 5 whitespace 0 quad 82.4 678.1 87.4 678.1 87.4 688.1 82.4 688.1 baseline 82.4 680.1 87.4 680.1 direction 1 0
+glyph 28 "d" font 0 size 10 space 5 whitespace 0 quad 87.4 678.1 92.4 678.1 92.4 688.1 87.4 688.1 baseline 87.4 680.1 92.4 680.1 direction 1 0
+glyph 29 "i" font 0 size 10 space 5 whitespace 0 quad 92.4 678.1 97.4 678.1 97.4 688.1 92.4 688.1 baseline 92.4 680.1 97.4 680.1 direction 1 0
+glyph 30 "n" font 0 size 10 space 5 whitespace 0 quad 97.4 678.1 102.4 678.1 102.4 688.1 97.4 688.1 baseline 97.4 680.1 102.4 680.1 direction 1 0
+glyph 31 "g" font 0 size 10 space 5 whitespace 0 quad 102.4 678.1 107.4 678.1 107.4 688.1 102.4 688.1 baseline 102.4 680.1 107.4 680.1 direction 1 0
+glyph 32 " " font 0 size 10 space 5 whitespace 1 quad 107.4 678.1 112.4 678.1 112.4 688.1 107.4 688.1 baseline 107.4 680.1 112.4 680.1 direction 1 0
+glyph 33 "l" font 0 size 10 space 5 whitespace 0 quad 112.4 678.1 117.4 678.1 117.4 688.1 112.4 688.1 baseline 112.4 680.1 117.4 680.1 direction 1 0
+glyph 34 "i" font 0 size 10 space 5 whitespace 0 quad 117.4 678.1 122.4 678.1 122.4 688.1 117.4 688.1 baseline 117.4 680.1 122.4 680.1 direction 1 0
+glyph 35 "n" font 0 size 10 space 5 whitespace 0 quad 122.4 678.1 127.4 678.1 127.4 688.1 122.4 688.1 baseline 122.4 680.1 127.4 680.1 direction 1 0
+glyph 36 "e" font 0 size 10 space 5 whitespace 0 quad 127.4 678.1 132.4 678.1 132.4 688.1 127.4 688.1 baseline 127.4 680.1 132.4 680.1 direction 1 0
+glyph 37 "W" font 0 size 10 space 5 whitespace 0 quad 79.9 638 84.9 638 84.9 648 79.9 648 baseline 79.9 640 84.9 640 direction 1 0
+glyph 38 "W" font 0 size 10 space 5 whitespace 0 quad 80.1 638 85.1 638 85.1 648 80.1 648 baseline 80.1 640 85.1 640 direction 1 0
+glyph 39 "Q" font 0 size 10 space 5 whitespace 0 quad 100 613.9 105 613.9 105 623.9 100 623.9 baseline 100 615.9 105 615.9 direction 1 0
+glyph 40 "Q" font 0 size 10 space 5 whitespace 0 quad 100.1 614.1 105.1 614.1 105.1 624.1 100.1 624.1 baseline 100.1 616.1 105.1 616.1 direction 1 0
+glyph 41 "Z" font 0 size 10 space 5 whitespace 0 quad 72 598 77 598 77 608 72 608 baseline 72 600 77 600 direction 1 0
+glyph 42 "Z" font 0 size 10 space 5 whitespace 0 quad 74.5 598 79.5 598 79.5 608 74.5 608 baseline 74.5 600 79.5 600 direction 1 0
+glyph 43 "A" font 0 size 10 space 5 whitespace 0 quad 72 578 77 578 77 588 72 588 baseline 72 580 77 580 direction 1 0
+glyph 44 "B" font 0 size 10 space 5 whitespace 0 quad 72 578 77 578 77 588 72 588 baseline 72 580 77 580 direction 1 0
+glyph 45 "M" font 0 size 40 space 20 whitespace 0 quad 100 492 120 492 120 532 100 532 baseline 100 500 120 500 direction 1 0
+glyph 46 "M" font 0 size 40 space 20 whitespace 0 quad 107 498 127 498 127 538 107 538 baseline 107 506 127 506 direction 1 0
+glyph 47 "R" font 0 size 10 space 5 whitespace 0 quad 302 300 302 305 292 305 292 300 baseline 300 300 300 305 direction 0 1
+glyph 48 "o" font 0 size 10 space 5 whitespace 0 quad 302 305 302 310 292 310 292 305 baseline 300 305 300 310 direction 0 1
+glyph 49 "t" font 0 size 10 space 5 whitespace 0 quad 302 310 302 315 292 315 292 310 baseline 300 310 300 315 direction 0 1
+glyph 50 "R" font 0 size 10 space 5 whitespace 0 quad 302.2 300.1 302.2 305.1 292.2 305.1 292.2 300.1 baseline 300.2 300.1 300.2 305.1 direction 0 1
+glyph 51 "o" font 0 size 10 space 5 whitespace 0 quad 302.2 305.1 302.2 310.1 292.2 310.1 292.2 305.1 baseline 300.2 305.1 300.2 310.1 direction 0 1
+glyph 52 "t" font 0 size 10 space 5 whitespace 0 quad 302.2 310.1 302.2 315.1 292.2 315.1 292.2 310.1 baseline 300.2 310.1 300.2 315.1 direction 0 1
+glyph 53 "a" font 0 size 10 space 5 whitespace 0 quad 72 418 77 418 77 428 72 428 baseline 72 420 77 420 direction 1 0
+glyph 54 " " font 0 size 10 space 5 whitespace 1 quad 77 418 82 418 82 428 77 428 baseline 77 420 82 420 direction 1 0
+glyph 55 "b" font 0 size 10 space 5 whitespace 0 quad 82 418 87 418 87 428 82 428 baseline 82 420 87 420 direction 1 0
+glyph 56 "a" font 0 size 10 space 5 whitespace 0 quad 72 418 77 418 77 428 72 428 baseline 72 420 77 420 direction 1 0
+glyph 57 " " font 0 size 10 space 5 whitespace 1 quad 77 418 82 418 82 428 77 428 baseline 77 420 82 420 direction 1 0
+glyph 58 "b" font 0 size 10 space 5 whitespace 0 quad 82 418 87 418 87 428 82 428 baseline 82 420 87 420 direction 1 0

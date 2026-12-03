@@ -1,0 +1,78 @@
+query "\x005CS+" regex, context 3
+hit page 1 at 0 length 5 text "Hello" context "Hello AB\x2026"
+  rect 100 697.516 127.336 708.616
+  quad 100 697.516 127.336 697.516 127.336 708.616 100 708.616
+hit page 1 at 6 length 2 text "AB" context "\x2026lo AB It\x2026"
+  rect 72 678 82 688
+  quad 72 678 82 678 82 688 72 688
+hit page 1 at 9 length 4 text "It\x2019s" context "\x2026AB It\x2019s L'\x2026"
+  rect 72 658 92 668
+  quad 72 658 92 658 92 668 72 668
+hit page 1 at 14 length 7 text "L'\x00E9cole" context "\x2026\x2019s L'\x00E9cole \x20AC"
+  rect 72 638 107 648
+  quad 72 638 107 638 107 648 72 648
+hit page 1 at 22 length 1 text "\x20AC" context "\x2026le \x20AC"
+  rect 112 638 117 648
+  quad 112 638 117 638 117 648 112 648
+hit page 2 at 0 length 5 text "final" context "final ok"
+  rect 72 698 92 708
+  quad 72 698 92 698 92 708 72 708
+hit page 2 at 6 length 2 text "ok" context "\x2026al ok"
+  rect 72 678 82 688
+  quad 72 678 82 678 82 688 72 688
+hit page 3 at 0 length 5 text "Still" context "Still he\x2026"
+  rect 72 697.5 97 707.5
+  quad 72 697.5 97 697.5 97 707.5 72 707.5
+hit page 3 at 6 length 4 text "here" context "\x2026ll here"
+  rect 102 697.5 122 707.5
+  quad 102 697.5 122 697.5 122 707.5 102 707.5
+query "e" ignoring diacritics
+hit page 1 at 1 length 1 text "e" context "Hello AB It\x2019s L'\x00E9cole \x20AC"
+  rect 108.664 697.516 115.336 708.616
+  quad 108.664 697.516 115.336 697.516 115.336 708.616 108.664 708.616
+hit page 1 at 16 length 1 text "\x00E9" context "Hello AB It\x2019s L'\x00E9cole \x20AC"
+  rect 82 638 87 648
+  quad 82 638 87 638 87 648 82 648
+hit page 1 at 20 length 1 text "e" context "Hello AB It\x2019s L'\x00E9cole \x20AC"
+  rect 102 638 107 648
+  quad 102 638 107 638 107 648 102 648
+hit page 3 at 7 length 1 text "e" context "Still here"
+  rect 107 697.5 112 707.5
+  quad 107 697.5 112 697.5 112 707.5 107 707.5
+hit page 3 at 9 length 1 text "e" context "Still here"
+  rect 117 697.5 122 707.5
+  quad 117 697.5 122 697.5 122 707.5 117 707.5
+query "i" default
+hit page 1 at 9 length 1 text "I" context "Hello AB It\x2019s L'\x00E9cole \x20AC"
+  rect 72 658 77 668
+  quad 72 658 77 658 77 668 72 668
+hit page 2 at 1 length 1 text "i" context "final ok"
+  rect 72 698 77 708
+  quad 72 698 77 698 77 708 72 708
+hit page 3 at 2 length 1 text "i" context "Still here"
+  rect 82 697.5 87 707.5
+  quad 82 697.5 87 697.5 87 707.5 82 707.5
+query "Hello AB" across lines
+hit page 1 at 0 length 8 text "Hello\x000AAB" context "Hello AB It\x2019s L'\x00E9cole \x20AC"
+  rect 100 697.516 127.336 708.616
+  rect 72 678 82 688
+  quad 100 697.516 127.336 697.516 127.336 708.616 100 708.616
+  quad 72 678 82 678 82 688 72 688
+query "AB It\x2019s" across lines
+hit page 1 at 6 length 7 text "AB\x000AIt\x2019s" context "Hello AB It\x2019s L'\x00E9cole \x20AC"
+  rect 72 678 82 688
+  rect 72 658 92 668
+  quad 72 678 82 678 82 688 72 688
+  quad 72 658 92 658 92 668 72 668
+query "It\x2019s L'\x00E9cole" across lines
+hit page 1 at 9 length 12 text "It\x2019s\x000AL'\x00E9cole" context "Hello AB It\x2019s L'\x00E9cole \x20AC"
+  rect 72 658 92 668
+  rect 72 638 107 648
+  quad 72 658 92 658 92 668 72 668
+  quad 72 638 107 638 107 648 72 648
+query "final ok" across lines
+hit page 2 at 0 length 8 text "final\x000Aok" context "final ok"
+  rect 72 698 92 708
+  rect 72 678 82 688
+  quad 72 698 92 698 92 708 72 708
+  quad 72 678 82 678 82 688 72 688

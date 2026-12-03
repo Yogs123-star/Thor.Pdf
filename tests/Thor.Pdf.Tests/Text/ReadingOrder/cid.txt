@@ -1,0 +1,17 @@
+page 1
+text "HI J\xFB01\x00E9\xD83D\xDE00\x000AHIJ"
+map 0 1 2 3 4 5 6 6 -1 7 8 9
+glyph-order 0 1 2 3 4 5 6 7 8 9
+glyph-lines 0 0 0 0 0 0 0 1 1 1
+line 0 start 0 box 72 699 115.5 709 text "HI J\xFB01\x00E9\xD83D\xDE00"
+  glyph 0 "H" box 72 699 79 709
+  glyph 1 "I" box 79 699 86 709
+  glyph 2 " " box 86 699 88.5 709
+  glyph 3 "J" box 88.5 699 95.5 709
+  glyph 4 "\xFB01" box 95.5 699 101.5 709
+  glyph 5 "\x00E9" box 101.5 699 108.5 709
+  glyph 6 "\xD83D\xDE00" box 108.5 699 115.5 709
+line 1 start 9 box 72 679 93.8 689 text "HIJ"
+  glyph 7 "H" box 72 679 79 689
+  glyph 8 "I" box 80.2 679 87.2 689
+  glyph 9 "J" box 86.8 679 93.8 689

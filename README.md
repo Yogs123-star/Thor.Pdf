@@ -1,0 +1,206 @@
+# Thor.Pdf
+
+Thor.Pdf is an MIT-licensed PDF library for .NET 10. It reads PDF files, extracts text in reading order with the
+position of every character and searches it. It also creates and edits documents: pages, drawing, text, images and
+tables, form filling and creation, digital signatures, true redaction, PDF/A-2b, and HTML to PDF conversion. It has
+no dependency beyond .NET and is compatible with Native AOT and trimming.
+
+It is written from the PDF specification (ISO 32000-1). It contains no code from iText or PDFsharp. See
+[docs/PROVENANCE.md](docs/PROVENANCE.md).
+
+> **Status: preview.** The API can still change between versions. Read the known limits below before relying on a
+> feature.
+
+## Installation
+
+```
+dotnet add package Thor.Pdf --prerelease
+```
+
+Thor.Pdf targets `net10.0`.
+
+## Quick start: read and search
+
+```csharp
+using Thor.Pdf.Document;
+using Thor.Pdf.Search;
+
+using var document = PdfDocument.Open("invoice.pdf");
+
+foreach (var hit in document.Search("total due", new PdfSearchOptions { IgnoreDiacritics = true }))
+{
+    Console.WriteLine($"Page {hit.PageNumber}: {hit.Context}");
+    foreach (var area in hit.Rectangles)
+    {
+        // PDF user space: points, origin at the bottom-left of the page.
+        Console.WriteLine($"  highlight {area.Left:F1},{area.Bottom:F1} to {area.Right:F1},{area.Top:F1}");
+    }
+}
+
+string text = document.Pages[0].ExtractText();
+```
+
+To draw highlights over a rendered page, convert each rectangle with `PdfPage.ToDisplayRectangle`. It returns
+coordinates from the top-left of the visible page, with the page rotation applied.
+
+## Quick start: create a document
+
+```csharp
+using Thor.Pdf.Document;
+using Thor.Pdf.Drawing;
+
+using var document = PdfDocument.Create();
+int page = document.AddBlankPage(595, 842); // A4, in points
+
+using (var canvas = document.DrawOnPage(page))
+{
+    canvas.DrawText("Hello", PdfStandardFont.HelveticaBold, 24, 72, 760);
+    canvas.DrawParagraph("A paragraph broken into lines to fit the width given.",
+        PdfStandardFont.TimesRoman, 12, x: 72, top: 730, width: 451);
+    canvas.SetFillColor(PdfColor.Rgb(0.2, 0.4, 0.8)).Rectangle(72, 600, 200, 80).Fill();
+    canvas.DrawImage(PdfImage.FromFile("logo.png"), 300, 600, 120, 80);
+}
+
+document.Save("hello.pdf");
+```
+
+`PdfEmbeddedFont.FromFile` loads a TrueType or OpenType font, embedded as a subset, for text the 14 standard fonts
+cannot show. `DrawTable` lays out simple tables.
+
+## What else it writes
+
+| Feature | Entry point |
+| --- | --- |
+| Edit pages of an existing file | `AddPage`, `InsertPage`, `RemovePage`, `MovePage`, `SetPageRotation`, `DrawOnPage` |
+| Save | `Save(path or stream, PdfSaveOptions)`: whole file, or an incremental update (`Incremental = true`); object streams (`UseObjectStreams = true`) |
+| Metadata | `document.Info`, `GetXmpMetadata`, `SetXmpMetadata` |
+| Fill forms | `document.Form.Find("name")?.SetValue("...")`, `SetChecked`, `Form.Flatten()` |
+| Create form fields | `Form.AddTextField`, `AddCheckBox`, `AddRadioGroup`, `AddComboBox`, `AddListBox`, `AddSignatureField` |
+| Sign | `document.Sign(stream, certificate, PdfSignatureOptions)`: detached CMS, SHA-256, RSA or ECDSA |
+| Check signatures | `document.Signatures`: status, certificate, whether each covers the whole file |
+| Redact | `document.Redact(pageIndex, areas)`: the content under the areas is removed from the file, not just covered |
+| PDF/A-2b | `PdfDocument.Create(PdfConformance.PdfA2b)`: XMP identification, sRGB output intent, embedded fonts enforced |
+| HTML to PDF | `HtmlConverter.Convert(html, HtmlConversionOptions)` or `ConvertFile(path)`: CSS, tables, lists, images, links, bookmarks, `@font-face`, `@page` |
+| Output size | `DrawingDecimals` (decimals kept in drawn numbers) and `CompressionLevel` (Flate level, `Optimal` by default) |
+
+Redaction areas use the same coordinates as `PdfSearchHit.Rectangles`, so a search can feed a redaction directly.
+
+## Native AOT
+
+The library is marked `IsAotCompatible`: the trim, AOT and single-file analyzers run on every build and their
+warnings fail it. Font data and CMaps are compiled into the assembly by a source generator, so nothing is parsed by
+reflection at runtime. `tests/Thor.Pdf.AotSmoke` is a small program that CI publishes trimmed and runs: it writes,
+draws, reads and converts HTML.
+
+## Reading pages in parallel
+
+A `PdfDocument` is thread-safe. To extract pages on every core, take an array of the pages first:
+
+```csharp
+PdfPage[] pages = document.Pages.ToArray();
+var texts = new string[pages.Length];
+Parallel.For(0, pages.Length, i => texts[i] = pages[i].ExtractText());
+```
+
+Pages are found on demand, so `Pages` itself is a lazy list. Given to `Parallel.ForEach`, its pages are taken one at
+a time from a shared enumerator, which was up to 30 % slower on a document of 2,000 small pages. `ToArray` finds
+every page, even when the page tree declares a wrong count: size anything by the array, not by an earlier
+`Pages.Count`.
+
+## What the search handles
+
+| Situation | Behavior |
+| --- | --- |
+| Case | Ignored by default; `CaseSensitive = true` to match it |
+| Accents | `IgnoreDiacritics = true` makes "ecole" match "école" |
+| Ligatures such as "ﬁ" | Always matched by their letters |
+| Typographic apostrophes and dashes | Always matched by their plain forms |
+| Phrases across a line break | Matched by default; `MatchAcrossLines = false` to prevent it |
+| Words hyphenated at the end of a line | Matched by default, with one rectangle per line |
+| Whole words | `WholeWord = true` |
+| Regular expressions | `UseRegex = true`, with a timeout (`RegexTimeout`, 2 seconds by default) |
+| Rotated text | Matched; `Quads` follow the text direction |
+| Fake bold, text drawn twice | Read once |
+| Large documents | Searched page by page as the results are enumerated; `SearchAsync` reads pages on the thread pool and can be cancelled |
+
+## What the reader supports
+
+- Classic cross-reference tables, cross-reference streams, object streams and incremental updates.
+- Damaged files: the cross-reference data is rebuilt by scanning the file (`PdfDocument.WasRepaired`).
+- Filters: Flate (with PNG and TIFF predictors), LZW, ASCIIHex, ASCII85, RunLength.
+- Fonts: Type 1, TrueType, Type 3 and Type 0 (CID) fonts; Standard, WinAnsi and MacRoman encodings; `/Differences`;
+  ToUnicode CMaps; embedded CMaps and their `usecmap`; the 59 predefined CJK CMaps of ISO 32000-1 (Japanese, Chinese,
+  Korean: Shift-JIS, EUC, GBK, Big5, UHC, UCS-2, UTF-16…), with the text of their CIDs when a font has no ToUnicode
+  (Adobe's data, compressed in the assembly, read once per process on first use: about 20 to 80 ms and 1 to 2.5 MB
+  per character collection); built-in encodings of embedded Type 1 fonts; metrics of the 14 standard fonts;
+  the glyph names of ZapfDingbats (ticked check boxes read as ✔); for Type 0 TrueType fonts without ToUnicode, the
+  Unicode cmap of the embedded font.
+- Content: text state operators, form XObjects, inline images, `/ActualText`.
+- Columns: lines a gutter splits are read column by column when the file draws each column as a flow of its own (as
+  TeX and word processors do) and each side holds at least three lines of text. Tables, drawn row by row, and labels
+  facing short values keep being read line by line across the page.
+- Annotations and form fields: the normal appearance (`/AP /N`) of each visible annotation is read with the page text,
+  placed in its rectangle, so extraction and search see filled fields, FreeText notes and stamps. Annotations flagged
+  Hidden or NoView are skipped. Appearances count against the limits of their page. A field filled over printed
+  text, such as a comb field over dot leaders, is read as a line of its own after that text.
+- Limits against hostile files, set in `PdfOpenOptions`: decoded size per stream and per page, operators and glyphs
+  per page, form XObject depth. Nesting, reference chains and the q/Q stack are bounded too. A page that breaks a
+  limit raises `PdfLimitExceededException`; `PdfSearchOptions.OnPageError` lets a search skip it and go on.
+- `PdfOpenOptions.CachePageText = false` keeps memory flat when searching very large documents once.
+- Encrypted documents of the standard security handler: RC4 40 and 128 bits, AES-128 and AES-256 (revisions 2 to 6).
+  The empty user password is tried first; give the user or owner password in `PdfOpenOptions.Password` otherwise.
+  A wrong or missing password raises `PdfEncryptedDocumentException`. `PdfDocument.Permissions` reports what the
+  author allows (printing, copying, changes…); Thor.Pdf does not enforce it, each application decides.
+
+## Not supported yet when reading
+
+- Documents encrypted with certificates (public-key security handler) raise `PdfEncryptedDocumentException`.
+- CMaps outside ISO 32000-1, Table 118 (UTF-32, JIS 2004, Adobe-KR…) are read as 2-byte codes; about a hundred
+  Japan1 CIDs (JIS 2004 forms) and the CIDs Adobe gives no Unicode value have no text without ToUnicode.
+- Fonts without a ToUnicode CMap give U+FFFD for glyphs they cannot name: simple fonts whose glyph names are not
+  standard, and Type 0 fonts whose embedded font has no Unicode cmap or is a CFF font.
+- Annotations without an appearance stream are not read, nor fields whose viewer must build it (`/NeedAppearances`);
+  annotation metadata (`/Contents`, field names and values) has no API of its own.
+- Columns that a file draws in another order than column by column, or whose lines never share a baseline across
+  the gutter, are read line by line across; at most 16 gutters are split per page and writing direction. A table drawn
+  column by column whose cells average 15 characters or more is read column by column, and right-to-left columns are
+  read left column first.
+
+## Known limits of writing
+
+- Drawing: Device colour spaces only (no ICC, patterns or shadings, blend modes or soft masks); no text shaping
+  (GSUB/GPOS), so Arabic, Indic scripts and OpenType ligatures are not laid out; no kerning; CFF fonts with CIDs are
+  refused; no automatic pagination in `DrawParagraph` and `DrawTable`.
+- Images: JPEG and PNG; PNG gamma, ICC profiles and EXIF orientation are ignored.
+- Forms: one value for multi-select list boxes; no JavaScript actions (formatting, calculation, validation); XFA is
+  ignored and removed when flattening; no push buttons; created fields have no dotted (hierarchical) names.
+- Signatures: no visible appearance, no RFC 3161 time stamp, certificate chain, revocation data (LTV) or
+  certification signature; sign before any encryption. RSA-PSS and DSA signatures are reported as unsupported.
+- Redaction: the structure tree, bookmarks, metadata and embedded font programs are left untouched, so a font subset
+  can still hold the glyphs of removed text; JPEG and inline images under an area are removed whole.
+- PDF/A: PDF/A-2b only (not 2u, 2a, 1 or 3); an existing PDF is not converted, and the conformance of an opened file
+  is not read.
+- HTML: no floats, positioning, `min-`/`max-` sizes, pseudo-classes, attribute selectors, `var()`, SVG or WebP
+  images; table headers are not repeated on each page; no synthetic bold or italic; WOFF2 and `.ttc` collections are
+  not read; colours with alpha are painted opaque.
+
+## Build and test
+
+```
+dotnet build Thor.Pdf.slnx
+dotnet test tests/Thor.Pdf.Tests/Thor.Pdf.Tests.csproj
+dotnet run -c Release --project benchmarks/Thor.Pdf.Benchmarks
+```
+
+The real-world test files are rebuilt with `scripts/build_fixtures.py`, which needs pdfLaTeX and Microsoft Edge.
+
+`src/Thor.Pdf.Generators` is a source generator that runs during the build. It compiles the glyph list and the
+standard font metrics in `src/Thor.Pdf/Resources` into binary tables inside `Thor.Pdf.dll`, so nothing is parsed at
+runtime. It targets netstandard2.0, as Roslyn requires, and is not part of the NuGet package. To regenerate
+`standard14.txt` from the Adobe AFM files, run `scripts/gen_metrics.py`.
+
+## License
+
+MIT. Embedded data files keep their own permissive terms: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Not affiliated with the Thor.Core package.

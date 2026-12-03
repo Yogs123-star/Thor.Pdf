@@ -1,0 +1,36 @@
+% Source of latex-columns.pdf, a test fixture of Thor.Pdf. Rebuild with scripts/build_fixtures.py.
+% A page in two columns under a title across the page; the first column holds a table, which must stay read row by
+% row. pdfTeX draws the whole left column, then the right one, and each table row in turn.
+\documentclass[11pt,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2cm]{geometry}
+\pagestyle{empty}
+\begin{document}
+\twocolumn[{\section*{Lire une page en deux colonnes}}]
+\mbox{Première colonne.} Les articles scientifiques sont souvent composés sur deux colonnes, ce qui raccourcit
+les lignes et rend la lecture plus confortable. Un extracteur qui lit la page ligne par ligne, d'un bord à l'autre,
+mélange alors les deux colonnes et rend le texte illisible ; la recherche peut même trouver des phrases qui
+n'existent nulle part, à cheval sur la gouttière.
+
+Le tableau suivant, lui, doit être lu ligne par ligne :
+
+\medskip
+\begin{tabular}{lrr}
+Ville & Jours & Prix \\
+Paris & 12 & 3,50 \\
+Lyon & 8 & 2,75 \\
+Nantes & 5 & 1,90 \\
+\end{tabular}
+
+\medskip
+Une colonne se termine où son texte s'arrête, même plus haut que sa voisine.
+\mbox{Fin de la première colonne.}
+
+\newpage
+\mbox{Seconde colonne.} Elle commence en haut de la page, à droite de la gouttière, et se lit après la première.
+Les logiciels de composition dessinent d'abord une colonne entière, puis la suivante : c'est ce qui permet de les
+reconnaître sans se tromper sur les tableaux, que l'on dessine ligne par ligne. Les titres qui traversent la page
+restent au-dessus des deux colonnes, et se lisent en premier. \mbox{Fin de la seconde colonne.}
+\end{document}

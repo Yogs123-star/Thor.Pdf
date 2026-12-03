@@ -1,0 +1,38 @@
+page 1
+text "Ab C\x000AbA\x000AC\x000Asotathmhierrd"
+map 0 1 -1 2 -1 3 4 -1 5 -1 6 7 8 9 10 11 12 13 14 15 16 17 18
+glyph-order 0 1 2 3 4 5 6 10 15 7 11 16 8 12 17 9 18 14 19
+glyph-lines 0 0 0 1 1 2 3 3 3 3 3 3 3 3 3 3 3 3 3
+line 0 start 0 box 72 292.5 110 316 text "Ab C"
+  glyph 0 "A" box 72 296 82 316
+  glyph 1 "b" box 72 299.6 73 301.6
+  glyph 2 "C" box 100 292.5 110 312.5
+line 1 start 5 box 72 246 82 266 text "bA"
+  glyph 3 "b" box 72 249.6 73 251.6
+  glyph 4 "A" box 72 246 82 266
+line 2 start 8 box 100 242.5 110 262.5 text "C"
+  glyph 5 "C" box 100 242.5 110 262.5
+line 3 start 10 box 72 198 97 208 text "sotathmhierrd"
+  glyph 6 "s" box 72 198 77 208
+  glyph 10 "o" box 72 198 77 208
+  glyph 15 "t" box 72 198 77 208
+  glyph 7 "a" box 77 198 82 208
+  glyph 11 "t" box 77 198 82 208
+  glyph 16 "h" box 77 198 82 208
+  glyph 8 "m" box 82 198 87 208
+  glyph 12 "h" box 82 198 87 208
+  glyph 17 "i" box 82 198 87 208
+  glyph 9 "e" box 87 198 92 208
+  glyph 18 "r" box 87 198 92 208
+  glyph 14 "r" box 92 198 97 208
+  glyph 19 "d" box 92 198 97 208
+page 2
+text ""
+map 
+glyph-order 
+glyph-lines 
+page 3
+text ""
+map 
+glyph-order 
+glyph-lines 

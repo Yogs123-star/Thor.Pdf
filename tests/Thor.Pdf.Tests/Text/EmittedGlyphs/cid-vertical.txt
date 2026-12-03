@@ -1,0 +1,6 @@
+page 1 fonts "TestCID"
+glyph 0 "A" font 0 size 10 space 2.5 whitespace 0 quad 295 690 305 690 305 700 295 700 baseline 300 700 300 690 direction 0 -1
+glyph 1 "B" font 0 size 10 space 2.5 whitespace 0 quad 295 680 305 680 305 690 295 690 baseline 300 690 300 680 direction 0 -1
+glyph 2 "C" font 0 size 10 space 2.5 whitespace 0 quad 295 670 305 670 305 680 295 680 baseline 300 680 300 670 direction 0 -1
+glyph 3 "C" font 0 size 10 space 2.5 whitespace 0 quad 275 690 285 690 285 700 275 700 baseline 280 700 280 690 direction 0 -1
+glyph 4 "A" font 0 size 10 space 2.5 whitespace 0 quad 275 680 285 680 285 690 275 690 baseline 280 690 280 680 direction 0 -1

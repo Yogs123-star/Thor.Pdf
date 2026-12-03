@@ -1,0 +1,11 @@
+page 1
+glyph 0 "H" font "TestCID" size 10 whitespace 0 quad 72 699 79 699 79 709 72 709
+glyph 1 "I" font "TestCID" size 10 whitespace 0 quad 79 699 86 699 86 709 79 709
+glyph 2 " " font "TestCID" size 10 whitespace 1 quad 86 699 88.5 699 88.5 709 86 709
+glyph 3 "J" font "TestCID" size 10 whitespace 0 quad 88.5 699 95.5 699 95.5 709 88.5 709
+glyph 4 "\xFB01" font "TestCID" size 10 whitespace 0 quad 95.5 699 101.5 699 101.5 709 95.5 709
+glyph 5 "\x00E9" font "TestCID" size 10 whitespace 0 quad 101.5 699 108.5 699 108.5 709 101.5 709
+glyph 6 "\xD83D\xDE00" font "TestCID" size 10 whitespace 0 quad 108.5 699 115.5 699 115.5 709 108.5 709
+glyph 7 "H" font "TestCID" size 10 whitespace 0 quad 72 679 79 679 79 689 72 689
+glyph 8 "I" font "TestCID" size 10 whitespace 0 quad 80.2 679 87.2 679 87.2 689 80.2 689
+glyph 9 "J" font "TestCID" size 10 whitespace 0 quad 86.8 679 93.8 679 93.8 689 86.8 689
