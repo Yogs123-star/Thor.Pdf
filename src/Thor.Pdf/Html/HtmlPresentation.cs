@@ -17,13 +17,12 @@ internal static class HtmlPresentation
     private static readonly CssDeclaration[] CellBorder =
         [.. CssProperties.Expand("border", "1px inset gray")!.Select(longhand => new CssDeclaration(longhand.Property, longhand.Value, Important: false))];
 
-    /// <summary>The declarations the attributes of <paramref name="element"/> imply; empty when there are none.</summary>
-    public static List<CssDeclaration> Hints(HtmlElement element)
+    /// <summary>Adds to <paramref name="hints"/> the declarations the attributes of <paramref name="element"/> imply.</summary>
+    public static void Hints(HtmlElement element, List<CssDeclaration> hints)
     {
-        var hints = new List<CssDeclaration>();
         if (element.Attributes.Count == 0 && element.Name is not ("td" or "th"))
         {
-            return hints;
+            return;
         }
 
         void Add(string property, string value)
@@ -112,8 +111,6 @@ internal static class HtmlPresentation
                 Add("padding", Px(padding));
             }
         }
-
-        return hints;
     }
 
     private static string Px(double value) => value.ToString(CultureInfo.InvariantCulture) + "px";
@@ -180,7 +177,7 @@ internal static class HtmlPresentation
     /// <summary>A length as the dimension rules read it (HTML, 2.3.4.4): pixels, or a percentage when <c>%</c> follows.</summary>
     private static string? Dimension(HtmlElement element, string attribute, bool positive)
     {
-        var value = (element.GetAttribute(attribute) ?? string.Empty).TrimStart(' ', '\t', '\n', '\r', '\f');
+        var value = element.GetAttribute(attribute).AsSpan().TrimStart(" \t\n\r\f");
         var end = 0;
         while (end < value.Length && (char.IsAsciiDigit(value[end]) || (value[end] == '.' && !value[..end].Contains('.'))))
         {

@@ -74,6 +74,9 @@ internal sealed class HtmlStyles
 
     private static readonly List<CssRule> UserAgentRules = CssParser.ParseStyleSheet(UserAgentSheet);
 
+    // The computed width of a border whose style is none or hidden, boxed once (computed values are never changed).
+    private static readonly object ZeroWidth = 0.0;
+
     // [hidden], dialog:not([open]), the content of a closed details and :link, which the selectors read here cannot write; both weigh as one attribute selector would.
     private static readonly List<CssDeclaration> HiddenDeclarations = CssParser.ParseDeclarations("display: none");
     private static readonly List<CssDeclaration> LinkDeclarations =
@@ -112,8 +115,10 @@ internal sealed class HtmlStyles
                 : url => resources.ReadStyleSheet(url, directory) is { } sheet ? Sheet(sheet.Text, sheet.Directory, depth + 1) : null,
                 directory);
 
+        var elementCount = 1;
         foreach (var element in document.Root.Descendants())
         {
+            elementCount++;
             if (!IsCss(element.GetAttribute("type")) || !CssParser.AppliesToPrint(element.GetAttribute("media") ?? string.Empty))
             {
                 continue;
@@ -130,9 +135,10 @@ internal sealed class HtmlStyles
             }
         }
 
-        var styles = new Dictionary<HtmlElement, CssComputedStyle>();
+        var styles = new Dictionary<HtmlElement, CssComputedStyle>(elementCount);
         var rootFontSize = MediumFontSize;
         var cascade = new Cascade();
+        var hints = new List<CssDeclaration>(); // filled again for each element: Apply reads it and keeps nothing
         foreach (var element in document.Root.Descendants().Prepend(document.Root))
         {
             cascade.Reset();
@@ -150,7 +156,9 @@ internal sealed class HtmlStyles
                 cascade.Apply(LinkDeclarations, Origin.UserAgent, (1 << 10) | 1, int.MaxValue);
             }
 
-            if (HtmlPresentation.Hints(element) is { Count: > 0 } hints)
+            hints.Clear();
+            HtmlPresentation.Hints(element, hints);
+            if (hints.Count > 0)
             {
                 cascade.Apply(hints, Origin.Author, 0, int.MinValue);
             }
@@ -251,7 +259,12 @@ internal sealed class HtmlStyles
                 };
             case >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftWidth:
                 var style = values[(int)(property - CssProperty.BorderTopWidth + CssProperty.BorderTopStyle)];
-                return style is "none" or "hidden" ? 0.0 : specified switch
+                if (style is "none" or "hidden")
+                {
+                    return ZeroWidth; // most elements have no border: four boxes each, shared instead
+                }
+
+                return specified switch
                 {
                     "thin" => 0.75,
                     "medium" => 2.25,
@@ -378,8 +391,10 @@ internal sealed class HtmlStyles
             foreach (var rule in rules)
             {
                 var order = _ruleOrder++;
-                foreach (var selector in rule.Selectors)
+                // Indexed: a foreach over the interface would box an enumerator per rule, every user agent rule each time.
+                for (var i = 0; i < rule.Selectors.Count; i++)
                 {
+                    var selector = rule.Selectors[i];
                     var entry = new Entry(selector, rule, order, author ? Origin.Author : Origin.UserAgent);
                     var subject = selector.Subject;
                     var list = subject.Ids.Length > 0 ? Bucket(_byId, subject.Ids[0])

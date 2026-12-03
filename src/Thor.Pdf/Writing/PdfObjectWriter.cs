@@ -17,7 +17,7 @@ internal static class PdfObjectWriter
     public static byte[] ToBytes(PdfObject value, Func<ObjectId, PdfObject>? mapReference = null)
     {
         using var stream = new MemoryStream();
-        var output = new PdfOutput(stream);
+        using var output = new PdfOutput(stream);
         Write(output, value, mapReference ?? (id => new PdfReference(id)));
         output.Flush();
         return stream.ToArray();

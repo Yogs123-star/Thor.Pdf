@@ -28,6 +28,11 @@ internal sealed class HtmlTokenizer(string html)
     private readonly string _html = html.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Replace('\0', '�');
     private int _position;
     private string? _rawTextElement;
+
+    // The current tag's attributes and their names, cleared for each tag rather than allocated for it: a start tag's
+    // attributes are only valid until the next call to Next, and the tree builder copies them into the element.
+    private readonly List<HtmlAttribute> _attributes = [];
+    private readonly HashSet<string> _attributeNames = new(StringComparer.Ordinal);
     private bool _rawTextDecoded;
 
     /// <summary>The next token; <see cref="HtmlTokenKind.EndOfFile"/> once the input is consumed, and after.</summary>
@@ -169,8 +174,9 @@ internal sealed class HtmlTokenizer(string html)
         }
 
         var name = AsciiLower(_html[nameStart..position]);
-        var attributes = new List<HtmlAttribute>();
-        var attributeNames = new HashSet<string>(StringComparer.Ordinal);
+        var attributes = _attributes;
+        attributes.Clear();
+        _attributeNames.Clear();
         var selfClosing = false;
         while (true)
         {
@@ -205,7 +211,7 @@ internal sealed class HtmlTokenizer(string html)
                 continue;
             }
 
-            if (!Attribute(ref position, attributes, attributeNames))
+            if (!Attribute(ref position, attributes, _attributeNames))
             {
                 _position = _html.Length;
                 return null;
