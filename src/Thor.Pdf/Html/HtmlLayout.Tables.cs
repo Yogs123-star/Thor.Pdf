@@ -42,12 +42,13 @@ internal sealed partial class HtmlLayout
     }
 
     /// <summary>
-    /// The grid of a table: its captions, rows and cells, and how far the boxes on each side of each column and row
-    /// line reach into it: minus the spacing between separated borders, or the width of the border collapsed there.
+    /// The grid of a table: its captions, rows (the first <paramref name="HeaderRows"/> those of its header groups) and
+    /// cells, and how far the boxes on each side of each column and row line reach into it: minus the spacing between
+    /// separated borders, or the width of the border collapsed there.
     /// </summary>
     private sealed record TableGrid(
         List<HtmlElement> Captions, List<HtmlElement> Rows, List<TableCell> Cells, int ColumnCount,
-        double[] ColumnOverlaps, double[] RowOverlaps);
+        double[] ColumnOverlaps, double[] RowOverlaps, int HeaderRows);
 
     private TableGrid BuildGrid(HtmlElement table)
     {
@@ -159,7 +160,7 @@ internal sealed partial class HtmlLayout
             }
         }
 
-        return new TableGrid(captions, allRows, cells, columns, columnOverlaps, rowOverlaps);
+        return new TableGrid(captions, allRows, cells, columns, columnOverlaps, rowOverlaps, headers.Count);
     }
 
     private static int? Span(HtmlElement cell, string attribute) =>
@@ -264,7 +265,14 @@ internal sealed partial class HtmlLayout
         return widths;
     }
 
-    private void LayoutTable(TableGrid grid, double left, double width, TextLines lines, string? link)
+    /// <summary>
+    /// Lays out the rows of a table. A row that would cross into the next page starts that page instead, under a copy
+    /// of the table's header rows (CSS 2.1, 17.2: header groups repeat on each page); the first row that does so takes
+    /// with it the rows above it and <paramref name="kept"/>, the kept block (a heading) before the table, when they fit there.
+    /// </summary>
+    // shortcut: only rows of tables outside cells are kept whole; a row taller than a page is cut, with no header above
+    // its second part; footer groups are not repeated; a header taller than a quarter of the page is not repeated.
+    private void LayoutTable(TableGrid grid, double left, double width, TextLines lines, string? link, Snapshot? kept)
     {
         if (grid.Rows.Count == 0 || grid.ColumnCount == 0)
         {
@@ -280,53 +288,140 @@ internal sealed partial class HtmlLayout
         }
 
         ResolveMargins();
-        // shortcut: rows are not kept with a block before them, nor is a kept block holding them moved.
-        _keep = null;
+        _keep = null; // Cells do not move a kept block line by line: rows do, whole.
+        var keepRows = _cellDepth == 0;
+        // Without a kept block, the header rows go with the first body row: the table box, last opened, goes with them.
+        var first = kept ?? (keepRows && grid.HeaderRows > 0 ? TakeSnapshot() with { Open = _open.Count - 1 } : null);
+        var table = new TableRows(grid, x, lines, link, grid.Cells.ToLookup(cell => cell.Row), grid.Cells.ToLookup(cell => cell.LastRow));
         var rowTop = _y - grid.RowOverlaps[0];
-        var rowBottoms = new double[grid.Rows.Count];
-        var byRow = grid.Cells.ToLookup(cell => cell.Row);
-        var byLastRow = grid.Cells.ToLookup(cell => cell.LastRow);
+        var headerHeight = 0.0;
         for (var r = 0; r < grid.Rows.Count; r++)
         {
-            var rowStyle = _styles[grid.Rows[r]];
-            var rowBox = rowStyle.BackgroundColor is { } background ? new Box(rowStyle, x[0], x[^1] + grid.ColumnOverlaps[^1] - x[0], background) : null;
-            if (rowBox is not null)
+            if (keepRows && r > grid.HeaderRows && Repeats(headerHeight) && rowTop - (PageOf(rowTop) * _contentHeight) <= Epsilon)
             {
-                _boxes.Add(rowBox);
+                rowTop = RepeatHeader(table, rowTop); // The rows before ended with the page.
             }
 
-            var bottom = rowTop + (rowStyle.Height.Unit == CssUnit.Point ? rowStyle.Height.Value : 0);
-            foreach (var cell in byRow[r])
+            var start = keepRows ? TakeSnapshot() : null;
+            var bottom = LayoutRow(table, r, rowTop);
+            var pageStart = PageOf(rowTop) * _contentHeight;
+            if (start is not null && PageOf(bottom - (2 * Epsilon)) != PageOf(rowTop) && rowTop > pageStart + Epsilon)
             {
-                _y = rowTop;
-                _positiveMargin = _negativeMargin = 0;
-                cell.Start = (_texts.Count, _boxes.Count, _markers.Count);
-                var cellLeft = x[cell.Column];
-                var cellWidth = x[cell.Column + cell.Columns] + grid.ColumnOverlaps[cell.Column + cell.Columns] - cellLeft;
-                cell.Box = LayoutBlock(cell.Element, cell.Style, cellLeft, cellWidth, lines, link, cellWidth);
-                cell.End = (_texts.Count, _boxes.Count, _markers.Count);
+                var top = rowTop;
+                Rollback(start);
+                double? moved = null;
+                if (first is not null && r <= grid.HeaderRows)
+                {
+                    // Its height where nothing pushes its lines down: what must fit below what goes with it.
+                    var height = LayoutRow(table, r, pageStart + _contentHeight) - pageStart - _contentHeight;
+                    Rollback(start);
+                    _keep = first;
+                    moved = KeepWithNext(pageStart, pageStart + _contentHeight, top + height);
+                }
+
+                if (moved is { } delta)
+                {
+                    rowTop += delta;
+                }
+                else
+                {
+                    rowTop = pageStart + _contentHeight;
+                    if (r >= grid.HeaderRows && Repeats(headerHeight))
+                    {
+                        rowTop = RepeatHeader(table, rowTop);
+                    }
+                }
+
+                _keep = first = null;
+                bottom = LayoutRow(table, r, rowTop);
+                if (bottom - rowTop > _contentHeight + Epsilon && moved is null)
+                {
+                    // Taller than a page: it is cut wherever it starts, so it starts where it was.
+                    Rollback(start);
+                    rowTop = top;
+                    bottom = LayoutRow(table, r, rowTop);
+                }
             }
 
-            foreach (var cell in byLastRow[r])
+            if (r < grid.HeaderRows)
             {
-                bottom = Math.Max(bottom, cell.Box!.Bottom);
+                headerHeight += bottom - rowTop - grid.RowOverlaps[r + 1];
             }
-
-            foreach (var cell in byLastRow[r])
+            else
             {
-                Align(cell, bottom);
-            }
-
-            rowBottoms[r] = bottom;
-            if (rowBox is not null)
-            {
-                (rowBox.Top, rowBox.Bottom) = (rowTop, bottom);
+                first = null;
             }
 
             rowTop = bottom - grid.RowOverlaps[r + 1];
         }
 
         _y = rowTop;
+    }
+
+    private bool Repeats(double headerHeight) => headerHeight > 0 && headerHeight <= _contentHeight / 4;
+
+    /// <summary>A table being laid out: its grid, the left edges of its columns, and its cells by first and last row.</summary>
+    private sealed record TableRows(
+        TableGrid Grid, double[] X, TextLines Lines, string? Link, ILookup<int, TableCell> ByRow, ILookup<int, TableCell> ByLastRow);
+
+    /// <summary>Lays out the cells of row <paramref name="r"/> from <paramref name="rowTop"/>; the bottom of the row.</summary>
+    private double LayoutRow(TableRows table, int r, double rowTop, bool headerCopy = false)
+    {
+        var (grid, x) = (table.Grid, table.X);
+        var rowStyle = _styles[grid.Rows[r]];
+        var rowBox = rowStyle.BackgroundColor is { } background ? new Box(rowStyle, x[0], x[^1] + grid.ColumnOverlaps[^1] - x[0], background) : null;
+        if (rowBox is not null)
+        {
+            _boxes.Add(rowBox);
+        }
+
+        var bottom = rowTop + (rowStyle.Height.Unit == CssUnit.Point ? rowStyle.Height.Value : 0);
+        // A copy of the header leaves out its cells that reach into the body.
+        foreach (var cell in table.ByRow[r].Where(cell => !headerCopy || cell.LastRow < grid.HeaderRows))
+        {
+            _y = rowTop;
+            _positiveMargin = _negativeMargin = 0;
+            cell.Start = (_texts.Count, _boxes.Count, _markers.Count);
+            var cellLeft = x[cell.Column];
+            var cellWidth = x[cell.Column + cell.Columns] + grid.ColumnOverlaps[cell.Column + cell.Columns] - cellLeft;
+            cell.Box = LayoutBlock(cell.Element, cell.Style, cellLeft, cellWidth, table.Lines, table.Link, cellWidth);
+            cell.End = (_texts.Count, _boxes.Count, _markers.Count);
+        }
+
+        var ending = table.ByLastRow[r].Where(cell => !headerCopy || cell.Row < grid.HeaderRows).ToList();
+        foreach (var cell in ending)
+        {
+            bottom = Math.Max(bottom, cell.Box!.Bottom);
+        }
+
+        foreach (var cell in ending)
+        {
+            Align(cell, bottom);
+        }
+
+        if (rowBox is not null)
+        {
+            (rowBox.Top, rowBox.Bottom) = (rowTop, bottom);
+        }
+
+        return bottom;
+    }
+
+    /// <summary>
+    /// Lays out a copy of the header rows from <paramref name="top"/>, without the bookmarks and link targets they hold
+    /// (those of the first copy stand); where the row after them starts.
+    /// </summary>
+    private double RepeatHeader(TableRows table, double top)
+    {
+        var (headings, anchors) = (_headings.Count, _anchorOrder.Count);
+        for (var h = 0; h < table.Grid.HeaderRows; h++)
+        {
+            top = LayoutRow(table, h, top, headerCopy: true) - table.Grid.RowOverlaps[h + 1];
+        }
+
+        _headings.RemoveRange(headings, _headings.Count - headings);
+        _anchorOrder.RemoveRange(anchors, _anchorOrder.Count - anchors); // AddAnchor kept the first copy's targets.
+        return top;
     }
 
     /// <summary>Stretches a cell to the bottom of its last row, and moves its content down as its <c>vertical-align</c> says, when it is on one page.</summary>

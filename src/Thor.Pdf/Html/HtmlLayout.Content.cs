@@ -82,6 +82,7 @@ internal sealed partial class HtmlLayout
                 : 1;
         }
 
+        _counterChanges.Add((list, _listCounters.TryGetValue(list, out var before) ? before : null));
         _listCounters[list] = (int)Math.Clamp((long)value + (reversed ? -1 : 1), int.MinValue, int.MaxValue);
         return value;
     }

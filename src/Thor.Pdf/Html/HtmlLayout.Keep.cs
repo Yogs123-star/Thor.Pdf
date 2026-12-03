@@ -15,10 +15,60 @@ internal sealed partial class HtmlLayout
     private int _keepDepth;
     private int _cellDepth;
 
-    /// <summary>How much had been laid out when a kept block started, and the boxes then waiting for their top.</summary>
-    private sealed record Snapshot(int Texts, int Boxes, int Markers, int Anchors, int Headings, int Open, Box[] Awaiting);
+    // Each change of a list counter, with the value before it, so that a table row laid out again counts its items once.
+    private readonly List<(HtmlElement List, int? Before)> _counterChanges = [];
 
-    private Snapshot TakeSnapshot() => new(_texts.Count, _boxes.Count, _markers.Count, _anchorOrder.Count, _headings.Count, _open.Count, [.. _awaitingTop]);
+    /// <summary>
+    /// How much had been laid out when a kept block or a table row started, the boxes then waiting for their top, and
+    /// the markers and anchors waiting for a line.
+    /// </summary>
+    private sealed record Snapshot(
+        int Texts, int Boxes, int Markers, int Anchors, int Headings, int Open, Box[] Awaiting,
+        PendingMarker[] PendingMarkers, HtmlElement[] PendingAnchors, int Counters);
+
+    private Snapshot TakeSnapshot() => new(
+        _texts.Count, _boxes.Count, _markers.Count, _anchorOrder.Count, _headings.Count, _open.Count, [.. _awaitingTop],
+        [.. _pendingMarkers], [.. _pendingAnchors], _counterChanges.Count);
+
+    /// <summary>Takes back what was laid out since <paramref name="snapshot"/>, to lay it out again elsewhere.</summary>
+    private void Rollback(Snapshot snapshot)
+    {
+        _texts.RemoveRange(snapshot.Texts, _texts.Count - snapshot.Texts);
+        _boxes.RemoveRange(snapshot.Boxes, _boxes.Count - snapshot.Boxes);
+        _markers.RemoveRange(snapshot.Markers, _markers.Count - snapshot.Markers);
+        _headings.RemoveRange(snapshot.Headings, _headings.Count - snapshot.Headings);
+        _open.RemoveRange(snapshot.Open, _open.Count - snapshot.Open);
+        for (var i = _anchorOrder.Count - 1; i >= snapshot.Anchors; i--)
+        {
+            _anchors.Remove(_anchorOrder[i]);
+        }
+
+        _anchorOrder.RemoveRange(snapshot.Anchors, _anchorOrder.Count - snapshot.Anchors);
+        for (var i = _counterChanges.Count - 1; i >= snapshot.Counters; i--)
+        {
+            if (_counterChanges[i] is (var list, { } before))
+            {
+                _listCounters[list] = before;
+            }
+            else
+            {
+                _listCounters.Remove(_counterChanges[i].List);
+            }
+        }
+
+        _counterChanges.RemoveRange(snapshot.Counters, _counterChanges.Count - snapshot.Counters);
+        foreach (var box in snapshot.Awaiting)
+        {
+            box.Top = null;
+        }
+
+        _awaitingTop.Clear();
+        _awaitingTop.AddRange(snapshot.Awaiting);
+        _pendingMarkers.Clear();
+        _pendingMarkers.AddRange(snapshot.PendingMarkers);
+        _pendingAnchors.Clear();
+        _pendingAnchors.AddRange(snapshot.PendingAnchors);
+    }
 
     private void AddAnchor(string name, double top)
     {

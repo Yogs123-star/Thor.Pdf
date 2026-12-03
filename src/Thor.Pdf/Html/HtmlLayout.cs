@@ -287,6 +287,7 @@ internal sealed partial class HtmlLayout
         }
 
         TakeBreak();
+        var keptBefore = _keep; // A kept block just before a table goes with its first rows.
         var keeps = style.BreakAfter is "avoid" or "avoid-page" && cellWidth is null && _cellDepth == 0;
         if (keeps)
         {
@@ -353,7 +354,7 @@ internal sealed partial class HtmlLayout
         var contentTop = _y;
         if (grid is not null)
         {
-            LayoutTable(grid, contentLeft, width, lines | (TextLines)(int)style.TextDecoration, link);
+            LayoutTable(grid, contentLeft, width, lines | (TextLines)(int)style.TextDecoration, link, keptBefore);
         }
         else
         {
