@@ -21,7 +21,7 @@ public sealed class SearchTests
     [Fact]
     public void Search_IsCaseInsensitiveByDefault()
     {
-        var hit = Assert.Single(Find(TextAt(72, 700, "Hello PDF Free"), "pdf"));
+        var hit = Assert.Single(Find(TextAt(72, 700, "Hello PDF file"), "pdf"));
         Assert.Equal("PDF", hit.Text);
         Assert.Equal(1, hit.PageNumber);
         Assert.Equal(6, hit.StartIndex);
@@ -31,7 +31,7 @@ public sealed class SearchTests
     [Fact]
     public void Search_ReturnsTheRectangleOfTheMatchedGlyphs()
     {
-        var hit = Assert.Single(Find(TextAt(72, 700, "Hello PDF Free"), "PDF"));
+        var hit = Assert.Single(Find(TextAt(72, 700, "Hello PDF file"), "PDF"));
         Assert.Equal(new PdfRectangle(102, 698, 117, 708), Assert.Single(hit.Rectangles));
         var quad = Assert.Single(hit.Quads);
         Assert.Equal(new PdfPoint(102, 698), quad.BottomLeft);
@@ -230,7 +230,7 @@ public sealed class SearchTests
     [InlineData(270, 84, 495, 94, 510)]
     public void ToDisplayRectangle_AppliesCropBoxAndRotation(int rotation, double left, double bottom, double right, double top)
     {
-        using var document = PdfDocument.Open(Create([TextAt(72, 700, "Hello PDF Free")], pageExtra: $"/Rotate {rotation}"));
+        using var document = PdfDocument.Open(Create([TextAt(72, 700, "Hello PDF file")], pageExtra: $"/Rotate {rotation}"));
         var page = document.Pages[0];
         var hit = Assert.Single(page.Search("PDF"));
         Assert.Equal(new PdfRectangle(left, bottom, right, top), page.ToDisplayRectangle(hit.Rectangles[0]));

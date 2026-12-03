@@ -129,7 +129,7 @@ public sealed class RealWorldFixtureTests
                 "Facture n° 2026-0042",
                 "Client : Société Générale de l’Électronique, Lyon",
                 "Désignation Quantité Prix",
-                "Licence annuelle « PDF Free » 3 1 250,00 €",
+                "Licence annuelle « Thor.Pdf » 3 1 250,00 €",
                 "Merci de régler avant le 30 novembre 2026. Référence de paiement : FR76-3000-4000.",
                 "Texte incliné à trente degrés",
             ],
