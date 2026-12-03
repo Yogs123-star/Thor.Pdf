@@ -24,11 +24,11 @@ internal sealed partial class HtmlLayout
     /// </summary>
     private sealed record Snapshot(
         int Texts, int Boxes, int Markers, int Anchors, int Headings, int Open, Box[] Awaiting,
-        PendingMarker[] PendingMarkers, HtmlElement[] PendingAnchors, int Counters);
+        PendingMarker[] PendingMarkers, List<HtmlElement> PendingAnchors, int PendingAnchorCount, int Counters);
 
     private Snapshot TakeSnapshot() => new(
         _texts.Count, _boxes.Count, _markers.Count, _anchorOrder.Count, _headings.Count, _open.Count, [.. _awaitingTop],
-        [.. _pendingMarkers], [.. _pendingAnchors], _counterChanges.Count);
+        [.. _pendingMarkers], _pendingAnchors, _pendingAnchors.Count, _counterChanges.Count);
 
     /// <summary>Takes back what was laid out since <paramref name="snapshot"/>, to lay it out again elsewhere.</summary>
     private void Rollback(Snapshot snapshot)
@@ -44,7 +44,24 @@ internal sealed partial class HtmlLayout
         }
 
         _anchorOrder.RemoveRange(snapshot.Anchors, _anchorOrder.Count - snapshot.Anchors);
-        for (var i = _counterChanges.Count - 1; i >= snapshot.Counters; i--)
+        UndoCounters(snapshot.Counters);
+        foreach (var box in snapshot.Awaiting)
+        {
+            box.Top = null;
+        }
+
+        _awaitingTop.Clear();
+        _awaitingTop.AddRange(snapshot.Awaiting);
+        _pendingMarkers.Clear();
+        _pendingMarkers.AddRange(snapshot.PendingMarkers);
+        _pendingAnchors = snapshot.PendingAnchors;
+        _pendingAnchors.RemoveRange(snapshot.PendingAnchorCount, _pendingAnchors.Count - snapshot.PendingAnchorCount);
+    }
+
+    /// <summary>Gives the list counters back the values they had when <paramref name="count"/> changes had been made.</summary>
+    private void UndoCounters(int count)
+    {
+        for (var i = _counterChanges.Count - 1; i >= count; i--)
         {
             if (_counterChanges[i] is (var list, { } before))
             {
@@ -56,18 +73,7 @@ internal sealed partial class HtmlLayout
             }
         }
 
-        _counterChanges.RemoveRange(snapshot.Counters, _counterChanges.Count - snapshot.Counters);
-        foreach (var box in snapshot.Awaiting)
-        {
-            box.Top = null;
-        }
-
-        _awaitingTop.Clear();
-        _awaitingTop.AddRange(snapshot.Awaiting);
-        _pendingMarkers.Clear();
-        _pendingMarkers.AddRange(snapshot.PendingMarkers);
-        _pendingAnchors.Clear();
-        _pendingAnchors.AddRange(snapshot.PendingAnchors);
+        _counterChanges.RemoveRange(count, _counterChanges.Count - count);
     }
 
     private void AddAnchor(string name, double top)

@@ -26,7 +26,7 @@ internal sealed partial class HtmlLayout
 
     private readonly List<Marker> _markers = [];
     private readonly List<PendingMarker> _pendingMarkers = [];
-    private readonly List<HtmlElement> _pendingAnchors = [];
+    private List<HtmlElement> _pendingAnchors = []; // Replaced, not cleared: a snapshot keeps the list it saw.
     private readonly Dictionary<string, double> _anchors = new(StringComparer.Ordinal);
     private readonly List<(int Level, string Title, double Top)> _headings = [];
     private readonly Dictionary<HtmlElement, int> _listCounters = [];
@@ -135,7 +135,7 @@ internal sealed partial class HtmlLayout
             Record(element, top);
         }
 
-        _pendingAnchors.Clear();
+        _pendingAnchors = [];
         foreach (var marker in _pendingMarkers)
         {
             var style = marker.Style;
