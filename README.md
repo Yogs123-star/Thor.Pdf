@@ -2,6 +2,8 @@
 
 # Thor.Pdf
 
+[![NuGet](https://img.shields.io/nuget/vpre/Thor.Pdf?label=NuGet)](https://www.nuget.org/packages/Thor.Pdf) [![CI](https://github.com/Yogs123-star/Thor.Pdf/actions/workflows/ci.yml/badge.svg)](https://github.com/Yogs123-star/Thor.Pdf/actions/workflows/ci.yml)
+
 Thor.Pdf is an MIT-licensed PDF library for .NET 10. It turns HTML and CSS into PDF with its own layout engine: no
 browser, no Chromium, no external process, and it runs under Native AOT. It also reads PDF files, extracts text in
 reading order with the position of every character and searches it, and creates and edits documents: pages,
