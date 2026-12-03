@@ -332,7 +332,7 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
         {
             var length = new FileInfo(face.Path).Length;
             font = length <= MaxFileSize && _fontBytes + length <= MaxFontBytes ? FromBytes(File.ReadAllBytes(face.Path), face.Index) : null;
-            _fontBytes += font is null ? 0 : length;
+            _fontBytes += font is null ? 0 : Math.Min(length, font.Data.Length); // A collection counts the font taken from it, not every font it holds.
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
