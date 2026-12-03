@@ -138,7 +138,8 @@ internal static class Woff2Font
 
         if (xMins is not null)
         {
-            if (!tables.TryGetValue(Head, out var head) || head.Length < 54)
+            if (!tables.TryGetValue(Head, out var head) || head.Length < 54
+                || !tables.TryGetValue(Tag("maxp"), out var maxp) || maxp.Length < 6 || BinaryPrimitives.ReadUInt16BigEndian(maxp.AsSpan(4)) != xMins.Length)
             {
                 throw new InvalidDataException();
             }
@@ -300,10 +301,10 @@ internal static class Woff2Font
 
         foreach (var end in ends)
         {
-            output.Int16(end);
+            output.UInt16(end);
         }
 
-        output.Int16(program.Length).Bytes(program);
+        output.UInt16(program.Length).Bytes(program);
         for (var i = 0; i < total; i++)
         {
             glyf.WriteByte((byte)((onCurve[i] ? 1 : 0) | (overlap && i == 0 ? 0x40 : 0))); // Coordinates follow as two-byte deltas.
@@ -340,7 +341,7 @@ internal static class Woff2Font
         if (program)
         {
             var bytes = instructions.Bytes(coordinates.Read255());
-            output.Int16(bytes.Length).Bytes(bytes);
+            output.UInt16(bytes.Length).Bytes(bytes);
         }
 
         return BinaryPrimitives.ReadInt16BigEndian(box);
@@ -478,20 +479,28 @@ internal static class Woff2Font
         }
     }
 
-    /// <summary>Writes big-endian values; a coordinate that does not fit two bytes is <see cref="InvalidDataException"/>.</summary>
+    /// <summary>Writes big-endian values; a signed value that does not fit two bytes is <see cref="InvalidDataException"/>.</summary>
     private readonly ref struct Writer(MemoryStream output)
     {
         private readonly MemoryStream _output = output;
 
         public Writer Int16(int value)
         {
-            if (value is < short.MinValue or > ushort.MaxValue)
+            if (value is < short.MinValue or > short.MaxValue)
             {
                 throw new InvalidDataException();
             }
 
             Span<byte> bytes = stackalloc byte[2];
             BinaryPrimitives.WriteUInt16BigEndian(bytes, (ushort)value);
+            _output.Write(bytes);
+            return this;
+        }
+
+        public Writer UInt16(int value)
+        {
+            Span<byte> bytes = stackalloc byte[2];
+            BinaryPrimitives.WriteUInt16BigEndian(bytes, (ushort)value); // Counts below 65536, as read.
             _output.Write(bytes);
             return this;
         }
