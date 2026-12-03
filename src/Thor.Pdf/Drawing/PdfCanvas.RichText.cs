@@ -191,18 +191,35 @@ public sealed partial class PdfCanvas
         List<(string Text, double Left)> shown = group.Justified
             ? [.. group.Segments.Select((segment, i) => (segment.Text, group.Lefts[i], segment.IsSpace)).Where(item => !item.IsSpace).Select(item => (item.Text, item.Item2))]
             : [(string.Concat(group.Segments.Select(segment => segment.Text)), group.Left)];
+        var (bold, italic) = (run.Synthetic.HasFlag(TextSynthesis.Bold), run.Synthetic.HasFlag(TextSynthesis.Italic));
+        var saved = run.Color is not null || bold;
+        if (saved)
+        {
+            SaveState();
+        }
+
         if (run.Color is { } color)
         {
-            SaveState().SetFillColor(color);
+            SetFillColor(color);
+            if (bold)
+            {
+                SetStrokeColor(color);
+            }
+        }
+
+        if (bold)
+        {
+            SetLineWidth(SyntheticBoldWidth(run.Size)).SetLineJoin(PdfLineJoin.Round);
         }
 
         if (shown.Count > 0)
         {
             var codes = shown.Select(item => run.Font.Show(item.Text, _document)).ToList();
-            var content = new StringBuilder("BT\n").Append(FontOperator(run.Font, codes[0].Font, run.Size));
+            var content = new StringBuilder("BT\n").Append(FontOperator(run.Font, codes[0].Font, run.Size)).Append(bold ? "2 Tr\n" : string.Empty);
             for (var i = 0; i < shown.Count; i++)
             {
-                content.Append("1 0 0 1 ").AppendNumber(shown[i].Left, Decimals).Append(' ').AppendNumber(group.Baseline, Decimals).Append(" Tm\n")
+                // A synthetic italic slants by a quarter of the height, about 14 degrees, as Chrome and Edge do.
+                content.Append(italic ? "1 0 0.25 1 " : "1 0 0 1 ").AppendNumber(shown[i].Left, Decimals).Append(' ').AppendNumber(group.Baseline, Decimals).Append(" Tm\n")
                     .Append('<').Append(codes[i].Codes).Append("> Tj\n");
             }
 
@@ -220,9 +237,12 @@ public sealed partial class PdfCanvas
             }
         }
 
-        if (run.Color is not null)
+        if (saved)
         {
             RestoreState();
         }
     }
+
+    // The outline Chrome and Edge (Skia) add to a font that has no bold: 1/24 of the size up to 9 points, 1/32 from 36, on a line in between.
+    private static double SyntheticBoldWidth(double size) => size * ((1.0 / 24) + ((Math.Clamp(size, 9, 36) - 9) / 27 * ((1.0 / 32) - (1.0 / 24))));
 }

@@ -17,11 +17,12 @@ public sealed class HtmlConversionOptions
     public string? BaseDirectory { get; init; }
 
     /// <summary>
-    /// Directories of TrueType and OpenType fonts (<c>.ttf</c>, <c>.otf</c>), searched with their subdirectories: a <c>font-family</c> or
+    /// Directories of TrueType and OpenType fonts and font collections (<c>.ttf</c>, <c>.otf</c>, <c>.ttc</c>), searched with their subdirectories: a <c>font-family</c> or
     /// <c>local()</c> name not given by an <c>@font-face</c> rule is looked for there, and the standard fonts are
     /// replaced by fonts found there (Arial, Liberation Sans or DejaVu Sans for Helvetica, Times New Roman for Times,
     /// Courier New for Courier, and the like), which are embedded. Null or empty: none, the standard fonts are drawn.
-    /// <see cref="SystemFontDirectories"/> are those of the system. Font collections (<c>.ttc</c>) are not read.
+    /// <see cref="SystemFontDirectories"/> are those of the system. A family without a bold or italic face is drawn bold
+    /// or slanted, as browsers do.
     /// </summary>
     public IReadOnlyList<string>? FontDirectories { get; init; }
 
