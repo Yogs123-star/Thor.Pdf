@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/Yogs123-star/Thor.Pdf/main/icon.png" alt="Thor.Pdf logo" width="96" align="right">
+
 # Thor.Pdf
 
 Thor.Pdf is an MIT-licensed PDF library for .NET 10. It turns HTML and CSS into PDF with its own layout engine: no
