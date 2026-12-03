@@ -1,9 +1,10 @@
 # Thor.Pdf
 
-Thor.Pdf is an MIT-licensed PDF library for .NET 10. It reads PDF files, extracts text in reading order with the
-position of every character and searches it. It also creates and edits documents: pages, drawing, text, images and
-tables, form filling and creation, digital signatures, true redaction, PDF/A-2b, and HTML to PDF conversion. It has
-no dependency beyond .NET and is compatible with Native AOT and trimming.
+Thor.Pdf is an MIT-licensed PDF library for .NET 10. It turns HTML and CSS into PDF with its own layout engine: no
+browser, no Chromium, no external process, and it runs under Native AOT. It also reads PDF files, extracts text in
+reading order with the position of every character and searches it, and creates and edits documents: pages,
+drawing, text, images and tables, form filling and creation, digital signatures, true redaction and PDF/A-2b. It has
+no dependency beyond .NET.
 
 It is written from the PDF specification (ISO 32000-1). It contains no code from iText or PDFsharp. See
 [docs/PROVENANCE.md](docs/PROVENANCE.md).
@@ -18,6 +19,50 @@ dotnet add package Thor.Pdf --prerelease
 ```
 
 Thor.Pdf targets `net10.0`.
+
+## Quick start: HTML to PDF
+
+```csharp
+using Thor.Pdf.Html;
+
+const string html = """
+    <style>
+      @page { size: A4; margin: 2cm }
+      body { font-family: sans-serif; font-size: 11pt }
+      h1 { color: #1a4d8f; border-bottom: 1px solid #ccc }
+      table { border-collapse: collapse; width: 100% }
+      td, th { border: 1px solid #999; padding: 4pt 8pt }
+    </style>
+    <h1>Invoice 2026-0042</h1>
+    <table>
+      <tr><th>Item</th><th>Qty</th><th>Price</th></tr>
+      <tr><td>Annual licence</td><td>3</td><td>1,250.00 €</td></tr>
+    </table>
+    """;
+
+using var document = HtmlConverter.Convert(html);
+document.Save("invoice.pdf");
+```
+
+`HtmlConverter.ConvertFile("page.html")` reads a file and the style sheets and images next to it. What the converter
+handles:
+
+- **HTML**: a parser that accepts any text as browsers do, with HTML 4 named entities and UTF-8, UTF-16 and
+  windows-1252 input.
+- **CSS**: `<style>`, `<link rel="stylesheet">`, `@import` and `style` attributes; type, class, id, descendant and
+  child selectors; the box model (margins, padding, borders, backgrounds), fonts, colours, `text-align`,
+  `line-height`, `text-decoration`, page breaks; `@page` size and margins.
+- **Tables**: `colspan`, `rowspan`, `border-collapse`, `border-spacing`, `vertical-align`, and the old presentation
+  attributes (`bgcolor`, `cellpadding`, `align`…).
+- **Lists, images, links, bookmarks**: numbered and bulleted lists; JPEG and PNG images, from files or base64
+  `data:` URLs; internal and external links; a bookmark outline built from the headings.
+- **Fonts**: `@font-face` with TrueType, OpenType and WOFF fonts, embedded as subsets; `FontDirectories` (for example
+  `HtmlConversionOptions.SystemFontDirectories`) to draw with the fonts installed on the machine instead of the 14
+  standard PDF fonts.
+- **PDF/A-2b**: `Conformance = PdfConformance.PdfA2b` writes an archival file, with every font embedded.
+- **Safe by default**: only files under `BaseDirectory` are read, never the network.
+
+The limits of the converter are listed under [Known limits of writing](#known-limits-of-writing).
 
 ## Quick start: read and search
 
@@ -80,7 +125,6 @@ cannot show. `DrawTable` lays out simple tables.
 | Check signatures | `document.Signatures`: status, certificate, whether each covers the whole file |
 | Redact | `document.Redact(pageIndex, areas)`: the content under the areas is removed from the file, not just covered |
 | PDF/A-2b | `PdfDocument.Create(PdfConformance.PdfA2b)`: XMP identification, sRGB output intent, embedded fonts enforced |
-| HTML to PDF | `HtmlConverter.Convert(html, HtmlConversionOptions)` or `ConvertFile(path)`: CSS, tables, lists, images, links, bookmarks, `@font-face`, `@page` |
 | Output size | `DrawingDecimals` (decimals kept in drawn numbers) and `CompressionLevel` (Flate level, `Optimal` by default) |
 
 Redaction areas use the same coordinates as `PdfSearchHit.Rectangles`, so a search can feed a redaction directly.
