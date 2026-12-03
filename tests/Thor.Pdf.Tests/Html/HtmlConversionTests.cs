@@ -330,10 +330,59 @@ public sealed class HtmlConversionTests : IDisposable
         using var document = Converted(SmallPages +
             "<div style='height: 70pt'></div><div style='break-after: avoid'><table style='border-spacing: 0'><tr><td style='padding: 0'>a<br>b<td style='padding: 0'>c<br>d</table></div><p>x</p>");
 
-        Assert.Equal(document.Pages[0].GetText().Glyphs.First(glyph => glyph.Text == "a").Bounds.Bottom,
-            document.Pages[0].GetText().Glyphs.First(glyph => glyph.Text == "c").Bounds.Bottom, 6);
+        // The row would cross the page: it starts the next one, whole.
+        Assert.DoesNotContain(document.Pages[0].GetText().Glyphs, glyph => glyph.Text is "a" or "b" or "c" or "d");
+        Assert.Equal(document.Pages[1].GetText().Glyphs.First(glyph => glyph.Text == "a").Bounds.Bottom,
+            document.Pages[1].GetText().Glyphs.First(glyph => glyph.Text == "c").Bounds.Bottom, 6);
         Assert.Equal(document.Pages[1].GetText().Glyphs.First(glyph => glyph.Text == "b").Bounds.Bottom,
             document.Pages[1].GetText().Glyphs.First(glyph => glyph.Text == "d").Bounds.Bottom, 6);
+    }
+
+    private const string Table = "<table style='border-spacing: 0'><thead><tr><th style='padding: 0'>H</thead>";
+
+    private static string Rows(int count, string style = "") =>
+        string.Concat(Enumerable.Range(1, count).Select(i => $"<tr><td style='padding: 0; {style}'>r{i}"));
+
+    [Fact]
+    public void TableRows_CrossingAPage_StartTheNextOne_UnderACopyOfTheHeader()
+    {
+        using var crossing = Converted(SmallPages + Table + Rows(5, "line-height: 30pt") + "</table>");
+        using var ending = Converted(SmallPages + Table + Rows(9) + "</table>");
+
+        Assert.Equal("H\nr1\nr2\fH\nr3\nr4\fH\nr5", Text(crossing));
+        Assert.Equal("H\nr1\nr2\nr3\nr4\fH\nr5\nr6\nr7\nr8\fH\nr9", Text(ending));
+    }
+
+    [Fact]
+    public void TheFirstRowOfATable_TakesTheHeadingAndHeaderAboveItAlong()
+    {
+        using var heading = Converted(SmallPages + "<div style='height: 50pt'></div><h2>Head</h2><table style='border-spacing: 0'>" + Rows(1, "line-height: 40pt") + "</table>");
+        using var header = Converted(SmallPages + "<div style='height: 60pt'></div>" + Table + Rows(1, "line-height: 40pt") + "</table>");
+        using var both = Converted(SmallPages + "<div style='height: 30pt'></div><h2>Head</h2>" + Table + Rows(1, "line-height: 40pt") + "</table>");
+
+        Assert.Equal("\fHead\nr1", Text(heading));
+        Assert.Equal("\fH\nr1", Text(header));
+        Assert.Equal("\fHead\nH\nr1", Text(both));
+    }
+
+    [Fact]
+    public void ARowTallerThanAPage_IsCutWhereItStarts()
+    {
+        using var document = Converted(SmallPages + "<div style='height: 50pt'></div><table style='border-spacing: 0'><tr><td style='padding: 0'>a<br>b<br>c<br>d<br>e<br>f</table>");
+
+        Assert.Equal("a\nb\fc\nd\ne\nf", Text(document));
+    }
+
+    [Fact]
+    public void AMovedRow_CountsItsListItemsOnce_AndTheHeaderCopies_AddNoBookmark()
+    {
+        using var list = Converted(SmallPages + "<div style='height: 70pt'></div><table style='border-spacing: 0'><tr><td style='padding: 0'><ol><li>x<li>y</ol></table><ol><li>z</ol>");
+        using var bookmarks = Converted(SmallPages + "<table style='border-spacing: 0'><thead><tr><th style='padding: 0'><h2 id='t'>T</h2></thead>" + Rows(9) + "</table>");
+
+        Assert.Equal("\f1. x\n2. y\n1. z", Text(list));
+        var outline = (Thor.Pdf.Model.PdfDictionary)bookmarks.Resolve(bookmarks.Catalog["Outlines"]!);
+        Assert.Equal(1, ((Thor.Pdf.Model.PdfNumber)bookmarks.Resolve(outline["Count"]!)).Value);
+        Assert.Equal(3, Text(bookmarks).Split('\f').Count(page => page.StartsWith('T')));
     }
 
     private static Thor.Pdf.Model.PdfDictionary PageDictionary(PdfDocument document, int page)

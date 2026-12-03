@@ -57,7 +57,8 @@ handles:
   child selectors; the box model (margins, padding, borders, backgrounds), fonts, colours, `text-align`,
   `line-height`, `text-decoration`, page breaks; `@page` size and margins.
 - **Tables**: `colspan`, `rowspan`, `border-collapse`, `border-spacing`, `vertical-align`, and the old presentation
-  attributes (`bgcolor`, `cellpadding`, `align`…).
+  attributes (`bgcolor`, `cellpadding`, `align`…); a row is not cut between two pages when it fits on one, the header
+  rows repeat on each page, and a heading just before a table stays with its first rows.
 - **Lists, images, links, bookmarks**: numbered and bulleted lists; JPEG and PNG images, from files or base64
   `data:` URLs; internal and external links; a bookmark outline built from the headings.
 - **Fonts**: `@font-face` with TrueType, OpenType, WOFF and WOFF2 fonts, embedded as subsets; `FontDirectories` (for
@@ -229,7 +230,7 @@ every page, even when the page tree declares a wrong count: size anything by the
 - PDF/A: PDF/A-2b only (not 2u, 2a, 1 or 3); an existing PDF is not converted, and the conformance of an opened file
   is not read.
 - HTML: no floats, positioning, `min-`/`max-` sizes, pseudo-classes, attribute selectors, `var()`, SVG or WebP
-  images; table headers are not repeated on each page; colours with alpha are painted opaque.
+  images; colours with alpha are painted opaque.
 
 ## Build and test
 
