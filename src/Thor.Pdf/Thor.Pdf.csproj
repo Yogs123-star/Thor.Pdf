@@ -9,6 +9,7 @@
     <Description>MIT-licensed PDF library for .NET 10, Native AOT compatible: read PDF files, extract positioned text and search it; create and edit documents, draw text, images and tables, fill and create forms, sign, redact, write PDF/A-2b and convert HTML to PDF.</Description>
     <PackageTags>pdf;pdf-reader;pdf-writer;text-extraction;search;forms;signature;redaction;pdfa;html-to-pdf;aot;mit</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
     <!-- Turns on the trim, AOT and single-file analyzers; their warnings fail the build (TreatWarningsAsErrors). -->
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
@@ -34,6 +35,7 @@
   <ItemGroup>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
     <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+    <None Include="..\..\icon.png" Pack="true" PackagePath="\" />
     <None Include="..\..\THIRD_PARTY_NOTICES.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
