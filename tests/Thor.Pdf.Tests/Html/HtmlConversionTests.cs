@@ -385,6 +385,16 @@ public sealed class HtmlConversionTests : IDisposable
         Assert.Equal(3, Text(bookmarks).Split('\f').Count(page => page.StartsWith('T')));
     }
 
+    [Fact]
+    public void ARowThatDoesNotFitUnderTheHeader_IsCutThere_AndListsInTheHeader_CountFromTheStartInEachCopy()
+    {
+        using var tall = Converted(SmallPages + Table + Rows(4) + "<tr><td style='padding: 0'>a<br>b<br>c<br>d<br>e</table>");
+        using var list = Converted(SmallPages + "<table style='border-spacing: 0'><thead><tr><th style='padding: 0'><ol style='margin: 0'><li>A</ol></thead>" + Rows(5) + "</table>");
+
+        Assert.Equal("H\nr1\nr2\nr3\nr4\fH\na\nb\nc\nd\fe", Text(tall));
+        Assert.Equal("1. A\nr1\nr2\nr3\nr4\f1. A\nr5", Text(list));
+    }
+
     private static Thor.Pdf.Model.PdfDictionary PageDictionary(PdfDocument document, int page)
     {
         var tree = (Thor.Pdf.Model.PdfDictionary)document.Resolve(document.Catalog["Pages"]!);

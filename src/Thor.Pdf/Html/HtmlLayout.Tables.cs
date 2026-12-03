@@ -295,14 +295,17 @@ internal sealed partial class HtmlLayout
         var table = new TableRows(grid, x, lines, link, grid.Cells.ToLookup(cell => cell.Row), grid.Cells.ToLookup(cell => cell.LastRow));
         var rowTop = _y - grid.RowOverlaps[0];
         var headerHeight = 0.0;
+        var headerCounters = (From: _counterChanges.Count, To: _counterChanges.Count);
         for (var r = 0; r < grid.Rows.Count; r++)
         {
-            if (keepRows && r > grid.HeaderRows && Repeats(headerHeight) && rowTop - (PageOf(rowTop) * _contentHeight) <= Epsilon)
+            // The rows before ended with the page. A row that then does not fit under the copy would not on any page.
+            var repeated = keepRows && r > grid.HeaderRows && Repeats(headerHeight) && rowTop - (PageOf(rowTop) * _contentHeight) <= Epsilon;
+            if (repeated)
             {
-                rowTop = RepeatHeader(table, rowTop); // The rows before ended with the page.
+                rowTop = RepeatHeader(table, rowTop, headerCounters);
             }
 
-            var start = keepRows ? TakeSnapshot() : null;
+            var start = keepRows && !repeated ? TakeSnapshot() : null;
             var bottom = LayoutRow(table, r, rowTop);
             var pageStart = PageOf(rowTop) * _contentHeight;
             if (start is not null && PageOf(bottom - (2 * Epsilon)) != PageOf(rowTop) && rowTop > pageStart + Epsilon)
@@ -328,15 +331,15 @@ internal sealed partial class HtmlLayout
                     rowTop = pageStart + _contentHeight;
                     if (r >= grid.HeaderRows && Repeats(headerHeight))
                     {
-                        rowTop = RepeatHeader(table, rowTop);
+                        rowTop = RepeatHeader(table, rowTop, headerCounters);
                     }
                 }
 
                 _keep = first = null;
                 bottom = LayoutRow(table, r, rowTop);
-                if (bottom - rowTop > _contentHeight + Epsilon && moved is null)
+                if (PageOf(bottom - (2 * Epsilon)) != PageOf(rowTop) && moved is null)
                 {
-                    // Taller than a page: it is cut wherever it starts, so it starts where it was.
+                    // Too tall for a page, under the header copy: it is cut wherever it starts, so it starts where it was.
                     Rollback(start);
                     rowTop = top;
                     bottom = LayoutRow(table, r, rowTop);
@@ -346,6 +349,7 @@ internal sealed partial class HtmlLayout
             if (r < grid.HeaderRows)
             {
                 headerHeight += bottom - rowTop - grid.RowOverlaps[r + 1];
+                headerCounters.To = _counterChanges.Count;
             }
             else
             {
@@ -411,9 +415,24 @@ internal sealed partial class HtmlLayout
     /// Lays out a copy of the header rows from <paramref name="top"/>, without the bookmarks and link targets they hold
     /// (those of the first copy stand); where the row after them starts.
     /// </summary>
-    private double RepeatHeader(TableRows table, double top)
+    private double RepeatHeader(TableRows table, double top, (int From, int To) headerCounters)
     {
-        var (headings, anchors) = (_headings.Count, _anchorOrder.Count);
+        var (headings, anchors, counters) = (_headings.Count, _anchorOrder.Count, _counterChanges.Count);
+        // The lists of the header count again from where they started in the first copy, and go on as they were after.
+        var lists = _counterChanges.Skip(headerCounters.From).Take(headerCounters.To - headerCounters.From)
+            .DistinctBy(change => change.List).Select(change => (change.List, change.Before, After: _listCounters[change.List])).ToList();
+        foreach (var (list, before, _) in lists)
+        {
+            if (before is { } value)
+            {
+                _listCounters[list] = value;
+            }
+            else
+            {
+                _listCounters.Remove(list);
+            }
+        }
+
         for (var h = 0; h < table.Grid.HeaderRows; h++)
         {
             top = LayoutRow(table, h, top, headerCopy: true) - table.Grid.RowOverlaps[h + 1];
@@ -421,6 +440,11 @@ internal sealed partial class HtmlLayout
 
         _headings.RemoveRange(headings, _headings.Count - headings);
         _anchorOrder.RemoveRange(anchors, _anchorOrder.Count - anchors); // AddAnchor kept the first copy's targets.
+        UndoCounters(counters);
+        foreach (var (list, _, after) in lists)
+        {
+            _listCounters[list] = after;
+        }
         return top;
     }
 
