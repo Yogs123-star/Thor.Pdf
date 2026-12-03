@@ -15,16 +15,25 @@ internal enum TextLines
     LineThrough = 4,
 }
 
+/// <summary>The styles a run's font lacks and that are imitated when it is drawn (CSS Fonts 4, 3.6, font-synthesis).</summary>
+[Flags]
+internal enum TextSynthesis
+{
+    None = 0,
+    Bold = 1,
+    Italic = 2,
+}
+
 /// <summary>
 /// A run of a paragraph as the layout reads it: a <see cref="PdfTextRun"/>, with the height of its line box
 /// (<paramref name="LineHeight"/>, in user space units) and the background HTML gives inline elements. A run with an
 /// <paramref name="Image"/> is that image instead of text: one object character, <paramref name="ImageWidth"/> wide and
-/// as high as its line height, standing on the baseline. <paramref name="Link"/> is what the run links to, for the caller.
+/// as high as its line height, standing on the baseline. <paramref name="Link"/> is what the run links to, for the caller; <paramref name="Synthetic"/> the styles its font lacks.
 /// </summary>
 internal sealed record TextRun(
     string Text, PdfDrawingFont Font, double Size, double LineHeight, PdfColor? Color,
     TextLines Lines = TextLines.None, PdfColor? Background = null, PdfImage? Image = null, double ImageWidth = 0,
-    string? Link = null)
+    string? Link = null, TextSynthesis Synthetic = TextSynthesis.None)
 {
     /// <summary>The text of an image run.</summary>
     public const string ObjectText = "\uFFFC";

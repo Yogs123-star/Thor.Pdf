@@ -6,11 +6,13 @@ using System.Text;
 
 namespace Thor.Pdf.Html;
 
-/// <summary>A font file of a font directory: its path, the weight and the style it draws.</summary>
-internal sealed record HtmlSystemFace(string Path, int Weight, string Style, int Width = 5);
+/// <summary>
+/// A font of a font directory: its file, its number in that file when it is a collection, the weight and the style it draws.
+/// </summary>
+internal sealed record HtmlSystemFace(string Path, int Weight, string Style, int Width = 5, int Index = 0);
 
 /// <summary>
-/// The TrueType and OpenType files of font directories, by family name (typographic and legacy, every language) and by
+/// The TrueType and OpenType files and collections of font directories, by family name (typographic and legacy, every language) and by
 /// full and PostScript name for <c>local()</c>. Only the table directory and the <c>name</c>, <c>OS/2</c> and
 /// <c>head</c> tables of each file are read, once, when a name is first looked for.
 /// </summary>
@@ -53,7 +55,7 @@ internal sealed class HtmlFontIndex(IReadOnlyList<string> directories)
         var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, MaxRecursionDepth = 8, AttributesToSkip = FileAttributes.None };
         var files = directories.Where(Directory.Exists)
             .SelectMany(directory => Directory.EnumerateFiles(directory, "*", options))
-            .Where(path => System.IO.Path.GetExtension(path).ToUpperInvariant() is ".TTF" or ".OTF")
+            .Where(path => System.IO.Path.GetExtension(path).ToUpperInvariant() is ".TTF" or ".OTF" or ".TTC")
             .Take(MaxFiles);
         try
         {
@@ -80,15 +82,37 @@ internal sealed class HtmlFontIndex(IReadOnlyList<string> directories)
     private static void Add(string path, Dictionary<string, List<HtmlSystemFace>> families, Dictionary<string, HtmlSystemFace> names)
     {
         using var file = File.OpenRead(path);
-        var header = Read(file, 0, 12);
+        var header = Read(file, 0, (int)Math.Min(file.Length, 12 + (4 * FontCollection.MaxFonts)));
+        if (!FontCollection.IsCollection(header))
+        {
+            AddFont(file, path, 0, 0, families, names);
+            return;
+        }
+
+        var offsets = FontCollection.Offsets(header);
+        for (var i = 0; i < offsets.Length; i++)
+        {
+            AddFont(file, path, offsets[i], i, families, names);
+        }
+    }
+
+    private static void AddFont(FileStream file, string path, long start, int index, Dictionary<string, List<HtmlSystemFace>> families,
+        Dictionary<string, HtmlSystemFace> names)
+    {
+        if (start > file.Length - 12)
+        {
+            return;
+        }
+
+        var header = Read(file, start, 12);
         var version = BinaryPrimitives.ReadUInt32BigEndian(header);
         var count = BinaryPrimitives.ReadUInt16BigEndian(header.AsSpan(4));
         if (version is not (0x00010000 or 0x4F54544F or 0x74727565) || count is 0 or > MaxTables)
         {
-            return; // Not TrueType, OpenType or Apple TrueType (collections are not read).
+            return; // Not TrueType, OpenType or Apple TrueType.
         }
 
-        var tables = Read(file, 12, 16 * count);
+        var tables = Read(file, start + 12, 16 * count);
         byte[] Table(string tag, int max)
         {
             for (var i = 0; i < count; i++)
@@ -111,7 +135,7 @@ internal sealed class HtmlFontIndex(IReadOnlyList<string> directories)
         var macStyle = head.Length >= 46 ? BinaryPrimitives.ReadUInt16BigEndian(head.AsSpan(44)) : 0;
         var style = (selection & 0x200) != 0 ? "oblique" : (selection & 1) != 0 || (os2.Length < 64 && (macStyle & 2) != 0) ? "italic" : "normal";
         var width = os2.Length >= 8 ? BinaryPrimitives.ReadUInt16BigEndian(os2.AsSpan(6)) : 5;
-        var face = new HtmlSystemFace(path, weight, style, width);
+        var face = new HtmlSystemFace(path, weight, style, width, index);
         foreach (var (id, text) in Names(name))
         {
             if (id is 1 or 16 or 21)

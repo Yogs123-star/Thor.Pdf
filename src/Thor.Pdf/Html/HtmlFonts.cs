@@ -10,7 +10,7 @@ namespace Thor.Pdf.Html;
 /// A font of a fallback chain, and the characters it is used for: those of its face's <c>unicode-range</c>. The
 /// fallback is the font a character no font shows is drawn in, as a question mark.
 /// </summary>
-internal readonly record struct HtmlFont(PdfDrawingFont Font, CssFontFace? Face = null, bool IsFallback = false)
+internal readonly record struct HtmlFont(PdfDrawingFont Font, CssFontFace? Face = null, bool IsFallback = false, TextSynthesis Synthetic = TextSynthesis.None)
 {
     public bool Shows(int codePoint) => (Face is null || Face.Covers(codePoint)) && Font.CanShow(codePoint);
 }
@@ -20,11 +20,12 @@ internal readonly record struct HtmlFont(PdfDrawingFont Font, CssFontFace? Face 
 /// <c>@font-face</c> rules of the style and weight closest to the element's (all of them, for their unicode ranges),
 /// else the closest face of that family in the font directories, else for a generic or well-known family a standard
 /// font; a character goes to the first of them that shows it, and is a question mark when none does. With font
-/// directories, a standard font is replaced by a font of the same kind found there (Arial for Helvetica, and so on);
+/// directories, a standard font is replaced by a font of the same kind found there (Arial for Helvetica, and so on).
+/// A face or font lighter or more upright than asked for is drawn bold or slanted as Chrome does (3.6, font-synthesis);
 /// when <c>embeddedOnly</c> (PDF/A), a standard font with no replacement is left out, and is drawn, which fails, only
 /// when no other font can draw the question mark.
 /// </summary>
-// shortcut: no synthetic bold or italic, one standard font stands for every generic family, and a character no font of the chain shows is not looked for in the font directories.
+// shortcut: one standard font stands for every generic family, and a character no font of the chain shows is not looked for in the font directories.
 internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources resources, HtmlFontIndex directories, bool embeddedOnly)
 {
     // A font's tables are expanded in memory: a few dozen faces are plenty for a document, and bound what it can cost.
@@ -111,9 +112,9 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
     /// the first font that shows one, else the fallback. Invisible format characters (soft hyphen, zero-width spaces and joiners, byte order
     /// mark) are dropped.
     /// </summary>
-    public static List<(string Text, PdfDrawingFont Font)> Split(string text, IReadOnlyList<HtmlFont> chain)
+    public static List<(string Text, PdfDrawingFont Font, TextSynthesis Synthetic)> Split(string text, IReadOnlyList<HtmlFont> chain)
     {
-        var pieces = new List<(string, PdfDrawingFont)>();
+        var pieces = new List<(string, PdfDrawingFont, TextSynthesis)>();
         var mark = chain.FirstOrDefault(font => font.Shows('?')) is { Font: not null } shows ? shows : chain.First(font => font.IsFallback);
         var piece = new StringBuilder();
         HtmlFont? font = null;
@@ -134,9 +135,9 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
                 (chosen, shown) = (mark, "?");
             }
 
-            if (chosen.Value.Font != font?.Font && piece.Length > 0)
+            if ((chosen.Value.Font != font?.Font || chosen.Value.Synthetic != font?.Synthetic) && piece.Length > 0)
             {
-                pieces.Add((piece.ToString(), font!.Value.Font));
+                pieces.Add((piece.ToString(), font!.Value.Font, font.Value.Synthetic));
                 piece.Clear();
             }
 
@@ -146,7 +147,7 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
 
         if (piece.Length > 0)
         {
-            pieces.Add((piece.ToString(), font!.Value.Font));
+            pieces.Add((piece.ToString(), font!.Value.Font, font.Value.Synthetic));
         }
 
         return pieces;
@@ -255,7 +256,7 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
         var best = matching.Min(item => item.Rank);
         return [.. matching.Where(item => item.Rank == best).OrderByDescending(item => item.order)
             .Select(item => (item.face, Font: Load(item.face))).Where(item => item.Font is not null)
-            .Select(item => new HtmlFont(item.Font!, item.face))];
+            .Select(item => new HtmlFont(item.Font!, item.face, Synthetic: Synthesis(item.face.MaxWeight, item.face.Style, weight, style)))];
     }
 
     /// <summary>
@@ -264,12 +265,21 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
     /// </summary>
     private List<HtmlFont> DirectoryFace(string family, int weight, string style)
     {
-        var font = directories.Family(family)
+        var found = directories.Family(family)
             .OrderBy(face => (StyleRank(face.Style, style) * 10_000) + WeightRank(face.Weight, face.Weight, weight))
-            .ThenBy(face => Math.Abs(face.Width - 5)).ThenBy(face => face.Path, StringComparer.Ordinal) // Normal width first, then the same on every machine.
-            .Select(face => LoadFile(face.Path)).FirstOrDefault(loaded => loaded is not null);
-        return font is null ? [] : [new(font)];
+            .ThenBy(face => Math.Abs(face.Width - 5)).ThenBy(face => face.Path, StringComparer.Ordinal).ThenBy(face => face.Index) // Normal width first, then the same on every machine.
+            .Select(face => (face, Font: LoadFile(face))).FirstOrDefault(loaded => loaded.Font is not null);
+        return found.Font is null ? [] : [new(found.Font, Synthetic: Synthesis(found.face.Weight, found.face.Style, weight, style))];
     }
+
+    /// <summary>
+    /// The styles to imitate when a face of <paramref name="faceWeight"/> and <paramref name="faceStyle"/> draws text of
+    /// <paramref name="weight"/> and <paramref name="style"/>: bold when the text is at least 200 heavier, italic when
+    /// the text is italic or oblique and the face upright, as Chrome does.
+    /// </summary>
+    private static TextSynthesis Synthesis(int faceWeight, string faceStyle, int weight, string style) =>
+        (weight > faceWeight + 200 ? TextSynthesis.Bold : TextSynthesis.None)
+        | (style != "normal" && faceStyle == "normal" ? TextSynthesis.Italic : TextSynthesis.None);
 
     /// <summary>
     /// The font of the first source of <paramref name="face"/> that is a TrueType, OpenType or WOFF file, or a font of
@@ -287,7 +297,7 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
         {
             if (source.IsLocal)
             {
-                font = directories.Local(source.Value) is { } local ? LoadFile(local.Path) : null;
+                font = directories.Local(source.Value) is { } local ? LoadFile(local) : null;
             }
             else if (resources.Resolve(source.Value, face.Directory) is not { } path)
             {
@@ -309,18 +319,19 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
         return font;
     }
 
-    /// <summary>The font of a font directory file, read once, within the file and byte budgets; null when it cannot be read.</summary>
-    private PdfEmbeddedFont? LoadFile(string path)
+    /// <summary>The font of a font directory face, read once, within the file and byte budgets; null when it cannot be read.</summary>
+    private PdfEmbeddedFont? LoadFile(HtmlSystemFace face)
     {
-        if (_files.TryGetValue(path, out var font) || _fontFiles >= MaxFontFiles)
+        var key = face.Index == 0 ? face.Path : $"{face.Path}#{face.Index}";
+        if (_files.TryGetValue(key, out var font) || _fontFiles >= MaxFontFiles)
         {
             return font;
         }
 
         try
         {
-            var length = new FileInfo(path).Length;
-            font = length <= MaxFileSize && _fontBytes + length <= MaxFontBytes ? FromBytes(File.ReadAllBytes(path)) : null;
+            var length = new FileInfo(face.Path).Length;
+            font = length <= MaxFileSize && _fontBytes + length <= MaxFontBytes ? FromBytes(File.ReadAllBytes(face.Path), face.Index) : null;
             _fontBytes += font is null ? 0 : length;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -328,7 +339,7 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
             font = null;
         }
 
-        Remember(path, font);
+        Remember(key, font);
         return font;
     }
 
@@ -338,11 +349,19 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
         _fontFiles += font is null ? 0 : 1;
     }
 
-    /// <summary>The font of a TrueType, OpenType or WOFF file; null when it is none of them, or forbids embedding.</summary>
-    private PdfEmbeddedFont? FromBytes(byte[] data)
+    /// <summary>
+    /// The font of a TrueType, OpenType or WOFF file, or font <paramref name="index"/> of a collection; null when it is
+    /// none of them, or forbids embedding.
+    /// </summary>
+    private PdfEmbeddedFont? FromBytes(byte[] data, int index = 0)
     {
         try
         {
+            if (FontCollection.IsCollection(data))
+            {
+                return FontCollection.Extract(data, index) is { } member ? PdfEmbeddedFont.FromBytes(member) : null;
+            }
+
             if (!WoffFont.IsWoff(data))
             {
                 return PdfEmbeddedFont.FromBytes(data);

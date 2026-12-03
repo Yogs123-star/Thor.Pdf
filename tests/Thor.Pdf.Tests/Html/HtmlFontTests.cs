@@ -198,6 +198,114 @@ public sealed class HtmlFontTests : IDisposable
         Assert.All(FontNames(document), name => Assert.Equal("ThorTestGlyf-Regular", name));
     }
 
+    [Fact]
+    public void Collections_AreIndexedFontByFont_AndTheirFirstFontIsReadFromAUrl()
+    {
+        Directory.CreateDirectory(Fonts);
+        File.WriteAllBytes(Path.Combine(Fonts, "both.ttc"), Collection(File.ReadAllBytes(Fixture("Fonts", "test-glyf.ttf")), File.ReadAllBytes(Fixture("Fonts", "test-cff.otf"))));
+        var html = "<style>@font-face { font-family: F; src: url(fonts/both.ttc) }</style>"
+            + "<p style='font-family: ThorTestCff'>b</p><p style='font-family: ThorTestGlyf'>a</p><p style='font-family: F'>c</p>";
+
+        using var document = Reread(HtmlConverter.Convert(html, new HtmlConversionOptions { FontDirectories = [Fonts], BaseDirectory = _directory }));
+
+        Assert.Equal(["ThorTestCff-Regular", "ThorTestGlyf-Regular", "ThorTestGlyf-Regular"], FontNames(document));
+        Assert.Equal(["b", "a", "c"], Lines(document));
+    }
+
+    [Fact]
+    public void CutCollections_GiveNoFont()
+    {
+        var collection = Collection(File.ReadAllBytes(Fixture("Fonts", "test-glyf.ttf")));
+
+        Assert.NotNull(FontCollection.Extract(collection, 0));
+        Assert.Null(FontCollection.Extract(collection, 1));
+        Assert.Null(FontCollection.Extract(collection.AsSpan(0, 200), 0));
+        Assert.Null(FontCollection.Extract(collection.AsSpan(0, 14), 0));
+        Assert.Empty(FontCollection.Offsets("ttcf"u8));
+    }
+
+    [Fact]
+    public void AFaceLighterOrMoreUprightThanTheText_IsDrawnBoldOrSlanted()
+    {
+        CopyFont("test-glyf.ttf", "a.ttf");
+        var html = "<div style='font-family: ThorTestGlyf; color: red'><p>a</p><p style='font-weight: 600'>a</p><p><b>a</b></p><p><i>a</i></p></div>";
+
+        using var document = Reread(HtmlConverter.Convert(html, new HtmlConversionOptions { FontDirectories = [Fonts] }));
+        var content = Content(document);
+
+        Assert.Equal(1, Count(content, "2 Tr"));
+        Assert.Equal(1, Count(content, "1 0 0.25 1 "));
+        Assert.Equal(3, Count(content, "1 0 0 1 ")); // Normal, 600 (not 200 heavier than the face) and bold.
+        Assert.Contains("1 0 0 RG", content, StringComparison.Ordinal); // The outline has the text's colour.
+        Assert.All(FontNames(document), name => Assert.Equal("ThorTestGlyf-Regular", name));
+        Assert.Equal(["a", "a", "a", "a"], Lines(document));
+    }
+
+    [Fact]
+    public void StandardFonts_AreNeverImitated()
+    {
+        using var document = Reread(HtmlConverter.Convert("<p><b><i>a</i></b></p>"));
+        var content = Content(document);
+
+        Assert.DoesNotContain("2 Tr", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("0.25 1 ", content, StringComparison.Ordinal);
+        Assert.Equal(["Times-BoldItalic"], FontNames(document));
+    }
+
+    private static string[] Lines(PdfDocument document) => document.ExtractText().Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    private static int Count(string text, string part) => (text.Length - text.Replace(part, string.Empty, StringComparison.Ordinal).Length) / part.Length;
+
+    private static string Content(PdfDocument document)
+    {
+        var tree = (Thor.Pdf.Model.PdfDictionary)document.Resolve(document.Catalog["Pages"]!);
+        var page = (Thor.Pdf.Model.PdfDictionary)document.Resolve(((Thor.Pdf.Model.PdfArray)document.Resolve(tree["Kids"]!))[0]);
+        var contents = document.Resolve(page["Contents"]!);
+        var items = contents is Thor.Pdf.Model.PdfArray array ? array.ToArray() : [contents];
+        return string.Concat(items.Select(item => Encoding.ASCII.GetString(((Thor.Pdf.Model.PdfStream)document.Resolve(item)).GetData())));
+    }
+
+    // A collection of fonts, their tables copied after the header and table directories, offsets from its start.
+    private static byte[] Collection(params byte[][] fonts)
+    {
+        var output = new MemoryStream();
+        var header = new byte[12 + (4 * fonts.Length)];
+        "ttcf"u8.CopyTo(header);
+        BinaryPrimitives.WriteUInt32BigEndian(header.AsSpan(4), 0x00010000);
+        BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(8), fonts.Length);
+        output.Write(header);
+        var directories = new List<(long At, byte[] Directory)>();
+        foreach (var font in fonts)
+        {
+            var count = BinaryPrimitives.ReadUInt16BigEndian(font.AsSpan(4));
+            directories.Add((output.Length, font[..(12 + (16 * count))]));
+            output.Write(new byte[12 + (16 * count)]);
+        }
+
+        for (var f = 0; f < fonts.Length; f++)
+        {
+            var (at, directory) = directories[f];
+            BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(12 + (4 * f)), (int)at);
+            for (var i = 0; i < BinaryPrimitives.ReadUInt16BigEndian(directory.AsSpan(4)); i++)
+            {
+                var entry = directory.AsSpan(12 + (16 * i));
+                var (offset, length) = (BinaryPrimitives.ReadInt32BigEndian(entry[8..]), BinaryPrimitives.ReadInt32BigEndian(entry[12..]));
+                BinaryPrimitives.WriteInt32BigEndian(entry[8..], (int)output.Length);
+                output.Write(fonts[f], offset, length);
+                output.Write(new byte[(4 - (length % 4)) % 4]);
+            }
+        }
+
+        var bytes = output.ToArray();
+        header.CopyTo(bytes, 0);
+        foreach (var (at, directory) in directories)
+        {
+            directory.CopyTo(bytes, at);
+        }
+
+        return bytes;
+    }
+
     private static byte[] Woff(byte[] sfnt)
     {
         var count = BinaryPrimitives.ReadUInt16BigEndian(sfnt.AsSpan(4));

@@ -148,7 +148,7 @@ internal sealed partial class HtmlLayout
             }
 
             var run = Run(style, default);
-            var runs = HtmlFonts.Split(marker.Text, _fonts.Chain(style)).Select(piece => run with { Text = piece.Text, Font = piece.Font }).ToList();
+            var runs = HtmlFonts.Split(marker.Text, _fonts.Chain(style)).Select(piece => run with { Text = piece.Text, Font = piece.Font, Synthetic = piece.Synthetic }).ToList();
             var line = RichTextLayout.Break(runs, double.PositiveInfinity)[0];
             var space = run.Font.MeasureText(" ", run.Size);
             _texts.Add(new(runs, line, marker.ContentLeft - space - line.Width, baseline - line.Above, line.Width, PdfTextAlignment.Left, 0));

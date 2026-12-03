@@ -712,7 +712,7 @@ internal sealed partial class HtmlLayout
 
             if (output.Length > 0)
             {
-                Runs.AddRange(HtmlFonts.Split(output.ToString(), fonts).Select(piece => run with { Text = piece.Text, Font = piece.Font }));
+                Runs.AddRange(HtmlFonts.Split(output.ToString(), fonts).Select(piece => run with { Text = piece.Text, Font = piece.Font, Synthetic = piece.Synthetic }));
             }
         }
     }
