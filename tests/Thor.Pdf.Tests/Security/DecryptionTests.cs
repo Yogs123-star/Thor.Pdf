@@ -191,6 +191,29 @@ public sealed class DecryptionTests
         Assert.Equal(expected, Convert.ToHexString(Rc4.Apply(Encoding.ASCII.GetBytes(key), Encoding.ASCII.GetBytes(plain))));
     }
 
+    [Fact]
+    public void AesDecryptorsWithDifferentKeysInterleavedOnOneThreadRoundTrip()
+    {
+        // The AES instance is cached per thread by key: alternating decryptors must each still get their own key.
+        var first = new ObjectDecryptor([.. Enumerable.Repeat((byte)1, 32)], CryptMethod.Aes256, CryptMethod.Aes256, [], encryptMetadata: true);
+        var second = new ObjectDecryptor([.. Enumerable.Repeat((byte)2, 32)], CryptMethod.Aes256, CryptMethod.Aes256, [], encryptMetadata: true);
+        var third = new ObjectDecryptor([.. Enumerable.Repeat((byte)3, 16)], CryptMethod.Aes128, CryptMethod.Aes128, [], encryptMetadata: true);
+        var plain = new PdfString(Encoding.Latin1.GetBytes("sixteen bytes!!!"), isHex: false);
+        var id = new ObjectId(7, 0);
+        var sealedBy = new[] { first, second, third }.Select(d => (PdfString)d.Encrypt(plain, id)).ToArray();
+
+        Assert.Equal(48, sealedBy[0].Bytes.Length); // IV + data + a full padding block
+        using var reference = System.Security.Cryptography.Aes.Create();
+        reference.Key = [.. Enumerable.Repeat((byte)2, 32)];
+        Assert.Equal(plain.Bytes, reference.DecryptCbc(sealedBy[1].Bytes[16..], sealedBy[1].Bytes[..16]));
+        for (var round = 0; round < 2; round++)
+        {
+            Assert.Equal(plain.Bytes, ((PdfString)first.Decrypt(sealedBy[0], id)).Bytes);
+            Assert.Equal(plain.Bytes, ((PdfString)second.Decrypt(sealedBy[1], id)).Bytes);
+            Assert.Equal(plain.Bytes, ((PdfString)third.Decrypt(sealedBy[2], id)).Bytes);
+        }
+    }
+
     private static string Fixture(string name) => Path.Combine(AppContext.BaseDirectory, "Fixtures", name);
 
     private static string Encrypted(string name) => Fixture(Path.Combine("Encrypted", name + ".pdf"));

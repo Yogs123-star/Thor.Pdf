@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Thor.Pdf contributors
 // Licensed under the MIT License. See LICENSE in the repository root.
 
+using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using Thor.Pdf.Objects;
@@ -182,11 +183,12 @@ internal sealed class ObjectDecryptor
     /// <summary>AES in CBC mode with PKCS #7 padding, after a random IV of 16 bytes (7.6.2, step d).</summary>
     private static byte[] EncryptAes(byte[] key, ReadOnlySpan<byte> data)
     {
-        using var aes = Aes.Create();
-        aes.Key = key;
-        Span<byte> iv = stackalloc byte[16];
+        var aes = AesFor(key);
+        var output = new byte[16 + aes.GetCiphertextLengthCbc(data.Length, PaddingMode.PKCS7)];
+        var iv = output.AsSpan(0, 16);
         RandomNumberGenerator.Fill(iv);
-        return [.. iv, .. aes.EncryptCbc(data, iv, PaddingMode.PKCS7)];
+        aes.EncryptCbc(data, iv, output.AsSpan(16), PaddingMode.PKCS7);
+        return output;
     }
 
     /// <summary>
@@ -200,10 +202,40 @@ internal sealed class ObjectDecryptor
             return [];
         }
 
-        using var aes = Aes.Create();
-        aes.Key = key;
-        var plain = aes.DecryptCbc(data.Slice(16, (data.Length - 16) & ~15), data[..16], PaddingMode.None);
-        var pad = plain[^1];
-        return pad is >= 1 and <= 16 && plain.AsSpan(plain.Length - pad).IndexOfAnyExcept(pad) < 0 ? plain[..^pad] : plain;
+        var cipher = data.Slice(16, (data.Length - 16) & ~15);
+        var buffer = ArrayPool<byte>.Shared.Rent(cipher.Length);
+        try
+        {
+            var plain = buffer.AsSpan(0, AesFor(key).DecryptCbc(cipher, data[..16], buffer, PaddingMode.None));
+            var pad = plain[^1];
+            return (pad is >= 1 and <= 16 && plain[^pad..].IndexOfAnyExcept(pad) < 0 ? plain[..^pad] : plain).ToArray();
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
+        }
     }
+
+    /// <summary>
+    /// This thread's <see cref="Aes"/>, keyed with <paramref name="key"/>: <c>Aes.Create</c> per string cost more than
+    /// the decryption itself. The key is set again only when the array changes, which for AES-256 is never.
+    /// </summary>
+    /// <remarks>shortcut: one instance per thread, never disposed; it holds one native key handle per thread that ever decrypts.</remarks>
+    private static Aes AesFor(byte[] key)
+    {
+        var aes = t_aes ??= Aes.Create();
+        if (!ReferenceEquals(t_aesKey, key))
+        {
+            aes.Key = key;
+            t_aesKey = key;
+        }
+
+        return aes;
+    }
+
+    [ThreadStatic]
+    private static Aes? t_aes;
+
+    [ThreadStatic]
+    private static byte[]? t_aesKey;
 }
