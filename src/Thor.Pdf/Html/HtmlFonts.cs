@@ -350,7 +350,7 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
     }
 
     /// <summary>
-    /// The font of a TrueType, OpenType or WOFF file, or font <paramref name="index"/> of a collection; null when it is
+    /// The font of a TrueType, OpenType, WOFF or WOFF2 file, or font <paramref name="index"/> of a collection; null when it is
     /// none of them, or forbids embedding.
     /// </summary>
     private PdfEmbeddedFont? FromBytes(byte[] data, int index = 0)
@@ -362,18 +362,19 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
                 return FontCollection.Extract(data, index) is { } member ? PdfEmbeddedFont.FromBytes(member) : null;
             }
 
-            if (!WoffFont.IsWoff(data))
+            if (!WoffFont.IsWoff(data) && !Woff2Font.IsWoff2(data))
             {
                 return PdfEmbeddedFont.FromBytes(data);
             }
 
-            var font = WoffFont.Unpack(data, (int)Math.Min(MaxFileSize, MaxFontBytes - _fontBytes));
+            var budget = (int)Math.Min(MaxFileSize, MaxFontBytes - _fontBytes);
+            var font = WoffFont.IsWoff(data) ? WoffFont.Unpack(data, budget) : Woff2Font.Unpack(data, budget);
             _fontBytes += font?.Length ?? 0;
             return font is null ? null : PdfEmbeddedFont.FromBytes(font);
         }
         catch (ArgumentException)
         {
-            return null; // WOFF2 and fonts that forbid embedding are not drawn.
+            return null; // Fonts that forbid embedding are not drawn.
         }
     }
 }

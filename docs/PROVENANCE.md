@@ -44,7 +44,8 @@ contributors and users can check that no code under an incompatible license was 
 (`TestSupport/PngWriter.cs`) was checked once against Pillow's decoder: its 24 files of every 8- and 16-bit colour type,
 palette depth and interlacing decode to the same samples.
 
-`tests/Thor.Pdf.Tests/Fixtures/Fonts/test-glyf.ttf` and `test-cff.otf` are made by fontTools 4.62.1 (MIT) from
+`tests/Thor.Pdf.Tests/Fixtures/Fonts/test-glyf.ttf` and `test-cff.otf`, and their WOFF2 copies `test-glyf.woff2` (glyf,
+loca and hmtx transformed) and `test-cff.woff2`, are made by fontTools 4.62.1 (MIT) with Brotli from
 `Fixtures/src/fonts.py`, run by hand; fontTools is not a dependency. Their glyphs are plain boxes drawn by the script, so
 no third-party font is in the repository.
 

@@ -60,9 +60,9 @@ handles:
   attributes (`bgcolor`, `cellpadding`, `align`…).
 - **Lists, images, links, bookmarks**: numbered and bulleted lists; JPEG and PNG images, from files or base64
   `data:` URLs; internal and external links; a bookmark outline built from the headings.
-- **Fonts**: `@font-face` with TrueType, OpenType and WOFF fonts, embedded as subsets; `FontDirectories` (for example
-  `HtmlConversionOptions.SystemFontDirectories`) to draw with the fonts installed on the machine instead of the 14
-  standard PDF fonts.
+- **Fonts**: `@font-face` with TrueType, OpenType, WOFF and WOFF2 fonts, embedded as subsets; `FontDirectories` (for
+  example `HtmlConversionOptions.SystemFontDirectories`) to draw with the fonts installed on the machine, collections
+  (`.ttc`) included, instead of the 14 standard PDF fonts; bold and italic imitated when a family lacks them.
 - **PDF/A-2b**: `Conformance = PdfConformance.PdfA2b` writes an archival file, with every font embedded.
 - **Safe by default**: only files under `BaseDirectory` are read, never the network.
 
@@ -229,8 +229,7 @@ every page, even when the page tree declares a wrong count: size anything by the
 - PDF/A: PDF/A-2b only (not 2u, 2a, 1 or 3); an existing PDF is not converted, and the conformance of an opened file
   is not read.
 - HTML: no floats, positioning, `min-`/`max-` sizes, pseudo-classes, attribute selectors, `var()`, SVG or WebP
-  images; table headers are not repeated on each page; no synthetic bold or italic; WOFF2 and `.ttc` collections are
-  not read; colours with alpha are painted opaque.
+  images; table headers are not repeated on each page; colours with alpha are painted opaque.
 
 ## Build and test
 

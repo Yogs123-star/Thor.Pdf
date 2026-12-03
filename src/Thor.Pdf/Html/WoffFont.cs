@@ -7,7 +7,6 @@ using System.IO.Compression;
 namespace Thor.Pdf.Html;
 
 /// <summary>Unpacks WOFF 1.0 files (W3C WOFF File Format 1.0) into the TrueType or OpenType font they wrap.</summary>
-// shortcut: WOFF2 (Brotli and transformed glyf and loca tables) is not read; add it if web fonts that ship only WOFF2 matter.
 internal static class WoffFont
 {
     private const int HeaderSize = 44;

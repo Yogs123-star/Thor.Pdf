@@ -252,6 +252,119 @@ public sealed class HtmlFontTests : IDisposable
         Assert.Equal(["Times-BoldItalic"], FontNames(document));
     }
 
+    [Fact]
+    public void Woff2Files_AreRead_TransformedOrNot_AndCutOnesAreSkipped()
+    {
+        Directory.CreateDirectory(Fonts);
+        File.Copy(Fixture("Fonts", "test-glyf.woff2"), Path.Combine(Fonts, "glyf.woff2"));
+        File.Copy(Fixture("Fonts", "test-cff.woff2"), Path.Combine(Fonts, "cff.woff2"));
+        File.WriteAllBytes(Path.Combine(Fonts, "cut.woff2"), File.ReadAllBytes(Fixture("Fonts", "test-glyf.woff2"))[..300]);
+        var html = "<style>@font-face { font-family: G; src: url(fonts/cut.woff2), url(fonts/glyf.woff2) format('woff2') }"
+            + "@font-face { font-family: C; src: url(fonts/cff.woff2) }</style><p style='font-family: G'>Hé</p><p style='font-family: C'>b</p>";
+
+        using var document = Reread(HtmlConverter.Convert(html, new HtmlConversionOptions { BaseDirectory = _directory }));
+
+        Assert.Equal(["ThorTestGlyf-Regular", "ThorTestGlyf-Regular", "ThorTestCff-Regular"], FontNames(document));
+        Assert.Equal(["Hé", "b"], Lines(document));
+    }
+
+    [Theory]
+    [InlineData("test-glyf")]
+    [InlineData("test-cff")]
+    public void Woff2Files_UnpackToTheTablesOfTheFontTheyWereMadeFrom(string name)
+    {
+        var original = Tables(File.ReadAllBytes(Fixture("Fonts", name + (name == "test-cff" ? ".otf" : ".ttf"))));
+        var unpacked = Tables(Woff2Font.Unpack(File.ReadAllBytes(Fixture("Fonts", name + ".woff2")), 1 << 20)!);
+
+        Assert.Equal(original.Keys.Order(), unpacked.Keys.Order());
+        foreach (var tag in original.Keys.Where(tag => tag is not ("glyf" or "loca" or "head")))
+        {
+            Assert.True(original[tag].SequenceEqual(unpacked[tag]), tag);
+        }
+
+        Assert.True(original["head"].AsSpan(18, 32).SequenceEqual(unpacked["head"].AsSpan(18, 32))); // But the checksum adjustment, flags (WOFF2 sets bit 11) and loca format.
+        Assert.Null(Woff2Font.Unpack(File.ReadAllBytes(Fixture("Fonts", name + ".woff2")), 1000)); // Larger than allowed.
+    }
+
+    [Fact]
+    public void Woff2Glyphs_HaveTheOutlinesOfTheOriginalGlyphs()
+    {
+        var original = Tables(File.ReadAllBytes(Fixture("Fonts", "test-glyf.ttf")));
+        var unpacked = Tables(Woff2Font.Unpack(File.ReadAllBytes(Fixture("Fonts", "test-glyf.woff2")), 1 << 20)!);
+        var glyphs = BinaryPrimitives.ReadUInt16BigEndian(original["maxp"].AsSpan(4));
+        var longOffsets = BinaryPrimitives.ReadInt16BigEndian(original["head"].AsSpan(50)) == 1;
+
+        for (var g = 0; g < glyphs; g++)
+        {
+            Assert.Equal(Outline(original["glyf"], original["loca"], longOffsets, g), Outline(unpacked["glyf"], unpacked["loca"], true, g));
+        }
+    }
+
+    // A glyph's contour ends, on-curve flags and absolute points, or its components' bytes for a composite glyph.
+    private static string Outline(byte[] glyf, byte[] loca, bool longOffsets, int glyph)
+    {
+        int Offset(int g) => longOffsets ? BinaryPrimitives.ReadInt32BigEndian(loca.AsSpan(4 * g)) : 2 * BinaryPrimitives.ReadUInt16BigEndian(loca.AsSpan(2 * g));
+        var (start, end) = (Offset(glyph), Offset(glyph + 1));
+        if (start == end)
+        {
+            return "empty";
+        }
+
+        var data = glyf.AsSpan(start, end - start).ToArray();
+        var contours = BinaryPrimitives.ReadInt16BigEndian(data);
+        var box = Convert.ToHexString(data, 2, 8);
+        if (contours < 0)
+        {
+            return box + " composite " + Convert.ToHexString(data, 10, data.Length - 10).TrimEnd('0');
+        }
+
+        var ends = Enumerable.Range(0, contours).Select(c => BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(10 + (2 * c)))).ToArray();
+        var at = 10 + (2 * contours);
+        at += 2 + BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(at));
+        var count = ends[^1] + 1;
+        var flags = new List<byte>();
+        while (flags.Count < count)
+        {
+            var flag = data[at++];
+            flags.Add(flag);
+            for (var repeat = (flag & 8) != 0 ? data[at++] : 0; repeat > 0; repeat--)
+            {
+                flags.Add(flag);
+            }
+        }
+
+        int[] Coordinates(int shortBit, int sameBit)
+        {
+            var (values, value) = (new int[count], 0);
+            for (var i = 0; i < count; i++)
+            {
+                var flag = flags[i];
+                value += (flag & shortBit) != 0 ? ((flag & sameBit) != 0 ? data[at++] : -data[at++])
+                    : (flag & sameBit) != 0 ? 0 : BinaryPrimitives.ReadInt16BigEndian(data.AsSpan((at += 2) - 2));
+                values[i] = value;
+            }
+
+            return values;
+        }
+
+        var xs = Coordinates(2, 16);
+        var ys = Coordinates(4, 32);
+        return $"{box} {string.Join(',', ends)} " + string.Join(' ', Enumerable.Range(0, count).Select(i => $"{flags[i] & 1}:{xs[i]},{ys[i]}"));
+    }
+
+    private static Dictionary<string, byte[]> Tables(byte[] sfnt)
+    {
+        var tables = new Dictionary<string, byte[]>();
+        for (var i = 0; i < BinaryPrimitives.ReadUInt16BigEndian(sfnt.AsSpan(4)); i++)
+        {
+            var entry = sfnt.AsSpan(12 + (16 * i));
+            var (offset, length) = (BinaryPrimitives.ReadInt32BigEndian(entry[8..]), BinaryPrimitives.ReadInt32BigEndian(entry[12..]));
+            tables[Encoding.ASCII.GetString(entry[..4])] = sfnt[offset..(offset + length)];
+        }
+
+        return tables;
+    }
+
     private static string[] Lines(PdfDocument document) => document.ExtractText().Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     private static int Count(string text, string part) => (text.Length - text.Replace(part, string.Empty, StringComparison.Ordinal).Length) / part.Length;

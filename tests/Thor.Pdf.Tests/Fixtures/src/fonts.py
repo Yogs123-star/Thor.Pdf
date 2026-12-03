@@ -75,3 +75,8 @@ for n in names:
 fb.setupCFF("ThorTestCff-Regular", {"FullName": "ThorTestCff"}, charstrings, {})
 common(fb, "ThorTestCff")
 fb.save(out / "test-cff.otf")
+
+# WOFF 2.0 copies of both: glyf, loca and hmtx transformed in the TrueType one, no table transformed in the CFF one.
+from fontTools.ttLib import woff2
+woff2.compress(str(out / "test-glyf.ttf"), str(out / "test-glyf.woff2"), transform_tables={"glyf", "loca", "hmtx"})
+woff2.compress(str(out / "test-cff.otf"), str(out / "test-cff.woff2"))
