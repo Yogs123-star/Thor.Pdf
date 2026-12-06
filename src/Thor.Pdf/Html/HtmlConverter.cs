@@ -67,7 +67,7 @@ public sealed class HtmlConversionOptions
 /// an inch of margin when it says nothing). The <c>title</c> becomes the document's title.
 /// </summary>
 /// <remarks>
-/// Blocks, text, lists, tables and images (JPEG and PNG) are laid out; links become link annotations and headings the
+/// Blocks, text, lists, tables and images (JPEG, PNG and SVG drawings) are laid out; links become link annotations and headings the
 /// document outline. Text is drawn in the fonts of <c>@font-face</c> rules, else in those of the font directories of
 /// <see cref="HtmlConversionOptions.FontDirectories"/>, else in the 14 standard fonts, a character none can show being
 /// a question mark.

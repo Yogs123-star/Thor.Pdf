@@ -35,6 +35,12 @@ internal sealed class HtmlTokenizer(string html)
     private readonly HashSet<string> _attributeNames = new(StringComparer.Ordinal);
     private bool _rawTextDecoded;
 
+    /// <summary>
+    /// Whether the tree builder is inside an <c>svg</c>: no element's contents are raw text there, and a
+    /// <c>&lt;![CDATA[</c> section is text.
+    /// </summary>
+    public bool InForeignContent { get; set; }
+
     /// <summary>The next token; <see cref="HtmlTokenKind.EndOfFile"/> once the input is consumed, and after.</summary>
     /// <returns>The token.</returns>
     public HtmlToken Next()
@@ -112,6 +118,11 @@ internal sealed class HtmlTokenizer(string html)
             case '?':
                 SkipPast(">", _position + 2);
                 return null;
+            case '!' when InForeignContent && string.CompareOrdinal(_html, _position, "<![CDATA[", 0, 9) == 0:
+                var end = _html.IndexOf("]]>", _position + 9, StringComparison.Ordinal);
+                var text = _html[(_position + 9)..(end < 0 ? _html.Length : end)];
+                _position = end < 0 ? _html.Length : end + 3;
+                return Text(text);
             case '!' when string.CompareOrdinal(_html, _position, "<!--", 0, 4) == 0:
                 SkipComment();
                 return null;
@@ -224,7 +235,7 @@ internal sealed class HtmlTokenizer(string html)
             return new HtmlToken(HtmlTokenKind.EndTag, name, NoAttributes, false);
         }
 
-        switch (name)
+        switch (InForeignContent ? null : name)
         {
             case "script" or "style" or "xmp" or "iframe" or "noembed" or "noframes":
                 _rawTextElement = name;

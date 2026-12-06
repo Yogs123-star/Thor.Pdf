@@ -30,7 +30,9 @@ internal sealed partial class HtmlLayout
     private readonly Dictionary<string, double> _anchors = new(StringComparer.Ordinal);
     private readonly List<(int Level, string Title, double Top)> _headings = [];
     private readonly Dictionary<HtmlElement, int> _listCounters = [];
-    private readonly Dictionary<string, PdfImage?> _images = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (PdfImage? Image, SvgPicture? Picture)> _images = new(StringComparer.Ordinal);
+    private Dictionary<string, HtmlElement>? _svgIds;
+    private readonly SvgBudget _svgBudget = new();
     private long _pixels;
 
     /// <summary>A list marker drawn as a shape: <c>disc</c>, <c>circle</c> or <c>square</c>, its left edge, top and size.</summary>
@@ -207,12 +209,16 @@ internal sealed partial class HtmlLayout
     }
 
     /// <summary>
-    /// Adds an <c>img</c> to the line: its picture, sized by its width and height (CSS or attributes), the missing one
-    /// keeping its proportions, else 96 to the inch; its <c>alt</c> text when the picture cannot be read.
+    /// Adds an <c>img</c> or an <c>svg</c> to the line: its picture, sized by its width and height (CSS or attributes),
+    /// the missing one keeping its proportions, else its own size at 96 pixels to the inch (300 by 150 for a drawing
+    /// without one); the <c>alt</c> text of an <c>img</c> whose picture cannot be read.
     /// </summary>
     private void AddImage(HtmlElement element, CssComputedStyle style, InlineContext context, InlineContent inline, double? containingWidth)
     {
-        if (LoadImage(element.GetAttribute("src")) is not { } image)
+        var (image, picture) = element.IsSvg
+            ? (null, SvgPicture.Create(element, id => SvgElement(id), style.Color, _svgBudget))
+            : LoadImage(element.GetAttribute("src"));
+        if (image is null && picture is null)
         {
             if (element.GetAttribute("alt") is { Length: > 0 } alt)
             {
@@ -229,44 +235,89 @@ internal sealed partial class HtmlLayout
             _ => null,
         };
         double? height = style.Height.Unit == CssUnit.Point ? style.Height.Value : null;
-        var (w, h) = (width, height) switch
-        {
-            ({ } both, { } and) => (both, and),
-            ({ } only, null) => (only, only * image.Height / image.Width),
-            (null, { } only) => (only * image.Width / image.Height, only),
-            _ => (image.Width * PointsPerPixel, image.Height * PointsPerPixel),
-        };
+        var (w, h) = image is not null
+            ? Size(width, height, image.Width * PointsPerPixel, image.Height * PointsPerPixel, (double)image.Width / image.Height)
+            : Size(width, height, picture!.Width, picture.Height, picture.Ratio);
         (w, h) = (CssValues.Clamp(w), CssValues.Clamp(h));
         if (w > 0 && h > 0)
         {
-            inline.AddImage(Run(style, context) with { Text = TextRun.ObjectText, Image = image, ImageWidth = w, LineHeight = h, Lines = TextLines.None, Background = null });
+            inline.AddImage(Run(style, context) with
+            {
+                Text = TextRun.ObjectText, Image = image, Picture = picture, ImageWidth = w, LineHeight = h, Lines = TextLines.None, Background = null,
+            });
         }
     }
 
-    /// <summary>The picture <paramref name="src"/> names, read once; null when it cannot be read, is not a JPEG or PNG, or is CMYK when that is not drawn.</summary>
-    private PdfImage? LoadImage(string? src)
+    /// <summary>
+    /// The size of a replaced element (CSS 2, 10.3.2 and 10.6.2): what CSS gives, the rest from its own size or
+    /// proportions, 300 by 150 pixels when it has neither.
+    /// </summary>
+    private static (double Width, double Height) Size(double? width, double? height, double? ownWidth, double? ownHeight, double? ratio)
+    {
+        const double DefaultWidth = 300 * PointsPerPixel, DefaultHeight = 150 * PointsPerPixel;
+        ratio = ratio is > 0 and < double.PositiveInfinity ? ratio : null;
+        return (width, height) switch
+        {
+            ({ } both, { } and) => (both, and),
+            ({ } only, null) => (only, ratio is { } r ? only / r : ownHeight ?? DefaultHeight),
+            (null, { } only) => (ratio is { } r ? only * r : ownWidth ?? DefaultWidth, only),
+            _ => (ownWidth, ownHeight, ratio) switch
+            {
+                ({ } w, { } h, _) => (w, h),
+                ({ } w, null, { } r) => (w, w / r),
+                (null, { } h, { } r) => (h * r, h),
+                (_, _, { } r) => (DefaultWidth, DefaultWidth / r),
+                _ => (ownWidth ?? DefaultWidth, ownHeight ?? DefaultHeight),
+            },
+        };
+    }
+
+    /// <summary>The SVG element of the document with that id, for the drawings written in the page.</summary>
+    private HtmlElement? SvgElement(string id)
+    {
+        if (_svgIds is null)
+        {
+            _svgIds = new(StringComparer.Ordinal);
+            foreach (var element in _document.Root.Descendants())
+            {
+                if (element.IsSvg && element.GetAttribute("id") is { Length: > 0 } name)
+                {
+                    _svgIds.TryAdd(name, element);
+                }
+            }
+        }
+
+        return _svgIds.GetValueOrDefault(id);
+    }
+
+    /// <summary>
+    /// The picture <paramref name="src"/> names, read once: a JPEG or PNG, or an SVG drawing; neither when it cannot be
+    /// read, or is a CMYK image when that is not drawn.
+    /// </summary>
+    private (PdfImage? Image, SvgPicture? Picture) LoadImage(string? src)
     {
         if (string.IsNullOrWhiteSpace(src))
         {
-            return null;
+            return default;
         }
 
-        if (!_images.TryGetValue(src, out var image))
+        if (!_images.TryGetValue(src, out var loaded))
         {
+            var data = _resources.ReadImage(src);
             try
             {
-                image = _resources.ReadImage(src) is { } data && TakePixels(data) ? PdfImage.FromBytes(data) : null;
-                image = _rgbOnly && image is { IsCmyk: true } ? null : image;
+                var image = data is not null && TakePixels(data) ? PdfImage.FromBytes(data) : null;
+                loaded = (_rgbOnly && image is { IsCmyk: true } ? null : image, null);
             }
             catch (Exception e) when (e is InvalidDataException or PdfUnsupportedFeatureException or PdfLimitExceededException)
             {
-                image = null;
+                loaded = (null, SvgPicture.Read(data!, PdfColor.Gray(0), _svgBudget));
             }
 
-            _images[src] = image;
+            _images[src] = loaded;
         }
 
-        return image;
+        return loaded;
     }
 
     /// <summary>

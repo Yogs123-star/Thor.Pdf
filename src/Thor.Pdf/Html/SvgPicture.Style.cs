@@ -1,0 +1,156 @@
+// Copyright (c) 2026 Thor.Pdf contributors
+// Licensed under the MIT License. See LICENSE in the repository root.
+
+using System.Globalization;
+using Thor.Pdf.Drawing;
+
+namespace Thor.Pdf.Html;
+
+/// <summary>
+/// The painting properties of an SVG element (SVG 2, 13): inherited from its parent unless it sets them, but for
+/// <c>opacity</c>, which multiplies down the tree. Paints are kept as written, keywords in lower case.
+/// </summary>
+internal sealed record SvgStyle(
+    string Fill, double FillOpacity, bool EvenOdd, string Stroke, double StrokeOpacity, double StrokeWidth,
+    PdfLineCap Cap, PdfLineJoin Join, double MiterLimit, double[]? Dash, double DashOffset, PdfColor Color, bool Visible,
+    double Opacity)
+{
+    public static SvgStyle Initial(PdfColor color) =>
+        new("black", 1, false, "none", 1, 1, PdfLineCap.Butt, PdfLineJoin.Miter, 4, null, 0, color, true, 1);
+
+    /// <summary>This style with the properties <paramref name="declarations"/> sets that are valid.</summary>
+    public SvgStyle With(Dictionary<string, string> declarations)
+    {
+        if (declarations.Count == 0)
+        {
+            return this;
+        }
+
+        var style = this;
+        foreach (var (name, value) in declarations)
+        {
+            if (value == "inherit")
+            {
+                continue;
+            }
+
+            style = name switch
+            {
+                "fill" when IsPaint(value) => style with { Fill = value },
+                "stroke" when IsPaint(value) => style with { Stroke = value },
+                "fill-opacity" when Fraction(value) is { } opacity => style with { FillOpacity = opacity },
+                "stroke-opacity" when Fraction(value) is { } opacity => style with { StrokeOpacity = opacity },
+                "opacity" when Fraction(value) is { } opacity => style with { Opacity = Opacity * opacity },
+                "fill-rule" when value is "nonzero" or "evenodd" => style with { EvenOdd = value == "evenodd" },
+                "stroke-width" when SvgPicture.Length(value, double.NaN, double.NaN) is >= 0 and var width && double.IsFinite(width) =>
+                    style with { StrokeWidth = width },
+                "stroke-linecap" when value is "butt" or "round" or "square" =>
+                    style with { Cap = value == "butt" ? PdfLineCap.Butt : value == "round" ? PdfLineCap.Round : PdfLineCap.Square },
+                "stroke-linejoin" when value is "miter" or "miter-clip" or "arcs" or "round" or "bevel" =>
+                    style with { Join = value == "round" ? PdfLineJoin.Round : value == "bevel" ? PdfLineJoin.Bevel : PdfLineJoin.Miter },
+                "stroke-miterlimit" when double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var limit) && limit >= 1 && limit <= 1e6 =>
+                    style with { MiterLimit = limit },
+                "stroke-dasharray" => style with { Dash = DashArray(value) },
+                "stroke-dashoffset" when SvgPicture.Length(value, double.NaN, double.NaN) is var offset && double.IsFinite(offset) =>
+                    style with { DashOffset = offset },
+                "color" when value == "currentcolor" => style,
+                "color" when CssValues.ParseColor(value) is PdfColor color => style with { Color = color },
+                "visibility" when value is "visible" or "hidden" or "collapse" => style with { Visible = value == "visible" },
+                _ => style,
+            };
+        }
+
+        return style;
+    }
+
+    // An invalid paint is ignored, the inherited one kept.
+    private static bool IsPaint(string value) =>
+        value is "none" or "currentcolor" || value.StartsWith("url(", StringComparison.OrdinalIgnoreCase) || CssValues.ParseColor(value) is not null;
+
+    // A number from 0 to 1, or a percentage, clamped.
+    private static double? Fraction(string value)
+    {
+        var percent = value.EndsWith('%');
+        return double.TryParse(percent ? value[..^1] : value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number)
+            ? Math.Clamp(percent ? number / 100 : number, 0, 1)
+            : null;
+    }
+
+    // The dashes and gaps, repeated once when their count is odd; null (a solid line) for none, or when one is negative or all are 0.
+    private static double[]? DashArray(string value)
+    {
+        if (value == "none")
+        {
+            return null;
+        }
+
+        var lengths = new List<double>();
+        foreach (var item in value.Split([',', ' ', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            var length = SvgPicture.Length(item, double.NaN, double.NaN);
+            if (!(length >= 0 && length <= 1e9) || lengths.Count >= 64)
+            {
+                return null;
+            }
+
+            lengths.Add(length);
+        }
+
+        if (lengths.Count == 0 || lengths.All(length => length == 0))
+        {
+            return null;
+        }
+
+        return lengths.Count % 2 == 1 ? [.. lengths, .. lengths] : [.. lengths];
+    }
+}
+
+/// <summary>The properties an SVG element sets, from its presentation attributes and its <c>style</c> attribute.</summary>
+internal sealed partial class SvgPicture
+{
+    private static readonly HashSet<string> Properties =
+    [
+        "fill", "fill-opacity", "fill-rule", "stroke", "stroke-opacity", "stroke-width", "stroke-linecap", "stroke-linejoin",
+        "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "color", "visibility", "display", "opacity", "stop-color",
+    ];
+
+    /// <summary>
+    /// The properties <paramref name="element"/> sets, by name: its presentation attributes, then the declarations of its
+    /// <c>style</c> attribute, which win; values trimmed, keywords to be compared in lower case.
+    /// </summary>
+    private static Dictionary<string, string> Declarations(HtmlElement element)
+    {
+        var declarations = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var attribute in element.Attributes)
+        {
+            if (Properties.Contains(attribute.Name))
+            {
+                declarations[attribute.Name] = Value(attribute.Value);
+            }
+        }
+
+        if (element.GetAttribute("style") is { } style)
+        {
+            foreach (var declaration in style.Split(';'))
+            {
+                var colon = declaration.IndexOf(':', StringComparison.Ordinal);
+                var name = colon < 0 ? string.Empty : declaration[..colon].Trim().ToLowerInvariant();
+                if (Properties.Contains(name))
+                {
+                    var value = declaration[(colon + 1)..];
+                    var important = value.IndexOf("!important", StringComparison.OrdinalIgnoreCase);
+                    declarations[name] = Value(important < 0 ? value : value[..important]);
+                }
+            }
+        }
+
+        return declarations;
+    }
+
+    // A url() keeps its case, ids being case-sensitive.
+    private static string Value(string value)
+    {
+        var trimmed = value.Trim();
+        return trimmed.StartsWith("url(", StringComparison.OrdinalIgnoreCase) ? trimmed : trimmed.ToLowerInvariant();
+    }
+}

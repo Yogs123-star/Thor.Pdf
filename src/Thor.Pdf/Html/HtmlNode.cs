@@ -49,6 +49,9 @@ internal sealed class HtmlElement : HtmlNode
     /// <summary>The tag name, in ASCII lower case.</summary>
     public string Name { get; }
 
+    /// <summary>Whether the element is in the SVG namespace: <c>svg</c> and what is written inside it.</summary>
+    public bool IsSvg { get; init; }
+
     /// <summary>The attributes in the order written; a repeated name keeps its first value.</summary>
     public IReadOnlyList<HtmlAttribute> Attributes => _attributes;
 

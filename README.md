@@ -61,6 +61,9 @@ handles:
   rows repeat on each page, and a heading just before a table stays with its first rows.
 - **Lists, images, links, bookmarks**: numbered and bulleted lists; JPEG and PNG images, from files or base64
   `data:` URLs; internal and external links; a bookmark outline built from the headings.
+- **SVG**: drawings written in the page or read as images (`.svg` files, `data:` URLs), drawn as vector paths: shapes
+  and paths, groups, `use` and `symbol`, transforms, `viewBox`, fill and stroke (colour, opacity, width, dashes, caps,
+  joins, fill rule), as attributes or in a `style` attribute.
 - **Fonts**: `@font-face` with TrueType, OpenType, WOFF and WOFF2 fonts, embedded as subsets; `FontDirectories` (for
   example `HtmlConversionOptions.SystemFontDirectories`) to draw with the fonts installed on the machine, collections
   (`.ttc`) included, instead of the 14 standard PDF fonts; bold and italic imitated when a family lacks them.
@@ -229,8 +232,9 @@ every page, even when the page tree declares a wrong count: size anything by the
   can still hold the glyphs of removed text; JPEG and inline images under an area are removed whole.
 - PDF/A: PDF/A-2b only (not 2u, 2a, 1 or 3); an existing PDF is not converted, and the conformance of an opened file
   is not read.
-- HTML: no floats, positioning, `min-`/`max-` sizes, pseudo-classes, attribute selectors, `var()`, SVG or WebP
-  images; colours with alpha are painted opaque.
+- HTML: no floats, positioning, `min-`/`max-` sizes, pseudo-classes, attribute selectors, `var()` or WebP images;
+  colours with alpha are painted opaque. SVG: no text, embedded images, clipping, masks, markers, patterns, filters or
+  style sheets; a gradient paints in the colour of its first stop; inline drawings get no border or background.
 
 ## Build and test
 
