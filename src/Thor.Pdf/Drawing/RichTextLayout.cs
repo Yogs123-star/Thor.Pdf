@@ -28,19 +28,30 @@ internal enum TextSynthesis
 /// A run of a paragraph as the layout reads it: a <see cref="PdfTextRun"/>, with the height of its line box
 /// (<paramref name="LineHeight"/>, in user space units) and the background HTML gives inline elements. A run with an
 /// <paramref name="Image"/> is that image instead of text: one object character, <paramref name="ImageWidth"/> wide and
-/// as high as its line height, standing on the baseline. <paramref name="Link"/> is what the run links to, for the caller; <paramref name="Synthetic"/> the styles its font lacks.
+/// as high as its line height, standing on the baseline; so is a run with a <paramref name="Picture"/>, drawn by it.
+/// <paramref name="Link"/> is what the run links to, for the caller; <paramref name="Synthetic"/> the styles its font lacks.
 /// </summary>
 internal sealed record TextRun(
     string Text, PdfDrawingFont Font, double Size, double LineHeight, PdfColor? Color,
     TextLines Lines = TextLines.None, PdfColor? Background = null, PdfImage? Image = null, double ImageWidth = 0,
-    string? Link = null, TextSynthesis Synthetic = TextSynthesis.None)
+    string? Link = null, TextSynthesis Synthetic = TextSynthesis.None, PdfPicture? Picture = null)
 {
     /// <summary>The text of an image run.</summary>
     public const string ObjectText = "\uFFFC";
 
-    public double Ascent => Image is null ? Font.Ascent * Size / 1000 : LineHeight;
+    /// <summary>Whether the run is an image or a picture rather than text.</summary>
+    public bool IsObject => Image is not null || Picture is not null;
 
-    public double Descent => Image is null ? -Font.Descent * Size / 1000 : 0;
+    public double Ascent => IsObject ? LineHeight : Font.Ascent * Size / 1000;
+
+    public double Descent => IsObject ? 0 : -Font.Descent * Size / 1000;
+}
+
+/// <summary>A drawing laid out like an image, painted on the page's content where it lands.</summary>
+internal abstract class PdfPicture
+{
+    /// <summary>Paints the picture into the rectangle whose lower left corner is (<paramref name="x"/>, <paramref name="y"/>).</summary>
+    public abstract void Draw(PdfCanvas canvas, double x, double y, double width, double height);
 }
 
 /// <summary>A piece of a line in one run: a space, or text without spaces.</summary>
@@ -135,7 +146,7 @@ internal static class RichTextLayout
             return _lines;
         }
 
-        private double Measure(int run, string text) => runs[run].Image is null ? runs[run].Font.MeasureText(text, runs[run].Size) : runs[run].ImageWidth;
+        private double Measure(int run, string text) => runs[run].IsObject ? runs[run].ImageWidth : runs[run].Font.MeasureText(text, runs[run].Size);
 
         private void FlushWord()
         {

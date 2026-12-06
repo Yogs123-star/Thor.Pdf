@@ -7,12 +7,13 @@ namespace Thor.Pdf.Html;
 /// Builds the tree from the tokens, with the rules of the HTML Living Standard (13.2.6) that shape ordinary pages:
 /// implied <c>html</c>, <c>head</c> and <c>body</c>; void elements; paragraphs, list items, definitions, headings,
 /// options and table parts closed by what follows them; <c>tbody</c> and <c>tr</c> implied in tables; end tags that
-/// close what is open inside them, within their scope.
+/// close what is open inside them, within their scope. Inside <c>svg</c> (13.2.6.5), elements are kept as written,
+/// <c>/&gt;</c> closing them, until an HTML element such as <c>p</c> or <c>div</c> breaks out of it.
 /// </summary>
 /// <remarks>
 /// shortcut: no adoption agency (misnested formatting such as <c>&lt;b&gt;&lt;i&gt;&lt;/b&gt;</c> just closes both,
 /// later text is no longer bold or italic), no foster parenting (text or a <c>div</c> written straight in a table stays
-/// in it), no foreign content (SVG, MathML) nor templates; upgrade when real pages need them.
+/// in it), no MathML, no HTML inside <c>foreignObject</c>, no templates; upgrade when real pages need them.
 /// </remarks>
 internal sealed class HtmlTreeBuilder(HtmlTokenizer tokenizer)
 {
@@ -49,9 +50,18 @@ internal sealed class HtmlTreeBuilder(HtmlTokenizer tokenizer)
 
     private static readonly HashSet<string> TableStructure = ["table", "thead", "tbody", "tfoot", "tr"];
 
+    // The HTML start tags that end foreign content (13.2.6.5), font only with a color, face or size.
+    private static readonly HashSet<string> BreaksOutOfSvg =
+    [
+        "b", "big", "blockquote", "body", "br", "center", "code", "dd", "div", "dl", "dt", "em", "embed", "h1", "h2",
+        "h3", "h4", "h5", "h6", "head", "hr", "i", "img", "li", "listing", "menu", "meta", "nobr", "ol", "p", "pre",
+        "ruby", "s", "small", "span", "strong", "strike", "sub", "sup", "table", "tt", "u", "ul", "var",
+    ];
+
     // Scopes (13.2.4.2): the search for an open element to close stops at these.
+    // foreignobject, desc and title: the SVG elements whose contents are HTML, title harmless for HTML's own.
     private static readonly HashSet<string> DefaultScope =
-        ["applet", "caption", "marquee", "object", "table", "td", "template", "th"];
+        ["applet", "caption", "marquee", "object", "table", "td", "template", "th", "foreignobject", "desc", "title"];
 
     private static readonly HashSet<string> ButtonScope = [.. DefaultScope, "button"];
     private static readonly HashSet<string> ListScope = [.. DefaultScope, "ol", "ul"];
@@ -91,12 +101,14 @@ internal sealed class HtmlTreeBuilder(HtmlTokenizer tokenizer)
                     AddText(skipNewline && token.Value.StartsWith('\n') ? token.Value[1..] : token.Value);
                     break;
                 case HtmlTokenKind.StartTag:
-                    StartTag(token.Value, token.Attributes);
+                    StartTag(token.Value, token.Attributes, token.SelfClosing);
                     break;
                 default:
                     EndTag(token.Value);
                     break;
             }
+
+            tokenizer.InForeignContent = InSvg;
         }
     }
 
@@ -151,8 +163,49 @@ internal sealed class HtmlTreeBuilder(HtmlTokenizer tokenizer)
         _open.Add(Body);
     }
 
-    private void StartTag(string name, IReadOnlyList<HtmlAttribute> attributes)
+    // Whether the current node is an SVG element whose contents are SVG: the HTML in a foreignObject, desc or title
+    // (13.2.6.5, HTML integration points) is read as HTML, inside it.
+    private bool InSvg => Current.IsSvg && Current.Name is not ("foreignobject" or "desc" or "title");
+
+    // Where the run of open SVG elements at the top of the stack starts; SVG elements are only ever under other SVG
+    // elements or an integration point, so the search stops at the first HTML element.
+    private int SvgStart()
     {
+        var i = _open.Count;
+        while (i > 0 && _open[i - 1].IsSvg)
+        {
+            i--;
+        }
+
+        return i;
+    }
+
+    private void StartTag(string name, IReadOnlyList<HtmlAttribute> attributes, bool selfClosing = false)
+    {
+        if (InSvg)
+        {
+            var svg = SvgStart();
+            if (!BreaksOutOfSvg.Contains(name) &&
+                !(name == "font" && attributes.Any(a => a.Name is "color" or "face" or "size")))
+            {
+                InsertSvg(name, attributes, selfClosing);
+                return;
+            }
+
+            _open.RemoveRange(svg, _open.Count - svg);
+        }
+
+        if (name == "svg")
+        {
+            if (!_inBody)
+            {
+                EnterBody();
+            }
+
+            InsertSvg(name, attributes, selfClosing);
+            return;
+        }
+
         switch (name)
         {
             case "html":
@@ -181,6 +234,25 @@ internal sealed class HtmlTreeBuilder(HtmlTokenizer tokenizer)
         var element = new HtmlElement(name, attributes);
         Current.Append(element);
         if (Void.Contains(name))
+        {
+            return;
+        }
+
+        if (_open.Count < HtmlDocument.MaxDepth)
+        {
+            _open.Add(element);
+        }
+        else
+        {
+            _flattened.Push(name);
+        }
+    }
+
+    private void InsertSvg(string name, IReadOnlyList<HtmlAttribute> attributes, bool selfClosing)
+    {
+        var element = new HtmlElement(name, attributes) { IsSvg = true };
+        Current.Append(element);
+        if (selfClosing)
         {
             return;
         }
@@ -266,6 +338,26 @@ internal sealed class HtmlTreeBuilder(HtmlTokenizer tokenizer)
         {
             _flattened.Pop();
             return;
+        }
+
+        // In svg, an end tag closes the nearest open svg element of its name; </p> and </br> leave the svg, and any other
+        // end tag is read as in HTML.
+        if (Current.IsSvg)
+        {
+            var svg = SvgStart();
+            if (name is "p" or "br")
+            {
+                _open.RemoveRange(svg, _open.Count - svg);
+            }
+
+            for (var i = _open.Count - 1; i >= svg; i--)
+            {
+                if (_open[i].Name == name)
+                {
+                    _open.RemoveRange(i, _open.Count - i);
+                    return;
+                }
+            }
         }
 
         switch (name)

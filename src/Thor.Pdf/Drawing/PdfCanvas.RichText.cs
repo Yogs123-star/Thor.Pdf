@@ -175,13 +175,22 @@ public sealed partial class PdfCanvas
     /// </summary>
     private void DrawGroup(TextRun run, Group group)
     {
-        if (run.Image is { } image)
+        if (run.IsObject)
         {
             for (var i = 0; i < group.Segments.Count; i++)
             {
-                if (!group.Segments[i].IsSpace)
+                if (group.Segments[i].IsSpace)
+                {
+                    continue;
+                }
+
+                if (run.Image is { } image)
                 {
                     DrawImage(image, group.Lefts[i], group.Baseline, run.ImageWidth, run.LineHeight);
+                }
+                else
+                {
+                    run.Picture!.Draw(this, group.Lefts[i], group.Baseline, run.ImageWidth, run.LineHeight);
                 }
             }
 

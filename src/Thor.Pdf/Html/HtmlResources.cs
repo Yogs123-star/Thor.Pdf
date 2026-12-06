@@ -110,10 +110,10 @@ internal sealed partial class HtmlResources
         Read(url, directory, MaxFontBytes) is var (data, file) ? (data, file.FullName) : null;
 
     /// <summary>
-    /// The bytes of the image <paramref name="url"/> names: a file under the base directory, or a <c>data:</c> URL in
-    /// base 64, which needs no base directory; null when it cannot be read.
+    /// The bytes of the image <paramref name="url"/> names: a file under the base directory, or a <c>data:</c> URL,
+    /// which needs no base directory: in base 64, or percent-encoded text such as an SVG drawing, read as UTF-8; null
+    /// when it cannot be read.
     /// </summary>
-    // shortcut: a data: URL that is not in base 64 is not read; images are JPEG or PNG, always written in base 64.
     public byte[]? ReadImage(string url)
     {
         url = url.Trim();
@@ -123,9 +123,14 @@ internal sealed partial class HtmlResources
         }
 
         var comma = url.IndexOf(',', StringComparison.Ordinal);
-        if (comma < 0 || !url.AsSpan(5, comma - 5).Trim().EndsWith(";base64", StringComparison.OrdinalIgnoreCase))
+        if (comma < 0)
         {
             return null;
+        }
+
+        if (!url.AsSpan(5, comma - 5).Trim().EndsWith(";base64", StringComparison.OrdinalIgnoreCase))
+        {
+            return Encoding.UTF8.GetBytes(Uri.UnescapeDataString(url[(comma + 1)..]));
         }
 
         var payload = Uri.UnescapeDataString(url[(comma + 1)..]).Where(c => !char.IsWhiteSpace(c)).ToArray();

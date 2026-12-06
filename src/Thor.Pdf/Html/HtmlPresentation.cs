@@ -34,17 +34,17 @@ internal static class HtmlPresentation
         }
 
         var name = element.Name;
-        if (name is "table" or "td" or "th" or "img" or "col" or "hr" or "iframe")
+        if (name is "table" or "td" or "th" or "img" or "col" or "hr" or "iframe" or "svg")
         {
-            if (Dimension(element, "width", positive: name != "img") is { } width)
+            if (Dimension(element, "width", positive: name is not ("img" or "svg")) is { } width)
             {
                 Add("width", width);
             }
         }
 
-        if (name is "td" or "th" or "tr" or "img" or "table" or "iframe")
+        if (name is "td" or "th" or "tr" or "img" or "table" or "iframe" or "svg")
         {
-            if (Dimension(element, "height", positive: true) is { } height)
+            if (Dimension(element, "height", positive: name != "svg") is { } height)
             {
                 Add("height", height);
             }

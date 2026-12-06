@@ -154,7 +154,7 @@ internal sealed partial class HtmlLayout
         AddLinks(pdf, links);
         AddOutlines(pdf);
 
-        if (_document.Root.Descendants().FirstOrDefault(element => element.Name == "title") is { } title &&
+        if (_document.Root.Descendants().FirstOrDefault(element => element.Name == "title" && !element.IsSvg) is { } title &&
             string.Join(' ', title.TextContent.Split((char[])[' ', '\t', '\n', '\r', '\f'], StringSplitOptions.RemoveEmptyEntries)) is { Length: > 0 } name)
         {
             pdf.Info.Title = name;
@@ -462,7 +462,7 @@ internal sealed partial class HtmlLayout
         {
             inline().AddBreak(Run(childStyle, context));
         }
-        else if (child.Name == "img")
+        else if (child.Name == "img" || (child.Name == "svg" && child.IsSvg))
         {
             if (record)
             {
