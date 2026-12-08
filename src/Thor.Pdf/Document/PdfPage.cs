@@ -34,6 +34,9 @@ public sealed class PdfPage
 
     internal PageNode Node => _node;
 
+    /// <summary>Whether the page cache holds the text of this page.</summary>
+    internal bool IsTextKept => _cachedText is not null;
+
     /// <summary>The document the page is read from.</summary>
     internal PdfDocument Document => _document;
 
@@ -63,7 +66,9 @@ public sealed class PdfPage
     /// <exception cref="PdfException">The page content cannot be read, or exceeds a limit of <see cref="PdfOpenOptions"/>.</exception>
     public PdfPageText GetText() => GetText(CancellationToken.None);
 
-    internal PdfPageText GetText(CancellationToken cancellationToken)
+    /// <param name="cancellationToken">Stops the reading.</param>
+    /// <param name="keep">False to read a page not read yet without keeping it, for a single pass over every page.</param>
+    internal PdfPageText GetText(CancellationToken cancellationToken, bool keep = true)
     {
         _document.ThrowIfDisposed();
         lock (_textLock)
@@ -73,8 +78,9 @@ public sealed class PdfPage
                 return _cachedText;
             }
 
-            var text = ReadText(cancellationToken);
-            if (_document.Options.CachePageText)
+            keep &= _document.Options.CachePageText;
+            var text = ReadText(keep, cancellationToken);
+            if (keep)
             {
                 _cachedText = text;
             }
@@ -134,7 +140,7 @@ public sealed class PdfPage
         ToDisplayPoint(new PdfPoint(rectangle.Left, rectangle.Top)),
     ]);
 
-    private PdfPageText ReadText(CancellationToken cancellationToken)
+    private PdfPageText ReadText(bool keep, CancellationToken cancellationToken)
     {
         try
         {
@@ -143,7 +149,7 @@ public sealed class PdfPage
             using var interpreter = new TextInterpreter(_document.Reader, _document.Fonts, _document.Options.MaxFormXObjectDepth, budget);
             interpreter.Run(ReadContent(warnings, budget), _node.Resources);
             var annotationOrder = interpreter.RunAnnotations(_node.Page.GetArray("Annots", _document.Reader), _node.Resources, out var annotationBoxes);
-            return TextLayoutEngine.Build(Number, interpreter.Glyphs, interpreter.FontNames, [.. warnings, .. interpreter.Warnings], _document.RecordArena, annotationOrder, annotationBoxes);
+            return TextLayoutEngine.Build(Number, interpreter.Glyphs, interpreter.FontNames, [.. warnings, .. interpreter.Warnings], keep ? _document.RecordArena : null, annotationOrder, annotationBoxes);
         }
         catch (Exception ex) when (ex is not (PdfException or OperationCanceledException or OutOfMemoryException))
         {

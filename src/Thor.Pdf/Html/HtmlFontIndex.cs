@@ -14,7 +14,8 @@ internal sealed record HtmlSystemFace(string Path, int Weight, string Style, int
 /// <summary>
 /// The TrueType and OpenType files and collections of font directories, by family name (typographic and legacy, every language) and by
 /// full and PostScript name for <c>local()</c>. Only the table directory and the <c>name</c>, <c>OS/2</c> and
-/// <c>head</c> tables of each file are read, once, when a name is first looked for.
+/// <c>head</c> tables of each file are read, once, when a name is first looked for; the result is shared by later
+/// conversions over the same directories until one of their folders changes.
 /// </summary>
 internal sealed class HtmlFontIndex(IReadOnlyList<string> directories)
 {
@@ -42,6 +43,12 @@ internal sealed class HtmlFontIndex(IReadOnlyList<string> directories)
         return _names!.GetValueOrDefault(name);
     }
 
+    /// <summary>The indexes already built, by directory list, kept while no directory below them changes.</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (long Stamp, Dictionary<string, List<HtmlSystemFace>> Families, Dictionary<string, HtmlSystemFace> Names)> Built = new();
+
+    // Linked files and folders are followed (Linux font folders hold links); the depth and the file count bound loops.
+    private static readonly EnumerationOptions Walk = new() { RecurseSubdirectories = true, IgnoreInaccessible = true, MaxRecursionDepth = 8, AttributesToSkip = FileAttributes.None };
+
     private void Build()
     {
         if (_families is not null)
@@ -49,12 +56,61 @@ internal sealed class HtmlFontIndex(IReadOnlyList<string> directories)
             return;
         }
 
+        var key = string.Join('\0', directories);
+        var stamp = Stamp();
+        if (stamp is { } known && Built.TryGetValue(key, out var built) && built.Stamp == known)
+        {
+            (_families, _names) = (built.Families, built.Names);
+            return;
+        }
+
+        Scan();
+        if (stamp is { } fresh)
+        {
+            // shortcut: the cache is emptied rather than trimmed; enough for the few directory lists a program uses.
+            if (Built.Count >= 16)
+            {
+                Built.Clear();
+            }
+
+            Built[key] = (fresh, _families!, _names!);
+        }
+    }
+
+    /// <summary>
+    /// The write times of the directories and of every folder below them, combined: adding, removing or renaming a font
+    /// changes the time of its folder. Null when a folder cannot be read, and the index is then not kept.
+    /// </summary>
+    private long? Stamp()
+    {
+        try
+        {
+            var stamp = new HashCode();
+            foreach (var directory in directories.Where(Directory.Exists))
+            {
+                stamp.Add(directory);
+                stamp.Add(Directory.GetLastWriteTimeUtc(directory).Ticks);
+                foreach (var folder in Directory.EnumerateDirectories(directory, "*", Walk))
+                {
+                    stamp.Add(folder);
+                    stamp.Add(Directory.GetLastWriteTimeUtc(folder).Ticks);
+                }
+            }
+
+            return stamp.ToHashCode();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    private void Scan()
+    {
         var (families, names) = (new Dictionary<string, List<HtmlSystemFace>>(StringComparer.OrdinalIgnoreCase), new Dictionary<string, HtmlSystemFace>(StringComparer.OrdinalIgnoreCase));
 
-        // Linked files and folders are followed (Linux font folders hold links); the depth and the file count bound loops.
-        var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, MaxRecursionDepth = 8, AttributesToSkip = FileAttributes.None };
         var files = directories.Where(Directory.Exists)
-            .SelectMany(directory => Directory.EnumerateFiles(directory, "*", options))
+            .SelectMany(directory => Directory.EnumerateFiles(directory, "*", Walk))
             .Where(path => System.IO.Path.GetExtension(path).ToUpperInvariant() is ".TTF" or ".OTF" or ".TTC")
             .Take(MaxFiles);
         try

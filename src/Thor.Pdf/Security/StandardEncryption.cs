@@ -34,14 +34,23 @@ internal static class StandardEncryption
 
         // Algorithm 8: /U is the hash of the user password with a validation salt, then both salts; /UE the file key
         // wrapped with the hash made with the key salt.
+        // The two hashes of each step are independent and run at once.
         var userSalts = RandomNumberGenerator.GetBytes(16);
-        byte[] u = [.. StandardSecurityHandler.Hash(Revision, user, userSalts.AsSpan(0, 8), []), .. userSalts];
-        var ue = Wrap(StandardSecurityHandler.Hash(Revision, user, userSalts.AsSpan(8, 8), []), fileKey);
+        var (userHash, userKeyHash) = StandardSecurityHandler.Both(
+            () => StandardSecurityHandler.Hash(Revision, user, userSalts.AsSpan(0, 8), []),
+            () => StandardSecurityHandler.Hash(Revision, user, userSalts.AsSpan(8, 8), []),
+            Revision);
+        byte[] u = [.. userHash, .. userSalts];
+        var ue = Wrap(userKeyHash, fileKey);
 
         // Algorithm 9: the same for the owner password, the 48 bytes of /U hashed in.
         var ownerSalts = RandomNumberGenerator.GetBytes(16);
-        byte[] o = [.. StandardSecurityHandler.Hash(Revision, owner, ownerSalts.AsSpan(0, 8), u), .. ownerSalts];
-        var oe = Wrap(StandardSecurityHandler.Hash(Revision, owner, ownerSalts.AsSpan(8, 8), u), fileKey);
+        var (ownerHash, ownerKeyHash) = StandardSecurityHandler.Both(
+            () => StandardSecurityHandler.Hash(Revision, owner, ownerSalts.AsSpan(0, 8), u),
+            () => StandardSecurityHandler.Hash(Revision, owner, ownerSalts.AsSpan(8, 8), u),
+            Revision);
+        byte[] o = [.. ownerHash, .. ownerSalts];
+        var oe = Wrap(ownerKeyHash, fileKey);
 
         var p = P(encryption.Permissions);
         var dictionary = Dictionary(new()

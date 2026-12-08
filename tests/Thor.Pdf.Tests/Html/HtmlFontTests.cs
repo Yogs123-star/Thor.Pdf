@@ -58,6 +58,24 @@ public sealed class HtmlFontTests : IDisposable
     }
 
     [Fact]
+    public void TheIndexKeptBetweenConversions_SeesFontsAddedOrRemovedInASubdirectory()
+    {
+        CopyFont("test-glyf.ttf", Path.Combine("sub", "a.ttf"));
+        var html = "<p style='font-family: ThorTestGlyf'>a</p><p style='font-family: ThorTestCff'>b</p>";
+        var options = new HtmlConversionOptions { FontDirectories = [Fonts] };
+
+        using var first = Reread(HtmlConverter.Convert(html, options));
+        CopyFont("test-cff.otf", Path.Combine("sub", "b.otf"));
+        using var added = Reread(HtmlConverter.Convert(html, options));
+        File.Delete(Path.Combine(Fonts, "sub", "a.ttf"));
+        using var removed = Reread(HtmlConverter.Convert(html, options));
+
+        Assert.Equal(["ThorTestGlyf-Regular", "Times-Roman"], FontNames(first));
+        Assert.Equal(["ThorTestGlyf-Regular", "ThorTestCff-Regular"], FontNames(added));
+        Assert.Equal(["Times-Roman", "ThorTestCff-Regular"], FontNames(removed));
+    }
+
+    [Fact]
     public void WithoutFontDirectories_AFamilyIsNotLookedFor()
     {
         CopyFont("test-glyf.ttf", "a.ttf");

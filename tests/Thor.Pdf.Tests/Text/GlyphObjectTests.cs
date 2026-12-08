@@ -124,6 +124,22 @@ public sealed class GlyphObjectTests
         Assert.Equal(Describe(withCache), Describe(withoutCache));
     }
 
+    /// <summary>The text of the whole document does not fill the page cache, and uses the pages already in it.</summary>
+    [Fact]
+    public void DocumentText_KeepsNoNewPage_AndReusesThoseKept()
+    {
+        var pdf = TestDocuments.Create([PageContent(3), PageContent(5)]);
+        using var document = PdfDocument.Open(pdf);
+        var kept = document.Pages[0].GetText();
+
+        var text = document.ExtractText();
+
+        Assert.False(document.Pages[1].IsTextKept);
+        Assert.Equal(kept.Text + "" + document.Pages[1].GetText().Text, text);
+        Assert.Same(kept, document.Pages[0].GetText());
+        Assert.True(document.Pages[1].IsTextKept);
+    }
+
     /// <summary>
     /// Many cached pages of 1 to 40 lines, so that their records may share storage (OPT-24), read at once by 8 threads,
     /// each in its own order: every page keeps its own text, glyphs and lines, as when read without the cache.

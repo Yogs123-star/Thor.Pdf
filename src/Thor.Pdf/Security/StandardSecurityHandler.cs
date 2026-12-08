@@ -240,13 +240,19 @@ internal static class StandardSecurityHandler
         }
 
         var secret = PasswordBytes(password);
-        var userData = user.AsSpan(0, 48);
-        if (Hash(revision, secret, owner.AsSpan(32, 8), userData).AsSpan().SequenceEqual(owner.AsSpan(0, 32)))
+        var userData = user[..48];
+
+        // Both checks at once: 2.B takes about a millisecond each, and the user password, the usual one, is tried second.
+        var (isOwner, isUser) = Both(
+            () => Hash(revision, secret, owner.AsSpan(32, 8), userData).AsSpan().SequenceEqual(owner.AsSpan(0, 32)),
+            () => Hash(revision, secret, user.AsSpan(32, 8), []).AsSpan().SequenceEqual(user.AsSpan(0, 32)),
+            revision);
+        if (isOwner)
         {
             return (Unwrap(Hash(revision, secret, owner.AsSpan(40, 8), userData), ownerKey), true);
         }
 
-        if (Hash(revision, secret, user.AsSpan(32, 8), []).AsSpan().SequenceEqual(user.AsSpan(0, 32)))
+        if (isUser)
         {
             return (Unwrap(Hash(revision, secret, user.AsSpan(40, 8), []), userKey), false);
         }
@@ -269,6 +275,22 @@ internal static class StandardSecurityHandler
         using var aes = Aes.Create();
         aes.Key = key;
         return aes.DecryptCbc(wrapped[..32], new byte[16], PaddingMode.None);
+    }
+
+    /// <summary>
+    /// Runs two independent hashes, on two threads for revision 6, whose algorithm 2.B costs about a millisecond each;
+    /// one after the other for revision 5. <see cref="Parallel.Invoke(Action[])"/> runs a task inline when no thread is free.
+    /// </summary>
+    internal static (T First, T Second) Both<T>(Func<T> first, Func<T> second, int revision)
+    {
+        if (revision != 6)
+        {
+            return (first(), second());
+        }
+
+        T a = default!, b = default!;
+        Parallel.Invoke(() => a = first(), () => b = second());
+        return (a, b);
     }
 
     /// <summary>Algorithm 2.B for revision 6; a single SHA-256 for revision 5.</summary>

@@ -285,10 +285,13 @@ public sealed partial class PdfDocument : IDisposable
         return length <= Array.MaxLength ? (int)length : null;
     }
 
-    /// <summary>Reads the text of every page. Pages are separated by a form feed ('\f').</summary>
+    /// <summary>
+    /// Reads the text of every page. Pages are separated by a form feed ('\f'). A page not read before is not kept in
+    /// the page cache: a single pass over the whole document is faster without it.
+    /// </summary>
     /// <returns>The document text.</returns>
     /// <exception cref="PdfException">A page cannot be read.</exception>
-    public string ExtractText() => string.Join('\f', Pages.Select(page => page.ExtractText()));
+    public string ExtractText() => string.Join('\f', Pages.Select(page => page.GetText(CancellationToken.None, keep: false).Text));
 
     /// <summary>Searches the document page by page. Hits are produced as each page is read.</summary>
     /// <param name="query">The text, or regular expression, to find.</param>

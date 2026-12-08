@@ -330,8 +330,11 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
 
         try
         {
-            var length = new FileInfo(face.Path).Length;
-            font = length <= MaxFileSize && _fontBytes + length <= MaxFontBytes ? FromBytes(File.ReadAllBytes(face.Path), face.Index) : null;
+            var file = new FileInfo(face.Path);
+            var length = file.Length;
+            var shared = (key, length, file.LastWriteTimeUtc);
+            font = length > MaxFileSize || _fontBytes + length > MaxFontBytes ? null
+                : SharedFonts.Find(shared) ?? SharedFonts.Keep(shared, FromBytes(File.ReadAllBytes(face.Path), face.Index));
             _fontBytes += font is null ? 0 : Math.Min(length, font.Data.Length); // A collection counts the font taken from it, not every font it holds.
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -375,6 +378,53 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
         catch (ArgumentException)
         {
             return null; // Fonts that forbid embedding are not drawn.
+        }
+    }
+}
+
+/// <summary>
+/// The fonts read from font directories, shared by every conversion of the program: a font is immutable and can be
+/// drawn in any number of documents. A file is known by its path, length and write time, so a changed file is read again.
+/// </summary>
+internal static class SharedFonts
+{
+    /// <summary>The most font bytes kept; past it, the fonts kept so far are dropped.</summary>
+    private const long MaxBytes = 64 << 20;
+
+    private static readonly Dictionary<(string Key, long Length, DateTime Written), PdfEmbeddedFont> Fonts = [];
+    private static readonly Lock Sync = new();
+    private static long _bytes;
+
+    public static PdfEmbeddedFont? Find((string Key, long Length, DateTime Written) file)
+    {
+        lock (Sync)
+        {
+            return Fonts.GetValueOrDefault(file);
+        }
+    }
+
+    public static PdfEmbeddedFont? Keep((string Key, long Length, DateTime Written) file, PdfEmbeddedFont? font)
+    {
+        if (font is null || font.Data.Length > MaxBytes)
+        {
+            return font;
+        }
+
+        lock (Sync)
+        {
+            // shortcut: dropped all at once rather than least recently used; enough for the few families a program draws.
+            if (_bytes + font.Data.Length > MaxBytes)
+            {
+                _bytes = 0;
+                Fonts.Clear();
+            }
+
+            if (Fonts.TryAdd(file, font))
+            {
+                _bytes += font.Data.Length;
+            }
+
+            return Fonts[file];
         }
     }
 }
