@@ -16,6 +16,54 @@ It is written from the PDF specification (ISO 32000-1). It contains no code from
 > **Status: preview.** The API can still change between versions. Read the known limits below before relying on a
 > feature.
 
+## Performance
+
+Measured on 8 December 2026 with BenchmarkDotNet 0.15.2 (3 warmup and 15 measured iterations), on an Intel Core
+i9-10920X with 32 GB of memory, Windows 11 and .NET 10.0.13. The versions compared are iText 9.8.1 with pdfHTML 6.3.4,
+qpdf 12.4.2, and Chromium (Microsoft Edge driven by PuppeteerSharp 26). Times are means; lower is better.
+
+**Text extraction, against iText 9** (same bytes in memory; iText with `PdfTextExtractor`)
+
+| Document | Thor.Pdf, all pages | iText 9, all pages | Thor.Pdf, first page | iText 9, first page | Memory, all pages (Thor.Pdf / iText) |
+|---|---|---|---|---|---|
+| 200 pages, Helvetica | 62.8 ms | 90.9 ms | 0.41 ms | 1.99 ms | 55 / 243 MB |
+| 200 pages, CID font | 96.3 ms | 367.1 ms | 0.60 ms | 3.87 ms | 60 / 723 MB |
+| 2,000 small pages | 44.6 ms | 126.6 ms | 0.39 ms | 10.50 ms | 25 / 331 MB |
+| A LaTeX document | 0.45 ms | 1.26 ms | 0.33 ms | 0.83 ms | 0.35 / 2.5 MB |
+| An invoice printed by Edge | 0.37 ms | 4.23 ms | 0.37 ms | 3.94 ms | 0.23 / 8 MB |
+
+**Search and writing, against iText 9**
+
+| Operation | Thor.Pdf | iText 9 |
+|---|---|---|
+| Open 200 pages and find every "lorem ipsum" with its position (8,000 hits) | 74.5 ms, 64 MB | 2,420 ms, 4.4 GB |
+| Draw 20 pages (rectangles, lines of text, a paragraph) and save | 4.3 ms | 11.8 ms |
+
+**File operations, against iText 9 and qpdf** (file to file; qpdf is a process started each time, which alone takes 22.7 ms)
+
+| Operation | Thor.Pdf | iText 9 | qpdf |
+|---|---|---|---|
+| Save 200 pages again | 2.3 ms | 3.6 ms | 43.1 ms |
+| Save 200 pages in object streams | 2.4 ms | 4.1 ms | 43.5 ms |
+| Repair 2,000 pages with wrong stream lengths | 23.1 ms | 38.9 ms | 228.9 ms |
+| Repair 2,000 pages with no cross-reference data and no trailer | 22.8 ms | fails | fails |
+| Open an AES-256 file with its password and save it | 5.5 ms (stays encrypted) | 14.2 ms (in clear) | 74.5 ms (in clear) |
+
+**HTML to PDF, against iText pdfHTML and Chromium** (HTML in memory to PDF in memory; the browser and its tab are
+started once, outside the measure; all three give the same page count)
+
+| Page | Pages | Thor.Pdf | iText pdfHTML | Chromium |
+|---|---|---|---|---|
+| Invoice | 1 | 1.1 ms | 38.9 ms | 44.5 ms |
+| Report, 40 sections with lists and tables | 11 | 15.2 ms | 248.9 ms | 124.2 ms |
+| Table of 2,000 rows, header repeated | 45 | 151 ms | 1,848 ms | 658 ms |
+| 200 SVG charts | 25 | 33.4 ms | 280.1 ms | 162.8 ms |
+| 100 PNG images | 8 | 1.7 ms | 48.3 ms | 48.6 ms |
+
+These numbers measure speed only, not rendering fidelity: Chromium applies all of CSS, Thor.Pdf and pdfHTML a subset.
+The library's own benchmarks are in [benchmarks/Thor.Pdf.Benchmarks](benchmarks/Thor.Pdf.Benchmarks). The comparison
+project is kept outside the repository, because iText is licensed under the AGPL.
+
 ## Installation
 
 ```
