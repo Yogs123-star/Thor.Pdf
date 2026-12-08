@@ -17,9 +17,9 @@ public sealed class SvgTests : IDisposable
 
     public void Dispose() => Directory.Delete(_directory, recursive: true);
 
-    private static PdfDocument Converted(string html)
+    private static PdfDocument Converted(string html, HtmlConversionOptions? options = null)
     {
-        using var document = HtmlConverter.Convert(html);
+        using var document = HtmlConverter.Convert(html, options);
         using var output = new MemoryStream();
         document.Save(output);
         return PdfDocument.Open(output.ToArray());
@@ -413,5 +413,83 @@ public sealed class SvgTests : IDisposable
         var function = (PdfDictionary)document.Resolve(grey["Function"]!);
         Assert.Equal("1", Numbers(document, function["C0"]));
         Assert.Equal("0.25", Numbers(document, function["C1"]));
+    }
+
+    [Fact]
+    public void PositionLists_PlaceEachCharacter_AnOuterListReachingIntoItsTspans()
+    {
+        using var document = Converted(
+            "<svg width=300 height=100><text x='10 30 50' y=20 dy='0 4' font-size=20>abcd</text>" +
+            "<text x='10 40 70' y=80>e<tspan fill=red>fg</tspan></text></svg>");
+
+        var glyphs = document.Pages[0].GetText().Glyphs;
+        var g = (string text) => glyphs.First(glyph => glyph.Text == text).Bounds;
+        Assert.Equal(15, g("b").Left - g("a").Left, 1); // 20 pixels: 15 points.
+        Assert.Equal(15, g("c").Left - g("b").Left, 1);
+        Assert.Equal(3, g("a").Bottom - g("b").Bottom, 1); // dy 4 on b only: the rest stays on its line.
+        Assert.Equal(g("b").Bottom, g("c").Bottom, 1);
+        Assert.True(g("d").Left >= g("c").Right - 0.1);
+        Assert.Equal(45, g("g").Left - g("e").Left, 1);
+    }
+
+    [Fact]
+    public void TextPath_SetsEachGlyphOnThePath_TurnedAlongIt_FromItsStartOffset()
+    {
+        using var document = Converted(
+            "<svg width=300 height=300><path id=p d='M50 10 V250' /><path id=s d='M0 280 h30' />" +
+            "<text font-size=20><textPath href=#p startOffset=10%>abc</textPath></text>" +
+            "<text><textPath href=#s>WWWWWWWWWW</textPath></text></svg>");
+
+        var content = Content(document);
+        Assert.Contains("0 1 1 0 ", content, StringComparison.Ordinal); // Turned a quarter, clockwise as y goes down.
+        var glyphs = document.Pages[0].GetText().Glyphs;
+        var (a, c) = (glyphs.First(g => g.Text == "a").Bounds, glyphs.First(g => g.Text == "c").Bounds);
+        Assert.True(a.Top > c.Top); // Down the page, along the path.
+        Assert.Equal(a.Left, c.Left, 1);
+        Assert.InRange(glyphs.Count(g => g.Text == "W"), 1, 3); // Glyphs past the path's end are left out.
+    }
+
+    [Fact]
+    public void ABoldTheFontLacks_IsDrawnTwice_AndReadOnce()
+    {
+        var fonts = Directory.CreateDirectory(Path.Combine(_directory, "fonts")).FullName;
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Fonts", "test-glyf.ttf"), Path.Combine(fonts, "f.ttf"));
+        using var document = Converted(
+            "<style>@font-face { font-family: F; src: url(fonts/f.ttf) }</style>" +
+            "<svg width=300 height=100><text x=10 y=50 font-family=F font-weight=bold font-size=20>Hello</text></svg>",
+            new HtmlConversionOptions { BaseDirectory = _directory });
+
+        Assert.Equal(2, Count(Content(document), "Tj"));
+        Assert.Equal(1, Count(document.ExtractText(), "Hello"));
+    }
+
+    [Fact]
+    public void AMaskRegion_ClipsWhatItMasks_AndAnEmptyOneHidesIt()
+    {
+        using var document = Converted(
+            "<svg width=100 height=100><mask id=m x=0 y=0 width=.5 height=1><rect width=100 height=100 fill=white /></mask>" +
+            "<mask id=e width=0><rect width=100 height=100 fill=white /></mask>" +
+            "<rect x=20 width=40 height=40 fill=navy mask=url(#m) /><rect width=9 height=9 fill=#ff0 mask=url(#e) /></svg>");
+
+        var content = Content(document);
+        var navy = content.IndexOf("0 0 0.50196", StringComparison.Ordinal);
+        var clip = content.LastIndexOf("W n", navy, StringComparison.Ordinal);
+        Assert.True(clip > 0 && clip < content.LastIndexOf(" gs\n", navy, StringComparison.Ordinal));
+        Assert.DoesNotContain("1 1 0 rg", content, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ADropShadow_IsTheShapeAgain_MovedAndFilledWithItsFlood_UnderIt_AndOtherFiltersChangeNothing()
+    {
+        using var document = Converted(
+            "<svg width=100 height=100><filter id=f><feDropShadow dx=4 dy=4 stdDeviation=2 flood-color=lime flood-opacity=.5 /></filter>" +
+            "<filter id=b><feGaussianBlur stdDeviation=3 /></filter>" +
+            "<rect width=20 height=20 fill=blue filter=url(#f) /><rect y=50 width=9 height=9 fill=red filter=url(#b) /></svg>");
+
+        var content = Content(document);
+        Assert.True(content.IndexOf("0 1 0 rg", StringComparison.Ordinal) is > 0 and var lime && lime < content.IndexOf("0 0 1 rg", StringComparison.Ordinal));
+        var mask = Assert.Single(Masks(document));
+        Assert.Contains(" 45 796.8898 cm", mask, StringComparison.Ordinal); // Moved 4 pixels right and down: 3 points.
+        Assert.Contains("1 0 0 rg", content, StringComparison.Ordinal);
     }
 }

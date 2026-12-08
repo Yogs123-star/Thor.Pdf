@@ -253,5 +253,5 @@ public sealed partial class PdfCanvas
     }
 
     // The outline Chrome and Edge (Skia) add to a font that has no bold: 1/24 of the size up to 9 points, 1/32 from 36, on a line in between.
-    private static double SyntheticBoldWidth(double size) => size * ((1.0 / 24) + ((Math.Clamp(size, 9, 36) - 9) / 27 * ((1.0 / 32) - (1.0 / 24))));
+    internal static double SyntheticBoldWidth(double size) => size * ((1.0 / 24) + ((Math.Clamp(size, 9, 36) - 9) / 27 * ((1.0 / 32) - (1.0 / 24))));
 }

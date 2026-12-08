@@ -64,7 +64,8 @@ internal readonly record struct SvgBox(double Left, double Top, double Right, do
 /// Lengths are CSS pixels, three quarters of a point.
 /// </summary>
 /// <remarks>
-/// shortcut: no images, markers, patterns or filters (blur, shadows: PDF has nothing like them), which are left out;
+/// shortcut: no images, markers or patterns, which are left out, and of the filters only a sharp feDropShadow, as
+/// SvgPicture.Filter.cs says;
 /// style sheets do not reach inside the drawing; <c>opacity</c> multiplies the fill and stroke opacities of each shape
 /// rather than making a group; an <c>em</c> length is 16 pixels; upgrade when real documents need them.
 /// </remarks>
@@ -232,7 +233,8 @@ internal sealed partial class SvgPicture : PdfPicture
 
         var clip = Target(declarations, "clip-path", "clippath");
         var mask = Target(declarations, "mask", "mask");
-        if (clip is null && mask is null)
+        var filter = _white ? null : Target(declarations, "filter", "filter"); // A clipPath's shapes cast no shadow.
+        if (clip is null && mask is null && filter is null)
         {
             Content(canvas, element, matrix, style, viewport, uses);
             return;
@@ -241,11 +243,16 @@ internal sealed partial class SvgPicture : PdfPicture
         canvas.SaveState();
         if ((clip is null || Clip(canvas, clip, element, matrix, viewport, uses)) && (mask is null || Mask(canvas, mask, element, matrix, viewport, uses)))
         {
+            if (filter is not null)
+            {
+                Shadow(canvas, filter, element, matrix, style, viewport, uses);
+            }
+
             Content(canvas, element, matrix, style, viewport, uses);
         }
 
         canvas.RestoreState();
-        foreach (var used in (ReadOnlySpan<HtmlElement?>)[clip, mask])
+        foreach (var used in (ReadOnlySpan<HtmlElement?>)[clip, mask, filter])
         {
             _ = used is not null && _active.Remove(used);
         }

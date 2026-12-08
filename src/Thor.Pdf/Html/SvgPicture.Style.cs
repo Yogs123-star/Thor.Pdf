@@ -143,6 +143,7 @@ internal sealed partial class SvgPicture
         "fill", "fill-opacity", "fill-rule", "stroke", "stroke-opacity", "stroke-width", "stroke-linecap", "stroke-linejoin",
         "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "color", "visibility", "display", "opacity", "stop-color",
         "stop-opacity", "font-family", "font-size", "font-weight", "font-style", "text-anchor", "clip-path", "clip-rule", "mask",
+        "filter", "flood-color", "flood-opacity",
     ];
 
     /// <summary>
