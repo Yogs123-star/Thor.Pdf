@@ -26,10 +26,10 @@ qpdf 12.4.2, and Chromium (Microsoft Edge driven by PuppeteerSharp 26). Times ar
 
 | Document | Thor.Pdf, all pages | iText 9, all pages | Thor.Pdf, first page | iText 9, first page | Memory, all pages (Thor.Pdf / iText) |
 |---|---|---|---|---|---|
-| 200 pages, Helvetica | 62.8 ms | 90.9 ms | 0.41 ms | 1.99 ms | 55 / 243 MB |
-| 200 pages, CID font | 96.3 ms | 367.1 ms | 0.60 ms | 3.87 ms | 60 / 723 MB |
-| 2,000 small pages | 44.6 ms | 126.6 ms | 0.39 ms | 10.50 ms | 25 / 331 MB |
-| A LaTeX document | 0.45 ms | 1.26 ms | 0.33 ms | 0.83 ms | 0.35 / 2.5 MB |
+| 200 pages, Helvetica | 58.6 ms | 90.9 ms | 0.41 ms | 1.99 ms | 55 / 243 MB |
+| 200 pages, CID font | 89.4 ms | 367.1 ms | 0.60 ms | 3.87 ms | 60 / 723 MB |
+| 2,000 small pages | 36.0 ms | 126.6 ms | 0.39 ms | 10.50 ms | 25 / 331 MB |
+| A LaTeX document | 0.43 ms | 1.26 ms | 0.33 ms | 0.83 ms | 0.35 / 2.5 MB |
 | An invoice printed by Edge | 0.37 ms | 4.23 ms | 0.37 ms | 3.94 ms | 0.23 / 8 MB |
 
 **Search and writing, against iText 9**
@@ -48,7 +48,7 @@ qpdf 12.4.2, and Chromium (Microsoft Edge driven by PuppeteerSharp 26). Times ar
 | Repair 2,000 pages with wrong stream lengths | 23.1 ms | 38.9 ms | 228.9 ms |
 | Repair 2,000 pages with no cross-reference data and no trailer | 22.8 ms | fails | fails |
 | Open an AES-256 file with its owner password and save it in clear | 5.3 ms | 14.5 ms | 83.4 ms |
-| Encrypt 200 pages with AES-256 | 7.1 ms (revision 6) | 4.3 ms (revision 5) | 80.6 ms (revision 6) |
+| Encrypt 200 pages with AES-256 | 5.0 ms (revision 6) | 4.3 ms (revision 5) | 80.6 ms (revision 6) |
 
 **HTML to PDF, against iText pdfHTML and Chromium** (HTML in memory to PDF in memory; the browser and its tab are
 started once, outside the measure; all three give the same page count)
@@ -61,7 +61,7 @@ started once, outside the measure; all three give the same page count)
 | 200 SVG charts | 25 | 33.4 ms | 280.1 ms | 162.8 ms |
 | 100 PNG images | 8 | 1.7 ms | 48.3 ms | 48.6 ms |
 
-Encrypting costs Thor.Pdf about 4 ms more than iText because it writes revision 6, whose password hashing (ISO 32000-2,
+Encrypting costs Thor.Pdf about 0.7 ms more than iText because it writes revision 6, whose password hashing (ISO 32000-2,
 algorithm 2.B) is slow on purpose; iText 9 writes revision 5, deprecated by PDF 2.0 for its single SHA-256. These
 numbers measure speed only, not rendering fidelity: Chromium applies all of CSS, Thor.Pdf and pdfHTML a subset.
 The library's own benchmarks are in [benchmarks/Thor.Pdf.Benchmarks](benchmarks/Thor.Pdf.Benchmarks). The comparison
