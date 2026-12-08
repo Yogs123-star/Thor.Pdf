@@ -42,13 +42,14 @@ internal sealed partial class HtmlLayout
     }
 
     /// <summary>
-    /// The grid of a table: its captions, rows (the first <paramref name="HeaderRows"/> those of its header groups) and
+    /// The grid of a table: its captions, rows (the first <paramref name="HeaderRows"/> those of its header groups, the
+    /// last <paramref name="FooterRows"/> those of its footer groups) and
     /// cells, and how far the boxes on each side of each column and row line reach into it: minus the spacing between
     /// separated borders, or the width of the border collapsed there.
     /// </summary>
     private sealed record TableGrid(
         List<HtmlElement> Captions, List<HtmlElement> Rows, List<TableCell> Cells, int ColumnCount,
-        double[] ColumnOverlaps, double[] RowOverlaps, int HeaderRows);
+        double[] ColumnOverlaps, double[] RowOverlaps, int HeaderRows, int FooterRows);
 
     private TableGrid BuildGrid(HtmlElement table)
     {
@@ -160,7 +161,7 @@ internal sealed partial class HtmlLayout
             }
         }
 
-        return new TableGrid(captions, allRows, cells, columns, columnOverlaps, rowOverlaps, headers.Count);
+        return new TableGrid(captions, allRows, cells, columns, columnOverlaps, rowOverlaps, headers.Count, footers.Count);
     }
 
     private static int? Span(HtmlElement cell, string attribute) =>
@@ -207,7 +208,10 @@ internal sealed partial class HtmlLayout
         return (min, max, percent, isFixed);
     }
 
-    /// <summary>The width of a table's content box: as asked, else as wide as its content wants within <paramref name="available"/>; never narrower than its content can be.</summary>
+    /// <summary>
+    /// The width of a table's content box: as asked, never narrower than its content can be; else as wide as its content
+    /// wants within <paramref name="available"/>, narrower than its content can be rather than past the page's edge.
+    /// </summary>
     private double TableWidth(TableGrid grid, CssComputedStyle style, double available, double containingWidth, double horizontal)
     {
         var (min, max, percent, _) = Columns(grid);
@@ -218,7 +222,7 @@ internal sealed partial class HtmlLayout
         {
             CssUnit.Point => Math.Max(least, style.Width.Value - horizontal),
             CssUnit.Percent => Math.Max(least, (style.Width.Value / 100 * containingWidth) - horizontal),
-            _ => Math.Max(least, percent.Any(p => p > 0) ? available : Math.Min(available, most)),
+            _ => Math.Max(0, percent.Any(p => p > 0) ? available : Math.Min(available, most)),
         };
     }
 
@@ -239,7 +243,8 @@ internal sealed partial class HtmlLayout
         var (sumMin, sumMax) = (min.Sum(), max.Sum());
         if (total <= sumMin)
         {
-            return min;
+            // Too narrow for its content: each column gives up the same share, its lines then break where they may not.
+            return sumMin > 0 ? [.. min.Select(least => least * Math.Max(0, total) / sumMin)] : min;
         }
 
         if (total < sumMax)
@@ -267,11 +272,12 @@ internal sealed partial class HtmlLayout
 
     /// <summary>
     /// Lays out the rows of a table. A row that would cross into the next page starts that page instead, under a copy
-    /// of the table's header rows (CSS 2.1, 17.2: header groups repeat on each page); the first row that does so takes
+    /// of the table's header rows, and leaves a copy of its footer rows under the last row of the page it leaves (CSS 2.1,
+    /// 17.2: header and footer groups repeat on each page); the first row that does so takes
     /// with it the rows above it and <paramref name="kept"/>, the kept block (a heading) before the table, when they fit there.
     /// </summary>
     // shortcut: only rows of tables outside cells are kept whole; a row taller than a page is cut, with no header above
-    // its second part; footer groups are not repeated; a header taller than a quarter of the page is not repeated.
+    // its second part; a header or footer taller than a quarter of the page is not repeated.
     private void LayoutTable(TableGrid grid, double left, double width, TextLines lines, string? link, Snapshot? kept)
     {
         if (grid.Rows.Count == 0 || grid.ColumnCount == 0)
@@ -296,19 +302,25 @@ internal sealed partial class HtmlLayout
         var rowTop = _y - grid.RowOverlaps[0];
         var headerHeight = 0.0;
         var headerCounters = (From: _counterChanges.Count, To: _counterChanges.Count);
+        var header = (From: 0, To: grid.HeaderRows);
+        var footer = (From: grid.Rows.Count - grid.FooterRows, To: grid.Rows.Count);
+        // Body rows leave room at the bottom of their page for the copy of the footer.
+        var footerHeight = keepRows && grid.FooterRows > 0 && footer.From > grid.HeaderRows ? MeasureRows(table, footer, rowTop) : 0;
+        footerHeight = Repeats(footerHeight) ? footerHeight : 0;
         for (var r = 0; r < grid.Rows.Count; r++)
         {
             // The rows before ended with the page. A row that then does not fit under the copy would not on any page.
             var repeated = keepRows && r > grid.HeaderRows && Repeats(headerHeight) && rowTop - (PageOf(rowTop) * _contentHeight) <= Epsilon;
             if (repeated)
             {
-                rowTop = RepeatHeader(table, rowTop, headerCounters);
+                rowTop = RepeatRows(table, rowTop, header, headerCounters);
             }
 
             var start = keepRows && !repeated ? TakeSnapshot() : null;
             var bottom = LayoutRow(table, r, rowTop);
             var pageStart = PageOf(rowTop) * _contentHeight;
-            if (start is not null && PageOf(bottom - (2 * Epsilon)) != PageOf(rowTop) && rowTop > pageStart + Epsilon)
+            var reserve = r >= grid.HeaderRows && r < footer.From ? footerHeight : 0;
+            if (start is not null && PageOf(bottom + reserve - (2 * Epsilon)) != PageOf(rowTop) && rowTop > pageStart + Epsilon)
             {
                 var top = rowTop;
                 Rollback(start);
@@ -328,10 +340,15 @@ internal sealed partial class HtmlLayout
                 }
                 else
                 {
+                    if (reserve > 0 && r > grid.HeaderRows)
+                    {
+                        RepeatRows(table, top, footer, (_counterChanges.Count, _counterChanges.Count));
+                    }
+
                     rowTop = pageStart + _contentHeight;
                     if (r >= grid.HeaderRows && Repeats(headerHeight))
                     {
-                        rowTop = RepeatHeader(table, rowTop, headerCounters);
+                        rowTop = RepeatRows(table, rowTop, header, headerCounters);
                     }
                 }
 
@@ -362,6 +379,16 @@ internal sealed partial class HtmlLayout
         _y = rowTop;
     }
 
+    /// <summary>The height of a copy of <paramref name="rows"/> at the top of the page after <paramref name="top"/>, where nothing pushes their lines down.</summary>
+    private double MeasureRows(TableRows table, (int From, int To) rows, double top)
+    {
+        var start = TakeSnapshot();
+        var pageTop = (PageOf(top) + 1) * _contentHeight;
+        var height = RepeatRows(table, pageTop, rows, (_counterChanges.Count, _counterChanges.Count)) - pageTop;
+        Rollback(start);
+        return height;
+    }
+
     private bool Repeats(double headerHeight) => headerHeight > 0 && headerHeight <= _contentHeight / 4;
 
     /// <summary>A table being laid out: its grid, the left edges of its columns, and its cells by first and last row.</summary>
@@ -369,7 +396,7 @@ internal sealed partial class HtmlLayout
         TableGrid Grid, double[] X, TextLines Lines, string? Link, ILookup<int, TableCell> ByRow, ILookup<int, TableCell> ByLastRow);
 
     /// <summary>Lays out the cells of row <paramref name="r"/> from <paramref name="rowTop"/>; the bottom of the row.</summary>
-    private double LayoutRow(TableRows table, int r, double rowTop, bool headerCopy = false)
+    private double LayoutRow(TableRows table, int r, double rowTop, (int From, int To)? copy = null)
     {
         var (grid, x) = (table.Grid, table.X);
         var rowStyle = _styles[grid.Rows[r]];
@@ -380,8 +407,9 @@ internal sealed partial class HtmlLayout
         }
 
         var bottom = rowTop + (rowStyle.Height.Unit == CssUnit.Point ? rowStyle.Height.Value : 0);
-        // A copy of the header leaves out its cells that reach into the body.
-        foreach (var cell in table.ByRow[r].Where(cell => !headerCopy || cell.LastRow < grid.HeaderRows))
+        // A copy of the header or footer leaves out its cells that reach into the body.
+        bool InCopy(TableCell cell) => copy is not { } rows || (cell.Row >= rows.From && cell.LastRow < rows.To);
+        foreach (var cell in table.ByRow[r].Where(InCopy))
         {
             _y = rowTop;
             _positiveMargin = _negativeMargin = 0;
@@ -392,7 +420,7 @@ internal sealed partial class HtmlLayout
             cell.End = (_texts.Count, _boxes.Count, _markers.Count);
         }
 
-        var ending = table.ByLastRow[r].Where(cell => !headerCopy || cell.Row < grid.HeaderRows).ToList();
+        var ending = table.ByLastRow[r].Where(InCopy).ToList();
         foreach (var cell in ending)
         {
             bottom = Math.Max(bottom, cell.Box!.Bottom);
@@ -412,10 +440,10 @@ internal sealed partial class HtmlLayout
     }
 
     /// <summary>
-    /// Lays out a copy of the header rows from <paramref name="top"/>, without the bookmarks and link targets they hold
-    /// (those of the first copy stand); where the row after them starts.
+    /// Lays out a copy of the header or footer <paramref name="rows"/> from <paramref name="top"/>, without the bookmarks
+    /// and link targets they hold (those of the first copy stand); where the row after them starts.
     /// </summary>
-    private double RepeatHeader(TableRows table, double top, (int From, int To) headerCounters)
+    private double RepeatRows(TableRows table, double top, (int From, int To) rows, (int From, int To) headerCounters)
     {
         var (headings, anchors, counters) = (_headings.Count, _anchorOrder.Count, _counterChanges.Count);
         // The lists of the header count again from where they started in the first copy, and go on as they were after.
@@ -433,9 +461,9 @@ internal sealed partial class HtmlLayout
             }
         }
 
-        for (var h = 0; h < table.Grid.HeaderRows; h++)
+        for (var h = rows.From; h < rows.To; h++)
         {
-            top = LayoutRow(table, h, top, headerCopy: true) - table.Grid.RowOverlaps[h + 1];
+            top = LayoutRow(table, h, top, rows) - table.Grid.RowOverlaps[h + 1];
         }
 
         _headings.RemoveRange(headings, _headings.Count - headings);

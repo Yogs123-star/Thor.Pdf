@@ -262,7 +262,8 @@ public sealed class HtmlContentTests : IDisposable
 
         using (var document = Converted(nested))
         {
-            Assert.Contains("deep", Text(document), StringComparison.Ordinal);
+            // The nested paddings leave the innermost cell no room: its word breaks between characters, on the page.
+            Assert.Contains("deep", Text(document).Replace("\n", "", StringComparison.Ordinal), StringComparison.Ordinal);
         }
 
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), watch.Elapsed.ToString());

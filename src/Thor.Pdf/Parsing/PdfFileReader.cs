@@ -95,6 +95,19 @@ internal sealed class PdfFileReader : IPdfObjectResolver, IStreamEndLocator
         }
     }
 
+    /// <summary>True when some object of the file is in an object stream. In a repaired file, it first finds them all.</summary>
+    public bool HasObjectStreams
+    {
+        get
+        {
+            lock (_sync)
+            {
+                RegisterEveryObjectStream();
+                return _entries.Values.Any(entry => entry.Kind == XrefEntryKind.Compressed);
+            }
+        }
+    }
+
     /// <summary>How many objects have been loaded so far; tests use it to check what a read touched.</summary>
     public int LoadedObjectCount
     {

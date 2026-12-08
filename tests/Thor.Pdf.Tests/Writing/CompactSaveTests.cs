@@ -43,6 +43,32 @@ public sealed partial class CompactSaveTests
     private static List<string> TopLevelBodies(byte[] file) =>
         [.. TopLevelObject().Matches(Encoding.Latin1.GetString(file)).Select(match => match.Groups[1].Value)];
 
+    [Fact]
+    public void AFileWithObjectStreams_RepairedOrNot_KeepsThemByDefault_UnlessAskedNotTo()
+    {
+        using var original = PdfDocument.Open(FixturePath("latex-fr.pdf"));
+        var compact = Save(original, Compact);
+        // Cut before its last cross-reference stream: the file must be repaired.
+        var cut = compact.AsSpan(0, Encoding.Latin1.GetString(compact).LastIndexOf("/XRef", StringComparison.Ordinal)).ToArray();
+        using var intact = PdfDocument.Open(compact);
+        using var repaired = PdfDocument.Open(cut);
+        using var created = PdfDocument.Create();
+        created.AddBlankPage(200, 200);
+
+        Assert.True(repaired.WasRepaired);
+        foreach (var document in new[] { intact, repaired })
+        {
+            var kept = Save(document);
+            Assert.Contains("/ObjStm", Encoding.Latin1.GetString(kept), StringComparison.Ordinal);
+            Assert.True(kept.Length < compact.Length * 1.1, $"{kept.Length} against {compact.Length}");
+            using var reread = PdfDocument.Open(kept);
+            AssertSameText(original, reread);
+            Assert.DoesNotContain("/ObjStm", Encoding.Latin1.GetString(Save(document, new PdfSaveOptions { UseObjectStreams = false })), StringComparison.Ordinal);
+        }
+
+        Assert.DoesNotContain("/ObjStm", Encoding.Latin1.GetString(Save(created)), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("latex-fr.pdf")]
     [InlineData("latex-annotations.pdf")]
@@ -53,7 +79,7 @@ public sealed partial class CompactSaveTests
     public void RealFiles_ReadBackTheSameFromASmallerFile(string name)
     {
         using var original = PdfDocument.Open(FixturePath(name));
-        var plain = Save(original);
+        var plain = Save(original, new PdfSaveOptions { UseObjectStreams = false });
         var compact = Save(original, Compact);
         using var reread = PdfDocument.Open(compact);
         AssertSameText(original, reread);

@@ -12,10 +12,10 @@ public sealed class SaveRoundTripTests
 {
     private static string FixturePath(string name) => Path.Combine(AppContext.BaseDirectory, "Fixtures", name);
 
-    private static byte[] Save(PdfDocument document)
+    private static byte[] Save(PdfDocument document, PdfSaveOptions? options = null)
     {
         using var output = new MemoryStream();
-        document.Save(output);
+        document.Save(output, options);
         return output.ToArray();
     }
 
@@ -49,12 +49,12 @@ public sealed class SaveRoundTripTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void ObjectsInObjectStreams_AreWrittenAsPlainObjects(bool packed)
+    public void ObjectsInObjectStreams_AreWrittenAsPlainObjects_WhenAskedTo(bool packed)
     {
         var style = packed ? XrefStyle.StreamWithObjectStreams : XrefStyle.Classic;
         var data = TestDocuments.Create([TestDocuments.TextAt(72, 700, "Bonjour"), TestDocuments.TextAt(72, 700, "Monde")], style: style, compress: true);
         using var original = PdfDocument.Open(data);
-        var saved = Save(original);
+        var saved = Save(original, new PdfSaveOptions { UseObjectStreams = packed ? false : null });
         using var reread = PdfDocument.Open(saved);
         AssertSameDocument(original, reread);
         Assert.Equal("Bonjour\fMonde", reread.ExtractText());

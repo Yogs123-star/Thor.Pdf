@@ -354,6 +354,38 @@ public sealed class HtmlConversionTests : IDisposable
     }
 
     [Fact]
+    public void TableRows_CrossingAPage_LeaveACopyOfTheFooterUnderTheLastRowOfThePage()
+    {
+        const string footer = "<tfoot><tr><td style='padding: 0'>F</tfoot>";
+        using var document = Converted(SmallPages + Table + footer + Rows(8) + "</table>");
+        using var onePage = Converted(SmallPages + Table + footer + Rows(2) + "</table>");
+        using var noHeader = Converted(SmallPages + "<table style='border-spacing: 0'>" + Rows(5) + footer + "</table>");
+
+        Assert.Equal("H\nr1\nr2\nr3\nF\fH\nr4\nr5\nr6\nF\fH\nr7\nr8\nF", Text(document));
+        Assert.Equal("H\nr1\nr2\nF", Text(onePage));
+        Assert.Equal("r1\nr2\nr3\nr4\nF\fr5\nF", Text(noHeader));
+    }
+
+    [Fact]
+    public void NoWrapTextWiderThanThePage_BreaksBetweenItsWords_InsteadOfRunningPastTheEdge()
+    {
+        var words = string.Join(" ", Enumerable.Range(0, 12).Select(i => new string((char)('a' + i), 4)));
+        using var cell = Converted(SmallPages + $"<table style='border-spacing: 0'><tr><td style='padding: 0'>x<td nowrap style='padding: 0'>{words}</table>");
+        using var paragraph = Converted(SmallPages + $"<p style='white-space: nowrap'>{words}</p>");
+        using var fits = Converted(SmallPages + "<table style='border-spacing: 0'><tr><td style='padding: 0'>x<td nowrap style='padding: 0'>aa bb</table>");
+
+        foreach (var document in new[] { cell, paragraph })
+        {
+            Assert.All(document.Pages.SelectMany(page => page.GetText().Glyphs), glyph => Assert.InRange(glyph.Bounds.Right, 0, 200.5));
+            var lines = Text(document).Split('\n', '\f', ' ').Where(word => word.Length > 0 && word != "x").ToList();
+            Assert.Equal(words.Split(' '), lines);
+            Assert.Contains('\n', Text(document));
+        }
+
+        Assert.DoesNotContain('\n', Text(fits));
+    }
+
+    [Fact]
     public void TheFirstRowOfATable_TakesTheHeadingAndHeaderAboveItAlong()
     {
         using var heading = Converted(SmallPages + "<div style='height: 50pt'></div><h2>Head</h2><table style='border-spacing: 0'>" + Rows(1, "line-height: 40pt") + "</table>");

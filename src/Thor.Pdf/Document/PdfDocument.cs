@@ -701,7 +701,8 @@ public sealed partial class PdfDocument : IDisposable
     /// <summary>
     /// Writes the document as a whole new file: the objects reached from its catalog and its document information,
     /// edits included, numbered again, with a classic cross-reference table, or in object streams with a
-    /// cross-reference stream when <paramref name="options"/> asks for it (<see cref="PdfSaveOptions.UseObjectStreams"/>). Earlier versions of an updated file,
+    /// cross-reference stream when <paramref name="options"/> asks for it, or by default when the opened file had
+    /// object streams (<see cref="PdfSaveOptions.UseObjectStreams"/>). Earlier versions of an updated file,
     /// objects nothing points to, and the damage of a repaired file are left out; an object that cannot be read is
     /// written as null. An encrypted document stays encrypted, with the same passwords and permissions, unless
     /// <see cref="PdfSaveOptions.Encryption"/> or <see cref="PdfSaveOptions.RemoveEncryption"/> says otherwise. The second part
@@ -838,6 +839,7 @@ public sealed partial class PdfDocument : IDisposable
         lock (_editsSync)
         {
             var encryption = EncryptionToWrite(options);
+            var objectStreams = !options.Incremental && (options.UseObjectStreams ?? Reader.HasObjectStreams);
             FlushEmbeddedFonts(number: null);
             if (options.Incremental)
             {
@@ -846,11 +848,11 @@ public sealed partial class PdfDocument : IDisposable
             else if (Volatile.Read(ref _edits) is { } edits)
             {
                 var dropped = _pageEdits?.Apply() ?? [];
-                edits.Write(dropped, edited => Writing.DocumentWriter.Write(Reader, edited, edits.RootNumber, edits.InfoNumber, stream, options.UseObjectStreams, CompressionLevel, encryption));
+                edits.Write(dropped, edited => Writing.DocumentWriter.Write(Reader, edited, edits.RootNumber, edits.InfoNumber, stream, objectStreams, CompressionLevel, encryption));
             }
             else
             {
-                Writing.DocumentWriter.Write(Reader, edited: null, rootNumber: null, infoNumber: null, stream, options.UseObjectStreams, CompressionLevel, encryption);
+                Writing.DocumentWriter.Write(Reader, edited: null, rootNumber: null, infoNumber: null, stream, objectStreams, CompressionLevel, encryption);
             }
         }
     }
@@ -907,7 +909,7 @@ public sealed partial class PdfDocument : IDisposable
 
     private void WriteIncremental(Stream stream, PdfSaveOptions options)
     {
-        if (options.UseObjectStreams)
+        if (options.UseObjectStreams == true)
         {
             throw new ArgumentException("An incremental update cannot also put objects in object streams.", nameof(options));
         }

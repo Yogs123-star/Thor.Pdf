@@ -69,7 +69,7 @@ internal sealed record TextLine(IReadOnlyList<TextSegment> Segments, double Widt
 /// <summary>
 /// Breaks runs of text into lines, as CSS lays out an inline formatting context: a space is where a line may break,
 /// and is dropped there and at the start and end of a line; consecutive spaces are one; <c>\n</c> ends a line; every
-/// other character is drawn, and a word wider than the line alone is broken between characters. Each line's box holds
+/// other character is drawn, and a word wider than the line alone is broken at its no-break spaces, else between characters. Each line's box holds
 /// the line box of each run on it (its line height, the ascent and descent centred in it) and of the strut.
 /// </summary>
 internal static class RichTextLayout
@@ -171,7 +171,7 @@ internal static class RichTextLayout
             {
                 _word.ForEach(Append);
             }
-            else
+            else if (!BreakAtNoBreakSpaces())
             {
                 Split();
             }
@@ -180,6 +180,46 @@ internal static class RichTextLayout
             _wordWidth = 0;
             _space = null;
         }
+
+        /// <summary>
+        /// Places a word too wide for its line, with no-break spaces (<c>white-space: nowrap</c>, <c>&amp;nbsp;</c>), as
+        /// words those spaces part: the line breaks there rather than inside a word, as text with no room is not hidden.
+        /// </summary>
+        private bool BreakAtNoBreakSpaces()
+        {
+            if (!_word.Any(piece => piece.Text.Contains(NoBreakSpace)))
+            {
+                return false;
+            }
+
+            List<TextSegment> pieces = [.. _word];
+            (_wordWidth, _space) = (0, null);
+            _word.Clear();
+            foreach (var piece in pieces)
+            {
+                var parts = piece.Text.Split(NoBreakSpace);
+                for (var j = 0; j < parts.Length; j++)
+                {
+                    if (j > 0)
+                    {
+                        FlushWord();
+                        _space = new(piece.Run, NoBreakSpace.ToString(), Measure(piece.Run, NoBreakSpace.ToString()), IsSpace: true);
+                    }
+
+                    if (parts[j].Length > 0)
+                    {
+                        var width = Measure(piece.Run, parts[j]);
+                        _word.Add(new(piece.Run, parts[j], width, IsSpace: false));
+                        _wordWidth += width;
+                    }
+                }
+            }
+
+            FlushWord();
+            return true;
+        }
+
+        private const char NoBreakSpace = ' ';
 
         /// <summary>Places a word too wide for its line as many characters a line as fit, at least one, never inside a surrogate pair or before a combining mark.</summary>
         private void Split()
