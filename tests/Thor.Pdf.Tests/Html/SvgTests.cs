@@ -492,4 +492,62 @@ public sealed class SvgTests : IDisposable
         Assert.Contains(" 45 796.8898 cm", mask, StringComparison.Ordinal); // Moved 4 pixels right and down: 3 points.
         Assert.Contains("1 0 0 rg", content, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Rotate_TurnsEachGlyph_ItsLastNumberGoingOn()
+    {
+        using var document = Converted("<svg width=300 height=100><text x=10 y=50 rotate='0 90'>abc</text><text x=10 y=80 rotate=90>d</text></svg>");
+
+        var content = Content(document);
+        Assert.Equal(3, Count(content, "0 1 1 0 ")); // b and c, then d: a quarter turn, clockwise as y goes down.
+        Assert.Equal(1, Count(content, "1 0 0 -1 "));
+    }
+
+    [Theory]
+    [InlineData("spacing")]
+    [InlineData("spacingAndGlyphs")]
+    public void TextLength_FitsTheText_SpacedOrStretched(string adjust)
+    {
+        using var document = Converted($"<svg width=300 height=100><text x=10 y=50 font-size=20 textLength=200 lengthAdjust={adjust}>abc</text></svg>");
+
+        var glyphs = document.Pages[0].GetText().Glyphs;
+        var (a, c) = (glyphs.First(g => g.Text == "a").Bounds, glyphs.First(g => g.Text == "c").Bounds);
+        Assert.Equal(150, c.Right - a.Left, 0); // 200 pixels: 150 points.
+        Assert.Equal(adjust == "spacing", Count(Content(document), " Tj") == 3);
+    }
+
+    [Fact]
+    public void AnOpacityOverASyntheticBold_IsASoftMask_SoThatItsOverlapIsNotDarker()
+    {
+        var fonts = Directory.CreateDirectory(Path.Combine(_directory, "fonts")).FullName;
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Fonts", "test-glyf.ttf"), Path.Combine(fonts, "f.ttf"));
+        using var document = Converted(
+            "<style>@font-face { font-family: F; src: url(fonts/f.ttf) }</style>" +
+            "<svg width=300 height=100><text x=10 y=50 font-family=F font-weight=bold fill-opacity=.5>Hello</text></svg>",
+            new HtmlConversionOptions { BaseDirectory = _directory });
+
+        Assert.Contains("0.5 g", Assert.Single(Masks(document)), StringComparison.Ordinal);
+        Assert.Equal(2, Count(Content(document), "Tj"));
+    }
+
+    [Fact]
+    public void AShadow_IsWhatTheElementPaints_ItsStrokeToo_AndAMergedBlurOfSourceAlphaIsOne()
+    {
+        using var document = Converted(
+            "<svg width=100 height=100><filter id=d><feDropShadow stdDeviation=0 /></filter>" +
+            "<filter id=c><feGaussianBlur in=SourceAlpha stdDeviation=0 /><feOffset dx=4 dy=4 /><feMerge><feMergeNode /><feMergeNode in=SourceGraphic /></feMerge></filter>" +
+            "<filter id=b><feGaussianBlur stdDeviation=3 /></filter>" +
+            "<rect width=20 height=20 fill=none stroke=blue filter=url(#d) /><rect y=40 width=9 height=9 fill=lime filter=url(#c) />" +
+            "<rect y=70 width=9 height=9 fill=red filter=url(#b) /></svg>");
+
+        var masks = Masks(document);
+        Assert.Equal(2, masks.Count);
+        var stroke = Assert.Single(masks, mask => mask.Contains("\nS\n", StringComparison.Ordinal));
+        Assert.Contains("1 G", stroke, StringComparison.Ordinal);
+        Assert.DoesNotContain("\nf\n", stroke, StringComparison.Ordinal); // No fill: no shadow of its area.
+        Assert.True(Content(document).IndexOf("0 0 0 rg", StringComparison.Ordinal) is > 0 and var black
+            && black < Content(document).IndexOf("0 1 0 rg", StringComparison.Ordinal)); // The merged shadow, black, under the lime square.
+        Assert.Equal(9, Count(Content(document), "1 0 0 rg")); // A blur of the element: eight faint copies around it, then it.
+    }
 }
+

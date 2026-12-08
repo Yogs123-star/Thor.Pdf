@@ -115,10 +115,11 @@ handles:
 - **SVG**: drawings written in the page or read as images (`.svg` files, `data:` URLs), drawn as vector paths: shapes
   and paths, groups, `use` and `symbol`, transforms, `viewBox`, fill and stroke (colour, opacity, width, dashes, caps,
   joins, fill rule), as attributes or in a `style` attribute; linear and radial gradients as native PDF shadings, for
-  fills and strokes, with `spreadMethod` and `stop-opacity`; `text`, `tspan` and `textPath` (`x`, `y`, `dx` and `dy`
-  lists placing each character, `text-anchor`, font family, size, weight and style, a missing bold or italic imitated)
-  in the same fonts as the page's text; `clipPath` and `mask` (with its region) as clips and soft masks;
-  `feDropShadow` as a sharp shadow.
+  fills and strokes, with `spreadMethod` and `stop-opacity`; `text`, `tspan` and `textPath` (`x`, `y`, `dx`, `dy` and
+  `rotate` lists placing each character, `textLength` and `lengthAdjust`, `text-anchor`, font family, size, weight and
+  style, a missing bold or italic imitated) in the same fonts as the page's text; `clipPath` and `mask` (with its
+  region) as clips and soft masks; shadows (`feDropShadow`, or a blurred `SourceAlpha` merged under the drawing) and
+  blurs, approached by a few faint copies.
 - **Fonts**: `@font-face` with TrueType, OpenType, WOFF and WOFF2 fonts, embedded as subsets; `FontDirectories` (for
   example `HtmlConversionOptions.SystemFontDirectories`) to draw with the fonts installed on the machine, collections
   (`.ttc`) included, instead of the 14 standard PDF fonts; bold and italic imitated when a family lacks them.
@@ -289,9 +290,10 @@ every page, even when the page tree declares a wrong count: size anything by the
 - PDF/A: PDF/A-2b only (not 2u, 2a, 1 or 3); an existing PDF is not converted, and the conformance of an opened file
   is not read.
 - HTML: no floats, positioning, `min-`/`max-` sizes, pseudo-classes, attribute selectors, `var()` or WebP images;
-  colours with alpha are painted opaque. SVG: no embedded images, markers, patterns or style sheets; of the filters
-  only `feDropShadow`, without its blur (PDF cannot blur), the others leaving the drawing as it is; text has no
-  `rotate`, `textLength`, letter spacing or vertical writing; inline drawings get no border or background.
+  colours with alpha are painted opaque. SVG: no embedded images, markers, patterns or style sheets; a blur is a
+  few copies, not a true Gaussian (PDF cannot blur), and other filter primitives (`feColorMatrix`, `feTurbulence`...)
+  leave the drawing as it is; text has no letter spacing or vertical writing; inline drawings get no border or
+  background.
 
 ## Build and test
 

@@ -233,7 +233,7 @@ internal sealed partial class SvgPicture : PdfPicture
 
         var clip = Target(declarations, "clip-path", "clippath");
         var mask = Target(declarations, "mask", "mask");
-        var filter = _white ? null : Target(declarations, "filter", "filter"); // A clipPath's shapes cast no shadow.
+        var filter = _white || _shadow is not null ? null : Target(declarations, "filter", "filter"); // A clipPath or a shadow casts none.
         if (clip is null && mask is null && filter is null)
         {
             Content(canvas, element, matrix, style, viewport, uses);
@@ -395,6 +395,28 @@ internal sealed partial class SvgPicture : PdfPicture
 
         var fillOpacity = style.FillOpacity * style.Opacity;
         var strokeOpacity = style.StrokeOpacity * style.Opacity;
+        if (_shadow is { } shadow)
+        {
+            // In a shadow's mask: the fill and the stroke the element paints, in white, with their opacities.
+            var fills = fillable && fillOpacity > 0 && style.Fill is not ("none" or "transparent");
+            var stroked = style.StrokeWidth > 0 && strokeOpacity > 0 && style.Stroke is not ("none" or "transparent");
+            if (fills || stroked)
+            {
+                canvas.SaveState().Transform(matrix.A, matrix.B, matrix.C, matrix.D, matrix.E, matrix.F).SetFillColor(White);
+                Stroking(canvas.SetStrokeColor(White), style);
+                Opacity(canvas, shadow * fillOpacity);
+                if (shadow * strokeOpacity < 1)
+                {
+                    canvas.SetStrokeOpacity(shadow * strokeOpacity);
+                }
+
+                emit(canvas, fills && stroked ? SvgPainting.FillAndStroke : fills ? SvgPainting.Fill : SvgPainting.Stroke);
+                canvas.RestoreState();
+            }
+
+            return;
+        }
+
         var strokes = style.StrokeWidth > 0 && strokeOpacity > 0;
         var strokeArea = extent?.Inflate(style.StrokeWidth / 2 * Math.Max(style.MiterLimit, 1));
         var fillGradient = fillable && fillOpacity > 0 ? Gradient(style.Fill, style, extent, extent, viewport) : null;

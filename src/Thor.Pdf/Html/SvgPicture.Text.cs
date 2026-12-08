@@ -8,7 +8,8 @@ namespace Thor.Pdf.Html;
 
 /// <summary>
 /// Text (SVG 2, 11): a <c>text</c> and the <c>tspan</c>, <c>a</c> and <c>textPath</c> in it, placed by the lists of
-/// its <c>x</c>, <c>y</c>, <c>dx</c> and <c>dy</c>, one number for each character, in the fonts the page's text is
+/// its <c>x</c>, <c>y</c>, <c>dx</c>, <c>dy</c> and <c>rotate</c>, one number for each character, and fitted to
+/// <c>textLength</c> as <c>lengthAdjust</c> says, in the fonts the page's text is
 /// drawn in (its <c>@font-face</c> rules, font directories and standard fonts), with <c>font-family</c>,
 /// <c>font-size</c>, <c>font-weight</c>, <c>font-style</c> and <c>text-anchor</c>; white space collapsed as CSS does.
 /// A <c>textPath</c> sets each glyph on its path, from <c>startOffset</c>, turned along it. A bold or italic the font
@@ -16,9 +17,9 @@ namespace Thor.Pdf.Html;
 /// a clip to the glyphs (render mode 7).
 /// </summary>
 /// <remarks>
-/// shortcut: rotate, textLength, lengthAdjust, letter-spacing, the path attribute and side of a textPath, baselines
-/// other than the alphabetic one, vertical and right-to-left text are left out; a synthetic bold is the glyphs drawn
-/// twice, a little apart, so that where they overlap a fill-opacity below 1 is darker; upgrade when real drawings need them.
+/// shortcut: letter-spacing, the path attribute and side of a textPath, baselines other than the alphabetic one,
+/// vertical and right-to-left text are left out; a synthetic bold is the glyphs drawn twice, a little apart; upgrade
+/// when real drawings need them.
 /// </remarks>
 internal sealed partial class SvgPicture
 {
@@ -30,12 +31,20 @@ internal sealed partial class SvgPicture
 
     /// <summary>
     /// A piece of text in one font: its baseline starts at (X, Y), in user units, and runs Width along Angle, in
-    /// radians, turning clockwise as the drawing's y goes down.
+    /// radians, turning clockwise as the drawing's y goes down; its glyphs Stretch times as wide. A Twin is the copy of
+    /// the run before it that makes a synthetic bold.
     /// </summary>
-    private sealed record SvgRun(string Text, PdfDrawingFont Font, double Size, double X, double Y, double Slant, double Width, SvgStyle Style, double Angle = 0);
+    private sealed record SvgRun(
+        string Text, PdfDrawingFont Font, double Size, double X, double Y, double Slant, double Width, SvgStyle Style, double Angle = 0, double Stretch = 1, bool Twin = false);
 
-    /// <summary>The x, y, dx and dy lists of an element of a text, and the number of the first character they place.</summary>
-    private sealed record SvgPositions(double[] X, double[] Y, double[] Dx, double[] Dy, int Start);
+    /// <summary>Where a character goes: an absolute x or y, a shift, and a turn in degrees.</summary>
+    private readonly record struct SvgPlace(double? X, double? Y, double Dx, double Dy, double Rotate)
+    {
+        public bool Moves => X is not null || Y is not null || Dx != 0 || Dy != 0;
+    }
+
+    /// <summary>The x, y, dx, dy and rotate lists of an element of a text, and the number of the first character they place.</summary>
+    private sealed record SvgPositions(double[] X, double[] Y, double[] Dx, double[] Dy, double[] Rotate, int Start);
 
     private void Text(PdfCanvas canvas, HtmlElement text, SvgMatrix matrix, SvgStyle style, (double Width, double Height) viewport)
     {
@@ -55,7 +64,7 @@ internal sealed partial class SvgPicture
             }
 
             List<(string, PdfDrawingFont, double, double[])> shown = [.. runs.Skip(i).Take(j - i).Select(run => (run.Text, run.Font, run.Size, Placement(run)))];
-            Paint(canvas, matrix, runs[i].Style, extent, viewport, fillable: true, (c, painting) => c.ShowText(
+            void Emit(PdfCanvas c, SvgPainting painting) => c.ShowText(
                 painting switch
                 {
                     SvgPainting.Fill => 0,
@@ -63,7 +72,25 @@ internal sealed partial class SvgPicture
                     SvgPainting.FillAndStroke => 2,
                     _ => 7,
                 },
-                shown));
+                shown);
+
+            var paint = runs[i].Style;
+            var alpha = paint.Opacity * (paint.Fill is "none" or "transparent" ? paint.StrokeOpacity : paint.FillOpacity);
+            if (alpha < 1 && !_white && _shadow is null && runs.Skip(i).Take(j - i).Any(run => run.Twin))
+            {
+                // A synthetic bold overlaps itself: painted opaque, through a soft mask of its opacity, so that the
+                // overlap is not darker. shortcut: the stroke takes the fill's opacity.
+                canvas.SaveState();
+                canvas.SetSoftMask(_frame.Left, _frame.Bottom, _frame.Right, _frame.Top,
+                    mask => mask.SetFillColor(PdfColor.Gray(alpha)).Rectangle(_frame.Left, _frame.Bottom, _frame.Right - _frame.Left, _frame.Top - _frame.Bottom).Fill());
+                Paint(canvas, matrix, paint with { Opacity = 1, FillOpacity = 1, StrokeOpacity = 1 }, extent, viewport, fillable: true, Emit);
+                canvas.RestoreState();
+            }
+            else
+            {
+                Paint(canvas, matrix, paint, extent, viewport, fillable: true, Emit);
+            }
+
             i = j;
         }
     }
@@ -73,7 +100,7 @@ internal sealed partial class SvgPicture
     {
         // Rounded, so that a quarter turn writes 0 rather than 6E-17 (and never -0).
         var (cos, sin) = (Math.Round(Math.Cos(run.Angle), 9) + 0.0, Math.Round(Math.Sin(run.Angle), 9) + 0.0);
-        return [cos, sin, (run.Slant * cos) + sin, (run.Slant * sin) - cos, run.X, run.Y];
+        return [cos * run.Stretch, sin * run.Stretch, (run.Slant * cos) + sin, (run.Slant * sin) - cos, run.X, run.Y];
     }
 
     /// <summary>The box of the glyphs of <paramref name="text"/>, from their ascent to their descent; null when it shows none.</summary>
@@ -214,6 +241,21 @@ internal sealed partial class SvgPicture
         return (from.X + (t * (to.X - from.X)), from.Y + (t * (to.Y - from.Y)), Math.Atan2(to.Y - from.Y, to.X - from.X));
     }
 
+    /// <summary>A run cut into one run for each character, each as wide as its glyph.</summary>
+    private static IEnumerable<SvgRun> Glyphs(SvgRun run)
+    {
+        var x = run.X;
+        for (var i = 0; i < run.Text.Length;)
+        {
+            var n = char.IsHighSurrogate(run.Text[i]) && i + 1 < run.Text.Length ? 2 : 1;
+            var glyph = run.Text.Substring(i, n);
+            var width = run.Font.MeasureText(glyph, run.Size) * run.Stretch;
+            yield return run with { Text = glyph, X = x, Width = width };
+            x += width;
+            i += n;
+        }
+    }
+
     /// <summary>The text of a <c>text</c> element as it is walked: where the next glyph goes, and the chunk it ends.</summary>
     private sealed class SvgTextLayout(SvgPicture picture, (double Width, double Height) viewport, string anchor)
     {
@@ -236,7 +278,8 @@ internal sealed partial class SvgPicture
             _positions.Add(new SvgPositions(
                 Lengths(element.GetAttribute("x"), viewport.Width), Lengths(element.GetAttribute("y"), viewport.Height),
                 Lengths(element.GetAttribute("dx"), viewport.Width), Lengths(element.GetAttribute("dy"), viewport.Height),
-                _count + (_space ? 1 : 0)));
+                Lengths(element.GetAttribute("rotate"), 0), _count + (_space ? 1 : 0)));
+            var start = Runs.Count;
             foreach (var child in element.Children)
             {
                 if (child is HtmlText node)
@@ -263,6 +306,57 @@ internal sealed partial class SvgPicture
             }
 
             _positions.RemoveAt(_positions.Count - 1);
+            var length = Length(element.GetAttribute("textlength"), viewport.Width, double.NaN);
+            if (length >= 0 && length <= MaxCoordinate && Runs.Count > start)
+            {
+                Fit(start, length, element.GetAttribute("lengthadjust") == "spacingAndGlyphs");
+            }
+        }
+
+        /// <summary>
+        /// Makes the text an element laid out from run <paramref name="start"/> <paramref name="length"/> long: wider
+        /// glyphs, or more space between them. shortcut: measured from its first glyph to where the text ends, so a
+        /// new absolute position inside the element is not taken apart.
+        /// </summary>
+        private void Fit(int start, double length, bool glyphs)
+        {
+            var left = Runs[start].X;
+            var natural = _x - left;
+            if (!(natural > 0))
+            {
+                return;
+            }
+
+            if (glyphs)
+            {
+                var k = length / natural;
+                for (var i = start; i < Runs.Count; i++)
+                {
+                    var run = Runs[i];
+                    Runs[i] = run with { X = left + ((run.X - left) * k), Width = run.Width * k, Stretch = run.Stretch * k };
+                }
+
+                _x = left + length;
+                return;
+            }
+
+            List<SvgRun> spaced = [.. Runs.Skip(start).SelectMany(Glyphs)];
+            var gaps = spaced.Count(run => !run.Twin) - 1;
+            if (gaps <= 0)
+            {
+                return;
+            }
+
+            var (extra, shift) = ((length - natural) / gaps, -1);
+            for (var i = 0; i < spaced.Count; i++)
+            {
+                shift += spaced[i].Twin ? 0 : 1; // A twin moves with its glyph.
+                spaced[i] = spaced[i] with { X = spaced[i].X + (shift * extra) };
+            }
+
+            Runs.RemoveRange(start, Runs.Count - start);
+            Runs.AddRange(spaced);
+            _x += gaps * extra;
         }
 
         /// <summary>Moves the glyphs since the chunk started as its text-anchor says.</summary>
@@ -299,31 +393,18 @@ internal sealed partial class SvgPicture
             EndChunk();
 
             var bent = new List<SvgRun>();
-            foreach (var run in Runs.Skip(start))
+            foreach (var glyph in Runs.Skip(start).SelectMany(Glyphs))
             {
-                var along = run.X;
-                for (var i = 0; i < run.Text.Length;)
+                // A glyph is set where its middle falls, and left out when that is off the path.
+                if (On(path, glyph.X + (glyph.Width / 2)) is { } at)
                 {
-                    var n = char.IsHighSurrogate(run.Text[i]) && i + 1 < run.Text.Length ? 2 : 1;
-                    var glyph = run.Text.Substring(i, n);
-                    var width = run.Font.MeasureText(glyph, run.Size);
-
-                    // A glyph is set where its middle falls, and left out when that is off the path.
-                    if (On(path, along + (width / 2)) is { } at)
+                    var (cos, sin) = (Math.Cos(at.Angle), Math.Sin(at.Angle));
+                    bent.Add(glyph with
                     {
-                        var (cos, sin) = (Math.Cos(at.Angle), Math.Sin(at.Angle));
-                        bent.Add(run with
-                        {
-                            Text = glyph,
-                            X = at.X - (width / 2 * cos) - (run.Y * sin),
-                            Y = at.Y - (width / 2 * sin) + (run.Y * cos),
-                            Width = width,
-                            Angle = at.Angle,
-                        });
-                    }
-
-                    along += width;
-                    i += n;
+                        X = at.X - (glyph.Width / 2 * cos) - (glyph.Y * sin),
+                        Y = at.Y - (glyph.Width / 2 * sin) + (glyph.Y * cos),
+                        Angle = at.Angle + glyph.Angle,
+                    });
                 }
             }
 
@@ -333,7 +414,7 @@ internal sealed partial class SvgPicture
             // The text after it goes on from the end of the last glyph.
             if (bent.Count > 0)
             {
-                var last = bent[^1];
+                var last = bent.Last(run => !run.Twin);
                 (_x, _y) = (last.X + (last.Width * Math.Cos(last.Angle)), last.Y + (last.Width * Math.Sin(last.Angle)));
             }
 
@@ -369,8 +450,9 @@ internal sealed partial class SvgPicture
             }
 
             // A character with a position of its own starts a new piece.
+            // A character with a position of its own, or turned, starts a new piece; a turned one is alone in it.
             var chain = picture._fonts!(style.FontFamily, style.FontWeight, style.FontStyle);
-            var from = 0;
+            var (from, turn) = (0, 0.0);
             for (var i = 0; i < shown.Length; i++)
             {
                 if (i > 0 && char.IsLowSurrogate(shown[i]))
@@ -378,33 +460,38 @@ internal sealed partial class SvgPicture
                     continue;
                 }
 
-                if (At(_count++) is { } at)
+                var at = At(_count++);
+                if (at.Moves || at.Rotate != 0 || turn != 0)
                 {
-                    Place(shown.ToString(from, i - from), style, chain);
-                    from = i;
+                    Place(shown.ToString(from, i - from), style, chain, turn);
+                    (from, turn) = (i, at.Rotate * Math.PI / 180);
                     Move(at, style);
                 }
             }
 
-            Place(shown.ToString(from, shown.Length - from), style, chain);
+            Place(shown.ToString(from, shown.Length - from), style, chain, turn);
         }
 
-        /// <summary>The position character <paramref name="n"/> takes, each list from the innermost element that has a number for it; null when none.</summary>
-        private (double? X, double? Y, double Dx, double Dy)? At(int n)
+        /// <summary>
+        /// The position character <paramref name="n"/> takes, each list from the innermost element that has a number
+        /// for it; a rotate list's last number goes on for the characters after it.
+        /// </summary>
+        private SvgPlace At(int n)
         {
             static double? Item(double[] list, int k) => k >= 0 && k < list.Length ? list[k] : null;
 
-            var (x, y, dx, dy) = ((double?)null, (double?)null, (double?)null, (double?)null);
+            var (x, y, dx, dy, rotate) = ((double?)null, (double?)null, (double?)null, (double?)null, (double?)null);
             for (var i = _positions.Count - 1; i >= 0; i--)
             {
                 var (positions, k) = (_positions[i], n - _positions[i].Start);
                 (x, y, dx, dy) = (x ?? Item(positions.X, k), y ?? Item(positions.Y, k), dx ?? Item(positions.Dx, k), dy ?? Item(positions.Dy, k));
+                rotate ??= k >= 0 && positions.Rotate.Length > 0 ? positions.Rotate[Math.Min(k, positions.Rotate.Length - 1)] : null;
             }
 
-            return x is null && y is null && dx is null && dy is null ? null : (x, y, dx ?? 0, dy ?? 0);
+            return new SvgPlace(x, y, dx ?? 0, dy ?? 0, rotate ?? 0);
         }
 
-        private void Move((double? X, double? Y, double Dx, double Dy) at, SvgStyle style)
+        private void Move(SvgPlace at, SvgStyle style)
         {
             if (at.X is not null || at.Y is not null)
             {
@@ -421,7 +508,7 @@ internal sealed partial class SvgPicture
             }
         }
 
-        private void Place(string text, SvgStyle style, IReadOnlyList<HtmlFont> chain)
+        private void Place(string text, SvgStyle style, IReadOnlyList<HtmlFont> chain, double angle)
         {
             if (text.Length == 0)
             {
@@ -432,12 +519,13 @@ internal sealed partial class SvgPicture
             {
                 var width = font.MeasureText(piece, style.FontSize);
                 var slant = synthetic.HasFlag(TextSynthesis.Italic) ? ItalicSlant : 0;
-                var run = new SvgRun(piece, font, style.FontSize, _x, _y, slant, width, style);
+                var run = new SvgRun(piece, font, style.FontSize, _x, _y, slant, width, style, angle);
                 Runs.Add(run);
                 if (synthetic.HasFlag(TextSynthesis.Bold))
                 {
-                    // Drawn again a stroke's width further: thicker whether filled, stroked or clipped to, and read once.
-                    Runs.Add(run with { X = _x + PdfCanvas.SyntheticBoldWidth(style.FontSize) });
+                    // Drawn again a stroke's width further along: thicker whether filled, stroked or clipped to, and read once.
+                    var offset = PdfCanvas.SyntheticBoldWidth(style.FontSize);
+                    Runs.Add(run with { X = _x + (offset * Math.Cos(angle)), Y = _y + (offset * Math.Sin(angle)), Twin = true });
                 }
 
                 _x += width;
