@@ -50,8 +50,8 @@ internal readonly record struct SvgMatrix(double A, double B, double C, double D
 /// quarters of a point.
 /// </summary>
 /// <remarks>
-/// shortcut: no text, images, clipping paths, masks, markers, patterns or filters, which are left out; a gradient
-/// paints in the colour of its first stop; style sheets do not reach inside the drawing; <c>opacity</c> multiplies the
+/// shortcut: no text, images, clipping paths, masks, markers, patterns or filters, which are left out; gradients are
+/// drawn as SvgPicture.Gradient.cs says; style sheets do not reach inside the drawing; <c>opacity</c> multiplies the
 /// fill and stroke opacities of each shape rather than making a group; an <c>em</c> is 16 pixels; upgrade when real
 /// documents need them.
 /// </remarks>
@@ -226,7 +226,7 @@ internal sealed partial class SvgPicture : PdfPicture
                 var data = element.GetAttribute(name == "path" ? "d" : "points");
                 if (_budget.Take((data?.Length ?? 0) + SvgBudget.Shape))
                 {
-                    Paint(canvas, Outline(element, viewport), matrix, style, fillable: name != "line");
+                    Paint(canvas, Outline(element, viewport), matrix, style, viewport, fillable: name != "line");
                 }
 
                 break;
@@ -300,7 +300,7 @@ internal sealed partial class SvgPicture : PdfPicture
         Element(canvas, target, matrix.Times(SvgMatrix.Translate(x, y)), style, viewport, uses + 1);
     }
 
-    private void Paint(PdfCanvas canvas, List<SvgSegment> outline, SvgMatrix matrix, SvgStyle style, bool fillable)
+    private void Paint(PdfCanvas canvas, List<SvgSegment> outline, SvgMatrix matrix, SvgStyle style, (double Width, double Height) viewport, bool fillable)
     {
         if (!style.Visible || outline.Count == 0 || !Drawable(matrix, outline))
         {
@@ -309,15 +309,38 @@ internal sealed partial class SvgPicture : PdfPicture
 
         var fillOpacity = style.FillOpacity * style.Opacity;
         var strokeOpacity = style.StrokeOpacity * style.Opacity;
-        var fill = fillable && fillOpacity > 0 ? Resolve(style.Fill, style) : null;
+        var gradient = fillable && fillOpacity > 0 ? Gradient(style.Fill, style, outline, viewport) : null;
+        var fill = fillable && fillOpacity > 0 && gradient is null ? Resolve(style.Fill, style) : null;
         var stroke = style.StrokeWidth > 0 && strokeOpacity > 0 ? Resolve(style.Stroke, style) : null;
-        if (fill is null && stroke is null)
+        if (fill is null && stroke is null && gradient is null)
         {
             return;
         }
 
         canvas.SaveState();
         canvas.Transform(matrix.A, matrix.B, matrix.C, matrix.D, matrix.E, matrix.F);
+        if (gradient is not null)
+        {
+            // The shading paints everywhere: the outline, as a clip, bounds it.
+            canvas.SaveState();
+            if (fillOpacity < 1)
+            {
+                canvas.SetFillOpacity(fillOpacity);
+            }
+
+            Trace(canvas, outline);
+            canvas.Clip(style.EvenOdd);
+            var g = gradient.Matrix;
+            canvas.Transform(g.A, g.B, g.C, g.D, g.E, g.F);
+            canvas.PaintShading(gradient.Shading);
+            canvas.RestoreState();
+            if (stroke is null)
+            {
+                canvas.RestoreState();
+                return;
+            }
+        }
+
         if (fill is { } fillColor)
         {
             canvas.SetFillColor(fillColor);
@@ -347,6 +370,18 @@ internal sealed partial class SvgPicture : PdfPicture
             }
         }
 
+        Trace(canvas, outline);
+        _ = (fill, stroke) switch
+        {
+            (not null, not null) => canvas.FillAndStroke(style.EvenOdd),
+            (not null, null) => canvas.Fill(style.EvenOdd),
+            _ => canvas.Stroke(),
+        };
+        canvas.RestoreState();
+    }
+
+    private static void Trace(PdfCanvas canvas, List<SvgSegment> outline)
+    {
         foreach (var segment in outline)
         {
             _ = segment.Kind switch
@@ -357,14 +392,6 @@ internal sealed partial class SvgPicture : PdfPicture
                 _ => canvas.ClosePath(),
             };
         }
-
-        _ = (fill, stroke) switch
-        {
-            (not null, not null) => canvas.FillAndStroke(style.EvenOdd),
-            (not null, null) => canvas.Fill(style.EvenOdd),
-            _ => canvas.Stroke(),
-        };
-        canvas.RestoreState();
     }
 
     private static SvgMatrix? Inverse(SvgMatrix m)

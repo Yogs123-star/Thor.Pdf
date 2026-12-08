@@ -276,7 +276,8 @@ internal sealed partial class HtmlLayout
     /// 17.2: header and footer groups repeat on each page); the first row that does so takes
     /// with it the rows above it and <paramref name="kept"/>, the kept block (a heading) before the table, when they fit there.
     /// </summary>
-    // shortcut: only rows of tables outside cells are kept whole; a row taller than a page is cut, with no header above
+    // shortcut: rows of tables nested deeper than two cells are not kept whole, since each level lays its rows out again
+    // up to three times; a row taller than a page is cut, with no header above
     // its second part; a header or footer taller than a quarter of the page is not repeated.
     private void LayoutTable(TableGrid grid, double left, double width, TextLines lines, string? link, Snapshot? kept)
     {
@@ -295,7 +296,7 @@ internal sealed partial class HtmlLayout
 
         ResolveMargins();
         _keep = null; // Cells do not move a kept block line by line: rows do, whole.
-        var keepRows = _cellDepth == 0;
+        var keepRows = _cellDepth <= MaxKeptCellDepth;
         // Without a kept block, the header rows go with the first body row: the table box, last opened, goes with them.
         var first = kept ?? (keepRows && grid.HeaderRows > 0 ? TakeSnapshot() with { Open = _open.Count - 1 } : null);
         var table = new TableRows(grid, x, lines, link, grid.Cells.ToLookup(cell => cell.Row), grid.Cells.ToLookup(cell => cell.LastRow));
@@ -388,6 +389,8 @@ internal sealed partial class HtmlLayout
         Rollback(start);
         return height;
     }
+
+    private const int MaxKeptCellDepth = 2;
 
     private bool Repeats(double headerHeight) => headerHeight > 0 && headerHeight <= _contentHeight / 4;
 

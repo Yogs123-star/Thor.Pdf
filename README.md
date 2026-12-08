@@ -108,13 +108,13 @@ handles:
   child selectors; the box model (margins, padding, borders, backgrounds), fonts, colours, `text-align`,
   `line-height`, `text-decoration`, page breaks; `@page` size and margins.
 - **Tables**: `colspan`, `rowspan`, `border-collapse`, `border-spacing`, `vertical-align`, and the old presentation
-  attributes (`bgcolor`, `cellpadding`, `align`…); a row is not cut between two pages when it fits on one, the header
-  rows repeat on each page, and a heading just before a table stays with its first rows.
+  attributes (`bgcolor`, `cellpadding`, `align`…); a row is not cut between two pages when it fits on one, in tables
+  nested in cells too, the header rows repeat on each page, and a heading just before a table stays with its first rows.
 - **Lists, images, links, bookmarks**: numbered and bulleted lists; JPEG and PNG images, from files or base64
   `data:` URLs; internal and external links; a bookmark outline built from the headings.
 - **SVG**: drawings written in the page or read as images (`.svg` files, `data:` URLs), drawn as vector paths: shapes
   and paths, groups, `use` and `symbol`, transforms, `viewBox`, fill and stroke (colour, opacity, width, dashes, caps,
-  joins, fill rule), as attributes or in a `style` attribute.
+  joins, fill rule), as attributes or in a `style` attribute; linear and radial gradient fills as native PDF shadings.
 - **Fonts**: `@font-face` with TrueType, OpenType, WOFF and WOFF2 fonts, embedded as subsets; `FontDirectories` (for
   example `HtmlConversionOptions.SystemFontDirectories`) to draw with the fonts installed on the machine, collections
   (`.ttc`) included, instead of the 14 standard PDF fonts; bold and italic imitated when a family lacks them.
@@ -286,7 +286,8 @@ every page, even when the page tree declares a wrong count: size anything by the
   is not read.
 - HTML: no floats, positioning, `min-`/`max-` sizes, pseudo-classes, attribute selectors, `var()` or WebP images;
   colours with alpha are painted opaque. SVG: no text, embedded images, clipping, masks, markers, patterns, filters or
-  style sheets; a gradient paints in the colour of its first stop; inline drawings get no border or background.
+  style sheets; gradients ignore `spreadMethod` and `stop-opacity`, and a gradient stroke paints in the colour of its
+  first stop; inline drawings get no border or background.
 
 ## Build and test
 

@@ -110,6 +110,14 @@ public sealed partial class PdfCanvas : IDisposable
         return this;
     }
 
+    /// <summary>Paints <paramref name="shading"/>, a direct shading dictionary, over the current clip (<c>/Sh sh</c>).</summary>
+    internal PdfCanvas PaintShading(PdfDictionary shading)
+    {
+        RequireNoPath();
+        Write($"/{AddResource("Shading", "Sh", shading)} sh");
+        return this;
+    }
+
     /// <summary>Starts a new subpath at a point (<c>m</c>).</summary>
     /// <param name="x">Horizontal coordinate.</param>
     /// <param name="y">Vertical coordinate.</param>

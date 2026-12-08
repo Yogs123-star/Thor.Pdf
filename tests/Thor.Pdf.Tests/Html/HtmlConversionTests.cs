@@ -367,6 +367,16 @@ public sealed class HtmlConversionTests : IDisposable
     }
 
     [Fact]
+    public void ANestedTable_KeepsItsRowsWhole_AndRepeatsItsHeader_AcrossPages()
+    {
+        var inner = Table + string.Concat(Enumerable.Range(1, 3).Select(i => $"<tr><td style='padding: 0'>a{i}<br>b{i}<td style='padding: 0'>c{i}<br>d{i}")) + "</table>";
+        // The outer row is taller than a page, so it is cut where it is; the inner rows are not.
+        using var document = Converted(SmallPages + "<table style='border-spacing: 0'><tr><td style='padding: 0'><div style='height: 10pt'></div>" + inner + "</table>");
+
+        Assert.Equal("H\na1c1\nb1d1\fH\na2c2\nb2d2\na3c3\nb3d3", Text(document));
+    }
+
+    [Fact]
     public void NoWrapTextWiderThanThePage_BreaksBetweenItsWords_InsteadOfRunningPastTheEdge()
     {
         var words = string.Join(" ", Enumerable.Range(0, 12).Select(i => new string((char)('a' + i), 4)));

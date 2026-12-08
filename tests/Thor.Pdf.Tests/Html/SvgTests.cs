@@ -205,8 +205,63 @@ public sealed class SvgTests : IDisposable
         Assert.InRange(watch.Elapsed.TotalSeconds, 0, 30);
     }
 
+    private static PdfDictionary Shading(PdfDocument document, string name)
+    {
+        var tree = (PdfDictionary)document.Resolve(document.Catalog["Pages"]!);
+        var page = (PdfDictionary)document.Resolve(((PdfArray)document.Resolve(tree["Kids"]!))[0]);
+        var shadings = (PdfDictionary)document.Resolve(((PdfDictionary)document.Resolve(page["Resources"]!))["Shading"]!);
+        return (PdfDictionary)document.Resolve(shadings[name]!);
+    }
+
+    private static string Numbers(PdfDocument document, PdfObject? array) =>
+        string.Join(' ', ((PdfArray)document.Resolve(array!)).Select(item => ((PdfNumber)document.Resolve(item)).Value.ToString(CultureInfo.InvariantCulture)));
+
+    [Fact]
+    public void ALinearGradient_IsAnAxialShading_ClippedToTheShape_InItsBoundingBox()
+    {
+        using var document = Converted(
+            "<svg width=100 height=100><defs><linearGradient id=g><stop offset=0 stop-color=red /><stop offset=100% stop-color=#00f /></linearGradient></defs>" +
+            "<rect x=10 y=20 width=40 height=30 fill='url(#g)' stroke='url(#g)' /></svg>");
+
+        var content = Content(document);
+        Assert.Contains("W n\n40 0 0 30 10 20 cm\n/Sh1 sh", content, StringComparison.Ordinal);
+        Assert.Contains("1 0 0 RG", content, StringComparison.Ordinal); // A stroke takes the first stop's colour.
+        Assert.Equal(1, Count(content, "\nS\n"));
+        var shading = Shading(document, "Sh1");
+        Assert.Equal(2, ((PdfNumber)shading["ShadingType"]!).Value);
+        Assert.Equal("0 0 1 0", Numbers(document, shading["Coords"]));
+        var function = (PdfDictionary)document.Resolve(shading["Function"]!);
+        Assert.Equal("1 0 0", Numbers(document, function["C0"]));
+        Assert.Equal("0 0 1", Numbers(document, function["C1"]));
+    }
+
+    [Fact]
+    public void ARadialGradient_TakesItsStopsThroughHref_AndStitchesThem_WithSharpEdgesWhereOffsetsMeet()
+    {
+        using var document = Converted(
+            "<svg width=100 height=100><linearGradient id=a><stop offset=.2 stop-color=red /><stop offset=.5 stop-color=red />" +
+            "<stop offset=.5 stop-color=blue /><stop offset=.4 stop-color=lime /></linearGradient>" +
+            "<radialGradient id=b href=#a cx=5 cy=6 r=4 fx=4 gradientUnits=userSpaceOnUse gradientTransform='translate(1 2)' />" +
+            "<circle cx=5 cy=5 r=5 fill='url(#b)' fill-opacity=.5 /></svg>");
+
+        var content = Content(document);
+        Assert.Contains("W n\n1 0 0 1 1 2 cm\n/Sh1 sh", content, StringComparison.Ordinal);
+        Assert.Contains(" gs\n", content, StringComparison.Ordinal);
+        var shading = Shading(document, "Sh1");
+        Assert.Equal(3, ((PdfNumber)shading["ShadingType"]!).Value);
+        Assert.Equal("4 6 0 5 6 4", Numbers(document, shading["Coords"]));
+        var function = (PdfDictionary)document.Resolve(shading["Function"]!);
+        // Red up to 0.5, then lime: its offset cannot go back to 0.4, so it meets blue at 0.5 and blue shows nowhere.
+        Assert.Equal(3, ((PdfNumber)function["FunctionType"]!).Value);
+        Assert.Equal("0.2 0.5", Numbers(document, function["Bounds"]));
+        Assert.Equal(3, ((PdfArray)document.Resolve(function["Functions"]!)).Count);
+    }
+
     [Theory]
     [InlineData("<path d='M 1e400 0 L 0 0' stroke=red />")]
+    [InlineData("<linearGradient id=z gradientTransform='scale(0)'><stop /><stop offset=1 /></linearGradient><rect width=5 height=5 fill='url(#z)' />")]
+    [InlineData("<radialGradient id=r r=0><stop /><stop offset=1 /></radialGradient><path d='M0 0 H5' fill='url(#r)' /><rect width=5 height=5 fill='url(#r)' />")]
+    [InlineData("<linearGradient id=l href=#l x1=1e400><stop /><stop offset=x /></linearGradient><rect width=5 height=5 fill='url(#l)' />")]
     [InlineData("<rect width=1e300 height=1e300 transform='scale(1e300)' />")]
     [InlineData("<rect width=10 height=10 transform='scale(0)' />")]
     [InlineData("<circle r=-5 /><ellipse rx=5 /><line x1=a stroke=red stroke-width=-1 /><polygon points='1 2 3' />")]
