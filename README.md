@@ -47,7 +47,8 @@ qpdf 12.4.2, and Chromium (Microsoft Edge driven by PuppeteerSharp 26). Times ar
 | Save 200 pages in object streams | 2.4 ms | 4.1 ms | 43.5 ms |
 | Repair 2,000 pages with wrong stream lengths | 23.1 ms | 38.9 ms | 228.9 ms |
 | Repair 2,000 pages with no cross-reference data and no trailer | 22.8 ms | fails | fails |
-| Open an AES-256 file with its password and save it | 5.5 ms (stays encrypted) | 14.2 ms (in clear) | 74.5 ms (in clear) |
+| Open an AES-256 file with its owner password and save it in clear | 5.3 ms | 14.5 ms | 83.4 ms |
+| Encrypt 200 pages with AES-256 | 7.1 ms (revision 6) | 4.3 ms (revision 5) | 80.6 ms (revision 6) |
 
 **HTML to PDF, against iText pdfHTML and Chromium** (HTML in memory to PDF in memory; the browser and its tab are
 started once, outside the measure; all three give the same page count)
@@ -60,7 +61,9 @@ started once, outside the measure; all three give the same page count)
 | 200 SVG charts | 25 | 33.4 ms | 280.1 ms | 162.8 ms |
 | 100 PNG images | 8 | 1.7 ms | 48.3 ms | 48.6 ms |
 
-These numbers measure speed only, not rendering fidelity: Chromium applies all of CSS, Thor.Pdf and pdfHTML a subset.
+Encrypting costs Thor.Pdf about 4 ms more than iText because it writes revision 6, whose password hashing (ISO 32000-2,
+algorithm 2.B) is slow on purpose; iText 9 writes revision 5, deprecated by PDF 2.0 for its single SHA-256. These
+numbers measure speed only, not rendering fidelity: Chromium applies all of CSS, Thor.Pdf and pdfHTML a subset.
 The library's own benchmarks are in [benchmarks/Thor.Pdf.Benchmarks](benchmarks/Thor.Pdf.Benchmarks). The comparison
 project is kept outside the repository, because iText is licensed under the AGPL.
 
