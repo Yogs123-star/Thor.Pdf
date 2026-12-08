@@ -24,4 +24,20 @@ public sealed class PdfSaveOptions
     /// when it was opened, or with bytes before its <c>%PDF</c> header, cannot be updated this way, and the option cannot be combined with <see cref="UseObjectStreams"/>.
     /// </summary>
     public bool Incremental { get; init; }
+
+    /// <summary>
+    /// The encryption to write, AES-256, in place of the document's own; null to keep the document as it was opened:
+    /// encrypted again with its own passwords, or in clear. A header version below 1.7 is raised to 1.7. Changing
+    /// the encryption of an opened encrypted document needs its owner password (<see cref="Document.PdfDocument.Permissions"/>
+    /// all granted). Cannot be combined with <see cref="Incremental"/> or <see cref="RemoveEncryption"/>, nor used on a
+    /// PDF/A document, which may not be encrypted.
+    /// </summary>
+    public PdfEncryption? Encryption { get; init; }
+
+    /// <summary>
+    /// True to write an encrypted document in clear. Needs its owner password (<see cref="Document.PdfDocument.Permissions"/>
+    /// all granted); cannot be combined with <see cref="Incremental"/> or <see cref="Encryption"/>. Has no effect on a
+    /// document that is not encrypted.
+    /// </summary>
+    public bool RemoveEncryption { get; init; }
 }

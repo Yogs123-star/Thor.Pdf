@@ -25,28 +25,37 @@ internal static class DocumentWriter
     /// dictionary and file key; the first part of its /ID, which the key depends on, is kept. <paramref name="rootNumber"/>
     /// is the catalog's number when edits gave it one; null to take the trailer's /Root. <paramref name="infoNumber"/> is
     /// the same for /Info. <paramref name="objectStreams"/> puts every object but streams and the encryption dictionary
-    /// in object streams, and the cross-reference in a stream.
+    /// in object streams, and the cross-reference in a stream. <paramref name="encryption"/>, when given, replaces the
+    /// encryption read: a new one, written as a direct dictionary in the trailer, or none.
     /// </summary>
-    public static void Write(PdfFileReader reader, Func<int, PdfObject?>? edited, int? rootNumber, int? infoNumber, Stream stream, bool objectStreams, CompressionLevel level = CompressionLevel.Optimal)
+    public static void Write(PdfFileReader reader, Func<int, PdfObject?>? edited, int? rootNumber, int? infoNumber, Stream stream, bool objectStreams, CompressionLevel level = CompressionLevel.Optimal, Security.NewEncryption? encryption = null)
     {
         var trailer = reader.Trailer;
         var numbering = new Numbering(reader, edited);
-        var encryptor = reader.Decryptor;
+        var encryptor = encryption is null ? reader.Decryptor : encryption.Encryptor;
 
         // The encryption dictionary, and any object it refers to, is never encrypted (7.6.1): reached first, they are
-        // the objects numbered below clearCount.
-        var encrypt = encryptor is null ? PdfNull.Instance : numbering.Reach(trailer.Get("Encrypt"));
+        // the objects numbered below clearCount. A new one is direct and refers to nothing.
+        var encrypt = encryption is not null ? (PdfObject?)encryption.Dictionary ?? PdfNull.Instance
+            : encryptor is null ? PdfNull.Instance : numbering.Reach(trailer.Get("Encrypt"));
         var clearCount = numbering.Objects.Count;
         var root = numbering.Reach(rootNumber is { } number ? new PdfReference(new ObjectId(number, 0)) : trailer.Get("Root"));
         var info = numbering.Reach(infoNumber is { } infoAt ? new PdfReference(new ObjectId(infoAt, 0)) : trailer.Get("Info"));
         var firstId = reader.Resolve(trailer.Get("ID")) is PdfArray { Count: > 0 } ids && reader.Resolve(ids[0]) is PdfString id ? id : null;
+        if (encryption?.Encryptor is not null)
+        {
+            // Revision 6 keys do not depend on /ID, but an encrypted file must have one (14.4).
+            firstId ??= new PdfString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16), isHex: true);
+        }
+
         var trailerEntries = new TrailerEntries(root, info, encrypt, encryptor is null, firstId, numbering.Map);
 
         using var output = new PdfOutput(stream, hashed: true);
         var version = reader.Version.Length > 0 ? reader.Version : "1.7";
-        if (objectStreams && double.TryParse(version, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) && parsed < 1.5)
+        var minimum = encryption?.Encryptor is not null ? 1.7 : objectStreams ? 1.5 : 0;
+        if (double.TryParse(version, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) && parsed < minimum)
         {
-            version = "1.5";
+            version = minimum.ToString("0.0", CultureInfo.InvariantCulture);
         }
 
         output.Write("%PDF-" + version + "\n%âãÏÓ\n");
