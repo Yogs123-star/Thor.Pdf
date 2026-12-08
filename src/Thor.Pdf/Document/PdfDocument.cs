@@ -700,7 +700,8 @@ public sealed partial class PdfDocument : IDisposable
     /// edits included, numbered again, with a classic cross-reference table, or in object streams with a
     /// cross-reference stream when <paramref name="options"/> asks for it (<see cref="PdfSaveOptions.UseObjectStreams"/>). Earlier versions of an updated file,
     /// objects nothing points to, and the damage of a repaired file are left out; an object that cannot be read is
-    /// written as null. An encrypted document stays encrypted, with the same passwords and permissions. The second part
+    /// written as null. An encrypted document stays encrypted, with the same passwords and permissions, unless
+    /// <see cref="PdfSaveOptions.Encryption"/> or <see cref="PdfSaveOptions.RemoveEncryption"/> says otherwise. The second part
     /// of /ID is made from the new content (for a document encrypted with AES, whose strings and streams get new random IVs,
     /// it changes on every save). The new file is not linearized, and digital signatures, which cover the
     /// original bytes, no longer verify. With <see cref="PdfSaveOptions.Incremental"/>, the opened file's bytes are written
@@ -712,9 +713,11 @@ public sealed partial class PdfDocument : IDisposable
     /// <exception cref="InvalidOperationException">
     /// An edited object that is saved contains itself, is nested deeper than 256 levels, expands to more than four
     /// million objects, or holds a stream other than at its top; or the catalog is no longer a dictionary; or an
-    /// incremental update is asked of a file repaired when it was opened or with bytes before its header. Nothing is written then.
+    /// incremental update is asked of a file repaired when it was opened or with bytes before its header; or the
+    /// encryption is changed or removed without the owner password, or a PDF/A document is encrypted. Nothing is written then.
     /// </exception>
-    /// <exception cref="ArgumentException"><paramref name="options"/> asks for an incremental update with object streams.</exception>
+    /// <exception cref="ArgumentException"><paramref name="options"/> asks for an incremental update with object streams
+    /// or with a change of encryption, or both to encrypt and to remove the encryption.</exception>
     /// <exception cref="ObjectDisposedException">The document was disposed.</exception>
     public void Save(Stream stream, PdfSaveOptions? options = null)
     {
@@ -831,6 +834,7 @@ public sealed partial class PdfDocument : IDisposable
         // One lock over the fonts and the writing: text drawn in between would use glyphs missing from the subsets.
         lock (_editsSync)
         {
+            var encryption = EncryptionToWrite(options);
             FlushEmbeddedFonts(number: null);
             if (options.Incremental)
             {
@@ -839,11 +843,11 @@ public sealed partial class PdfDocument : IDisposable
             else if (Volatile.Read(ref _edits) is { } edits)
             {
                 var dropped = _pageEdits?.Apply() ?? [];
-                edits.Write(dropped, edited => Writing.DocumentWriter.Write(Reader, edited, edits.RootNumber, edits.InfoNumber, stream, options.UseObjectStreams, CompressionLevel));
+                edits.Write(dropped, edited => Writing.DocumentWriter.Write(Reader, edited, edits.RootNumber, edits.InfoNumber, stream, options.UseObjectStreams, CompressionLevel, encryption));
             }
             else
             {
-                Writing.DocumentWriter.Write(Reader, edited: null, rootNumber: null, infoNumber: null, stream, options.UseObjectStreams, CompressionLevel);
+                Writing.DocumentWriter.Write(Reader, edited: null, rootNumber: null, infoNumber: null, stream, options.UseObjectStreams, CompressionLevel, encryption);
             }
         }
     }
@@ -865,6 +869,37 @@ public sealed partial class PdfDocument : IDisposable
                 }
             }
         }
+    }
+
+    /// <summary>The encryption that <paramref name="options"/> asks to write instead of the one read; null to keep it.</summary>
+    private Security.NewEncryption? EncryptionToWrite(PdfSaveOptions options)
+    {
+        if (options.Encryption is null && !options.RemoveEncryption)
+        {
+            return null;
+        }
+
+        if (options.Encryption is not null && options.RemoveEncryption)
+        {
+            throw new ArgumentException("A save cannot both encrypt the document and remove its encryption.", nameof(options));
+        }
+
+        if (options.Incremental)
+        {
+            throw new ArgumentException("An incremental update keeps the encryption of the file it extends: save the document whole to change it.", nameof(options));
+        }
+
+        if (Reader.IsEncrypted && Permissions != PdfPermissions.All)
+        {
+            throw new InvalidOperationException("Changing or removing the encryption of this document needs its owner password: open it with PdfOpenOptions.Password set to that password.");
+        }
+
+        if (options.Encryption is not null && Conformance != PdfConformance.None)
+        {
+            throw new InvalidOperationException("A PDF/A document may not be encrypted (ISO 19005-2, 6.1.3).");
+        }
+
+        return options.Encryption is null ? Security.NewEncryption.None : Security.StandardEncryption.Create(options.Encryption);
     }
 
     private void WriteIncremental(Stream stream, PdfSaveOptions options)

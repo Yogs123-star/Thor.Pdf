@@ -64,9 +64,28 @@ internal static class StandardSecurityHandler
             ? new ObjectDecryptor(found.Key, CryptMethod.Rc4, CryptMethod.Rc4, [], encryptMetadata: true)
             : CreateWithCryptFilters(found.Key, encrypt, resolver, encryptMetadata);
 
-        // shortcut: /P of revisions 5 and 6, which the key does not depend on, is taken as written rather than checked
-        // against /Perms (ISO 32000-2, algorithm 13); check it if the permissions must resist editing of the file.
+        // The key of revisions 5 and 6 does not depend on /P: /P counts only when /Perms, encrypted with the key, holds
+        // the same value (ISO 32000-2, algorithm 13). Otherwise the file was edited, and nothing is granted.
+        if (!found.Owner && version == 5 && !PermsMatch(found.Key, Bytes(encrypt, "Perms", resolver), p))
+        {
+            return (decryptor, PdfPermissions.None);
+        }
+
         return (decryptor, found.Owner ? PdfPermissions.All : Permissions(p, revision));
+    }
+
+    /// <summary>Algorithm 13: /Perms decrypted with the file key holds "adb" at bytes 9 to 11 and /P in its first four bytes.</summary>
+    private static bool PermsMatch(byte[] key, byte[] perms, int p)
+    {
+        if (perms.Length < 16)
+        {
+            return false;
+        }
+
+        using var aes = Aes.Create();
+        aes.Key = key;
+        var block = aes.DecryptEcb(perms.AsSpan(0, 16), PaddingMode.None);
+        return block.AsSpan(9, 3).SequenceEqual("adb"u8) && BinaryPrimitives.ReadInt32LittleEndian(block) == p;
     }
 
     /// <summary>
@@ -220,10 +239,7 @@ internal static class StandardSecurityHandler
             throw new PdfEncryptedDocumentException("The encryption dictionary has no valid /O, /U, /OE or /UE entry.");
         }
 
-        // shortcut: NFKC stands in for the SASLprep profile (RFC 4013), which also maps or forbids a few rare
-        // characters; implement SASLprep if a password holding them fails.
-        var bytes = Encoding.UTF8.GetBytes((password ?? string.Empty).Normalize(NormalizationForm.FormKC));
-        var secret = bytes.AsSpan(0, Math.Min(bytes.Length, 127));
+        var secret = PasswordBytes(password);
         var userData = user.AsSpan(0, 48);
         if (Hash(revision, secret, owner.AsSpan(32, 8), userData).AsSpan().SequenceEqual(owner.AsSpan(0, 32)))
         {
@@ -238,6 +254,15 @@ internal static class StandardSecurityHandler
         return null;
     }
 
+    /// <summary>A password of revisions 5 and 6 as the bytes hashed: UTF-8, at most 127 bytes (ISO 32000-2, 7.6.4.3.3).</summary>
+    internal static byte[] PasswordBytes(string? password)
+    {
+        // shortcut: NFKC stands in for the SASLprep profile (RFC 4013), which also maps or forbids a few rare
+        // characters; implement SASLprep if a password holding them fails.
+        var bytes = Encoding.UTF8.GetBytes((password ?? string.Empty).Normalize(NormalizationForm.FormKC));
+        return bytes.Length <= 127 ? bytes : bytes[..127];
+    }
+
     /// <summary>Decrypts /OE or /UE: AES-256 in CBC mode with a zero IV and no padding.</summary>
     private static byte[] Unwrap(byte[] key, byte[] wrapped)
     {
@@ -247,7 +272,7 @@ internal static class StandardSecurityHandler
     }
 
     /// <summary>Algorithm 2.B for revision 6; a single SHA-256 for revision 5.</summary>
-    private static byte[] Hash(int revision, ReadOnlySpan<byte> password, ReadOnlySpan<byte> salt, ReadOnlySpan<byte> userData)
+    internal static byte[] Hash(int revision, ReadOnlySpan<byte> password, ReadOnlySpan<byte> salt, ReadOnlySpan<byte> userData)
     {
         var k = SHA256.HashData([.. password, .. salt, .. userData]);
         if (revision == 5)

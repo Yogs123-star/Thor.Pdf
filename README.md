@@ -174,6 +174,7 @@ cannot show. `DrawTable` lays out simple tables.
 | --- | --- |
 | Edit pages of an existing file | `AddPage`, `InsertPage`, `RemovePage`, `MovePage`, `SetPageRotation`, `DrawOnPage` |
 | Save | `Save(path or stream, PdfSaveOptions)`: whole file, or an incremental update (`Incremental = true`); object streams (`UseObjectStreams = true`) |
+| Encryption | `PdfSaveOptions.Encryption = new PdfEncryption(userPassword, ownerPassword, permissions)`: AES-256, revision 6. `RemoveEncryption = true` writes an encrypted document in clear. Both need the owner password of a document opened encrypted; a document saved without them keeps its own encryption |
 | Metadata | `document.Info`, `GetXmpMetadata`, `SetXmpMetadata` |
 | Fill forms | `document.Form.Find("name")?.SetValue("...")`, `SetChecked`, `Form.Flatten()` |
 | Create form fields | `Form.AddTextField`, `AddCheckBox`, `AddRadioGroup`, `AddComboBox`, `AddListBox`, `AddSignatureField` |
