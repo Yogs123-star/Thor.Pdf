@@ -60,17 +60,19 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
     }
 
     /// <summary>The fonts for the style, in order of preference: at least one, and always one fallback.</summary>
-    public IReadOnlyList<HtmlFont> Chain(CssComputedStyle style)
+    public IReadOnlyList<HtmlFont> Chain(CssComputedStyle style) => Chain(style.FontFamily, style.FontWeight, style.FontStyle);
+
+    /// <summary>The fonts for these families, weight and style, as <see cref="Chain(CssComputedStyle)"/> gives them.</summary>
+    public IReadOnlyList<HtmlFont> Chain(IReadOnlyList<string> families, int weight, string fontStyle)
     {
-        var (weight, fontStyle) = (style.FontWeight, style.FontStyle);
-        var key = (string.Join('\0', style.FontFamily), weight, fontStyle);
+        var key = (string.Join('\0', families), weight, fontStyle);
         if (_chains.TryGetValue(key, out var cached))
         {
             return cached;
         }
 
         var chain = new List<HtmlFont>();
-        foreach (var family in style.FontFamily)
+        foreach (var family in families)
         {
             var generic = Generics.Contains(family, StringComparer.Ordinal);
             var found = generic ? [] : Faces(family, weight, fontStyle);

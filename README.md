@@ -114,7 +114,9 @@ handles:
   `data:` URLs; internal and external links; a bookmark outline built from the headings.
 - **SVG**: drawings written in the page or read as images (`.svg` files, `data:` URLs), drawn as vector paths: shapes
   and paths, groups, `use` and `symbol`, transforms, `viewBox`, fill and stroke (colour, opacity, width, dashes, caps,
-  joins, fill rule), as attributes or in a `style` attribute; linear and radial gradient fills as native PDF shadings.
+  joins, fill rule), as attributes or in a `style` attribute; linear and radial gradients as native PDF shadings, for
+  fills and strokes, with `spreadMethod` and `stop-opacity`; `text` and `tspan` (position, `text-anchor`, font family,
+  size, weight and style) in the same fonts as the page's text; `clipPath` and `mask` as clips and soft masks.
 - **Fonts**: `@font-face` with TrueType, OpenType, WOFF and WOFF2 fonts, embedded as subsets; `FontDirectories` (for
   example `HtmlConversionOptions.SystemFontDirectories`) to draw with the fonts installed on the machine, collections
   (`.ttc`) included, instead of the 14 standard PDF fonts; bold and italic imitated when a family lacks them.
@@ -285,9 +287,10 @@ every page, even when the page tree declares a wrong count: size anything by the
 - PDF/A: PDF/A-2b only (not 2u, 2a, 1 or 3); an existing PDF is not converted, and the conformance of an opened file
   is not read.
 - HTML: no floats, positioning, `min-`/`max-` sizes, pseudo-classes, attribute selectors, `var()` or WebP images;
-  colours with alpha are painted opaque. SVG: no text, embedded images, clipping, masks, markers, patterns, filters or
-  style sheets; gradients ignore `spreadMethod` and `stop-opacity`, and a gradient stroke paints in the colour of its
-  first stop; inline drawings get no border or background.
+  colours with alpha are painted opaque. SVG: no embedded images, markers, patterns or style sheets, and no filters
+  (blur, shadows: PDF has nothing like them); text takes only the first number of an `x`, `y`, `dx` or `dy` list and
+  has no `textPath`, `rotate`, letter spacing, vertical writing or synthetic bold; a mask region (`x`, `y`, `width`,
+  `height`) is ignored; inline drawings get no border or background.
 
 ## Build and test
 

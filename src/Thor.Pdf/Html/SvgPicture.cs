@@ -40,20 +40,33 @@ internal readonly record struct SvgMatrix(double A, double B, double C, double D
     public static SvgMatrix Translate(double x, double y) => new(1, 0, 0, 1, x, y);
 
     public static SvgMatrix Scale(double x, double y) => new(x, 0, 0, y, 0, 0);
+
+    /// <summary>The point (<paramref name="x"/>, <paramref name="y"/>) maps to.</summary>
+    public (double X, double Y) Apply(double x, double y) => ((A * x) + (C * y) + E, (B * x) + (D * y) + F);
+}
+
+/// <summary>A box in user units, y growing downwards; it may have no width or no height.</summary>
+internal readonly record struct SvgBox(double Left, double Top, double Right, double Bottom)
+{
+    public double Width => Right - Left;
+
+    public double Height => Bottom - Top;
+
+    public SvgBox Inflate(double by) => new(Left - by, Top - by, Right + by, Bottom + by);
 }
 
 /// <summary>
 /// An <c>svg</c> element drawn as PDF paths: <c>rect</c>, <c>circle</c>, <c>ellipse</c>, <c>line</c>,
 /// <c>polyline</c>, <c>polygon</c> and <c>path</c>, in <c>g</c>, <c>a</c>, nested <c>svg</c> and <c>use</c> (of a
 /// shape, a group or a <c>symbol</c>), with <c>transform</c>, <c>viewBox</c> and <c>preserveAspectRatio</c>, and the
-/// fill and stroke properties, written as attributes or in a <c>style</c> attribute. Lengths are CSS pixels, three
-/// quarters of a point.
+/// fill and stroke properties, written as attributes or in a <c>style</c> attribute; <c>text</c> as
+/// SvgPicture.Text.cs, gradients as SvgPicture.Gradient.cs and clipping paths and masks as SvgPicture.Mask.cs say.
+/// Lengths are CSS pixels, three quarters of a point.
 /// </summary>
 /// <remarks>
-/// shortcut: no text, images, clipping paths, masks, markers, patterns or filters, which are left out; gradients are
-/// drawn as SvgPicture.Gradient.cs says; style sheets do not reach inside the drawing; <c>opacity</c> multiplies the
-/// fill and stroke opacities of each shape rather than making a group; an <c>em</c> is 16 pixels; upgrade when real
-/// documents need them.
+/// shortcut: no images, markers, patterns or filters (blur, shadows: PDF has nothing like them), which are left out;
+/// style sheets do not reach inside the drawing; <c>opacity</c> multiplies the fill and stroke opacities of each shape
+/// rather than making a group; an <c>em</c> length is 16 pixels; upgrade when real documents need them.
 /// </remarks>
 internal sealed partial class SvgPicture : PdfPicture
 {
@@ -70,20 +83,24 @@ internal sealed partial class SvgPicture : PdfPicture
 
     private static readonly HashSet<string> Containers = ["g", "a", "svg", "switch"];
 
+    private static readonly PdfColor White = PdfColor.Gray(1);
+
     private static readonly HashSet<string> Shapes = ["rect", "circle", "ellipse", "line", "polyline", "polygon", "path"];
 
     private readonly HtmlElement _root;
     private readonly Func<string, HtmlElement?> _find;
-    private readonly PdfColor _color;
     private readonly SvgBudget _budget;
+    private readonly SvgFonts? _fonts;
+    private readonly SvgStyle _initial;
     private int _clips;
 
-    private SvgPicture(HtmlElement root, Func<string, HtmlElement?> find, PdfColor color, SvgBudget budget)
+    private SvgPicture(HtmlElement root, Func<string, HtmlElement?> find, SvgStyle initial, SvgBudget budget, SvgFonts? fonts)
     {
         _root = root;
         _find = find;
-        _color = color;
+        _initial = initial;
         _budget = budget;
+        _fonts = fonts;
         ViewBox = ReadViewBox(root.GetAttribute("viewbox"));
         Width = Absolute(root.GetAttribute("width"));
         Height = Absolute(root.GetAttribute("height"));
@@ -103,14 +120,15 @@ internal sealed partial class SvgPicture : PdfPicture
 
     /// <summary>
     /// The picture <paramref name="svg"/> draws: <paramref name="find"/> gives the elements that <c>use</c> and paints
-    /// name by their id, <paramref name="color"/> is the colour <c>currentColor</c> starts as; the drawings of a
-    /// document share <paramref name="budget"/>.
+    /// name by their id, <paramref name="style"/> (of the <c>svg</c> element) the colour <c>currentColor</c> starts as
+    /// and the font its text starts in, drawn in the fonts <paramref name="fonts"/> gives; the drawings of a document
+    /// share <paramref name="budget"/>.
     /// </summary>
-    public static SvgPicture Create(HtmlElement svg, Func<string, HtmlElement?> find, PdfColor color, SvgBudget budget) =>
-        new(svg, find, color, budget);
+    public static SvgPicture Create(HtmlElement svg, Func<string, HtmlElement?> find, CssComputedStyle style, SvgBudget budget, SvgFonts? fonts) =>
+        new(svg, find, SvgStyle.Initial(style.Color, style.FontFamily, style.FontSize * PixelsPerPoint, style.FontWeight, style.FontStyle), budget, fonts);
 
-    /// <summary>The picture of an SVG file; null when it holds no <c>svg</c> element.</summary>
-    public static SvgPicture? Read(byte[] data, PdfColor color, SvgBudget budget)
+    /// <summary>The picture of an SVG file, its text in 16 pixel serif to start with; null when it holds no <c>svg</c> element.</summary>
+    public static SvgPicture? Read(byte[] data, SvgBudget budget, SvgFonts? fonts)
     {
         string text;
         try
@@ -142,7 +160,7 @@ internal sealed partial class SvgPicture : PdfPicture
             }
         }
 
-        return new SvgPicture(svg, id => ids.GetValueOrDefault(id), color, budget);
+        return new SvgPicture(svg, id => ids.GetValueOrDefault(id), SvgStyle.Initial(PdfColor.Gray(0), ["serif"], 16, 400, "normal"), budget, fonts);
     }
 
     /// <inheritdoc/>
@@ -150,6 +168,7 @@ internal sealed partial class SvgPicture : PdfPicture
     {
         canvas.SaveState();
         canvas.Rectangle(x, y, width, height).Clip();
+        _frame = (x, y, x + width, y + height);
 
         // In CSS pixels, y growing downwards from the top left corner of the viewport; the root's transform applies
         // there, outside its viewBox.
@@ -167,7 +186,7 @@ internal sealed partial class SvgPicture : PdfPicture
         }
 
         _clips = 0;
-        var style = SvgStyle.Initial(_color).With(Declarations(_root));
+        var style = _initial.With(Declarations(_root));
         Children(canvas, _root, matrix, style, viewport, 0);
         canvas.RestoreState();
     }
@@ -193,7 +212,7 @@ internal sealed partial class SvgPicture : PdfPicture
         }
     }
 
-    private static bool Drawn(string name) => Containers.Contains(name) || Shapes.Contains(name) || name == "use";
+    private static bool Drawn(string name) => Containers.Contains(name) || Shapes.Contains(name) || name is "use" or "text";
 
     private void Element(PdfCanvas canvas, HtmlElement element, SvgMatrix matrix, SvgStyle parent, (double Width, double Height) viewport, int uses)
     {
@@ -211,6 +230,31 @@ internal sealed partial class SvgPicture : PdfPicture
             matrix = matrix.Times(transform);
         }
 
+        var clip = Target(declarations, "clip-path", "clippath");
+        var mask = Target(declarations, "mask", "mask");
+        if (clip is null && mask is null)
+        {
+            Content(canvas, element, matrix, style, viewport, uses);
+            return;
+        }
+
+        canvas.SaveState();
+        if ((clip is null || Clip(canvas, clip, element, matrix, viewport, uses)) && (mask is null || Mask(canvas, mask, element, matrix, viewport, uses)))
+        {
+            Content(canvas, element, matrix, style, viewport, uses);
+        }
+
+        canvas.RestoreState();
+        foreach (var used in (ReadOnlySpan<HtmlElement?>)[clip, mask])
+        {
+            _ = used is not null && _active.Remove(used);
+        }
+    }
+
+    // What the element draws, once clipped and masked.
+    private void Content(PdfCanvas canvas, HtmlElement element, SvgMatrix matrix, SvgStyle style, (double Width, double Height) viewport, int uses)
+    {
+        var name = element.Name;
         switch (name)
         {
             case "g" or "a" or "switch":
@@ -222,11 +266,28 @@ internal sealed partial class SvgPicture : PdfPicture
             case "use":
                 Use(canvas, element, matrix, style, viewport, uses);
                 break;
+            case "text":
+                Text(canvas, element, matrix, style, viewport);
+                break;
             default:
                 var data = element.GetAttribute(name == "path" ? "d" : "points");
                 if (_budget.Take((data?.Length ?? 0) + SvgBudget.Shape))
                 {
-                    Paint(canvas, Outline(element, viewport), matrix, style, viewport, fillable: name != "line");
+                    var outline = Outline(element, viewport);
+                    if (outline.Count > 0 && Drawable(matrix, outline))
+                    {
+                        Paint(canvas, matrix, style, Extent(outline), viewport, fillable: name != "line", (c, painting) =>
+                        {
+                            Trace(c, outline);
+                            _ = painting switch
+                            {
+                                SvgPainting.Fill => c.Fill(style.EvenOdd),
+                                SvgPainting.Stroke => c.Stroke(),
+                                SvgPainting.FillAndStroke => c.FillAndStroke(style.EvenOdd),
+                                _ => c.Clip(style.EvenOdd),
+                            };
+                        });
+                    }
                 }
 
                 break;
@@ -300,84 +361,144 @@ internal sealed partial class SvgPicture : PdfPicture
         Element(canvas, target, matrix.Times(SvgMatrix.Translate(x, y)), style, viewport, uses + 1);
     }
 
-    private void Paint(PdfCanvas canvas, List<SvgSegment> outline, SvgMatrix matrix, SvgStyle style, (double Width, double Height) viewport, bool fillable)
+    /// <summary>
+    /// Paints what <paramref name="emit"/> draws in the user space of <paramref name="matrix"/>, whose points lie in
+    /// <paramref name="extent"/>: filled, then stroked, each with a colour or a gradient. Inside a clipping path drawn as
+    /// a mask, only the fill counts, in white.
+    /// </summary>
+    private void Paint(
+        PdfCanvas canvas, SvgMatrix matrix, SvgStyle style, SvgBox? extent, (double Width, double Height) viewport, bool fillable, Action<PdfCanvas, SvgPainting> emit)
     {
-        if (!style.Visible || outline.Count == 0 || !Drawable(matrix, outline))
+        if (!style.Visible)
         {
+            return;
+        }
+
+        if (_white)
+        {
+            if (fillable)
+            {
+                canvas.SaveState().Transform(matrix.A, matrix.B, matrix.C, matrix.D, matrix.E, matrix.F).SetFillColor(White);
+                emit(canvas, SvgPainting.Fill);
+                canvas.RestoreState();
+            }
+
             return;
         }
 
         var fillOpacity = style.FillOpacity * style.Opacity;
         var strokeOpacity = style.StrokeOpacity * style.Opacity;
-        var gradient = fillable && fillOpacity > 0 ? Gradient(style.Fill, style, outline, viewport) : null;
-        var fill = fillable && fillOpacity > 0 && gradient is null ? Resolve(style.Fill, style) : null;
-        var stroke = style.StrokeWidth > 0 && strokeOpacity > 0 ? Resolve(style.Stroke, style) : null;
-        if (fill is null && stroke is null && gradient is null)
+        var strokes = style.StrokeWidth > 0 && strokeOpacity > 0;
+        var strokeArea = extent?.Inflate(style.StrokeWidth / 2 * Math.Max(style.MiterLimit, 1));
+        var fillGradient = fillable && fillOpacity > 0 ? Gradient(style.Fill, style, extent, extent, viewport) : null;
+        var fill = fillable && fillOpacity > 0 && fillGradient is null ? Resolve(style.Fill, style) : null;
+        var strokeGradient = strokes ? Gradient(style.Stroke, style, extent, strokeArea, viewport) : null;
+        var stroke = strokes && strokeGradient is null ? Resolve(style.Stroke, style) : null;
+        if (fill is null && stroke is null && fillGradient is null && strokeGradient is null)
         {
             return;
         }
 
         canvas.SaveState();
         canvas.Transform(matrix.A, matrix.B, matrix.C, matrix.D, matrix.E, matrix.F);
-        if (gradient is not null)
+        if (fillGradient is not null)
         {
             // The shading paints everywhere: the outline, as a clip, bounds it.
             canvas.SaveState();
-            if (fillOpacity < 1)
-            {
-                canvas.SetFillOpacity(fillOpacity);
-            }
-
-            Trace(canvas, outline);
-            canvas.Clip(style.EvenOdd);
-            var g = gradient.Matrix;
-            canvas.Transform(g.A, g.B, g.C, g.D, g.E, g.F);
-            canvas.PaintShading(gradient.Shading);
+            Opacity(canvas, fillOpacity);
+            emit(canvas, SvgPainting.Clip);
+            Shade(canvas, fillGradient, withOpacity: true);
             canvas.RestoreState();
-            if (stroke is null)
-            {
-                canvas.RestoreState();
-                return;
-            }
         }
-
-        if (fill is { } fillColor)
+        else if (fill is { } fillColor)
         {
             canvas.SetFillColor(fillColor);
-            if (fillOpacity < 1)
-            {
-                canvas.SetFillOpacity(fillOpacity);
-            }
+            Opacity(canvas, fillOpacity);
         }
 
-        if (stroke is { } strokeColor)
+        if (strokeGradient is not null)
         {
-            canvas.SetStrokeColor(strokeColor).SetLineWidth(style.StrokeWidth).SetLineCap(style.Cap).SetLineJoin(style.Join);
-            if (style.MiterLimit >= 1)
+            if (fill is not null)
             {
-                canvas.SetMiterLimit(style.MiterLimit);
+                emit(canvas, SvgPainting.Fill);
             }
 
-            if (style.Dash is { } dash)
+            // A stroke cannot clip: the stroke, drawn white in a soft mask, bounds the shading instead.
+            canvas.SaveState();
+            if (strokeOpacity < 1 || (fill is not null && fillOpacity < 1))
             {
-                var period = dash.Sum();
-                canvas.SetDash(dash, ((style.DashOffset % period) + period) % period);
+                canvas.SetFillOpacity(strokeOpacity); // The shading paints with the fill's opacity: the stroke's replaces it.
             }
 
+            var area = strokeArea!.Value;
+            canvas.SetSoftMask(area.Left, area.Top, area.Right, area.Bottom, mask =>
+            {
+                var inverse = Inverse(strokeGradient.Matrix);
+                if (strokeGradient.Opacity is { } alpha && inverse is { } back)
+                {
+                    var (g, a) = (strokeGradient.Matrix, strokeGradient.Area);
+                    mask.Transform(g.A, g.B, g.C, g.D, g.E, g.F).SetSoftMask(a.Left, a.Top, a.Right, a.Bottom, inner => inner.PaintShading(alpha));
+                    mask.Transform(back.A, back.B, back.C, back.D, back.E, back.F);
+                }
+
+                Stroking(mask.SetStrokeColor(White), style);
+                emit(mask, SvgPainting.Stroke);
+            });
+            Shade(canvas, strokeGradient, withOpacity: false);
+            canvas.RestoreState();
+        }
+        else if (stroke is { } strokeColor)
+        {
+            Stroking(canvas.SetStrokeColor(strokeColor), style);
             if (strokeOpacity < 1)
             {
                 canvas.SetStrokeOpacity(strokeOpacity);
             }
+
+            emit(canvas, fill is null ? SvgPainting.Stroke : SvgPainting.FillAndStroke);
+        }
+        else if (fill is not null)
+        {
+            emit(canvas, SvgPainting.Fill);
         }
 
-        Trace(canvas, outline);
-        _ = (fill, stroke) switch
-        {
-            (not null, not null) => canvas.FillAndStroke(style.EvenOdd),
-            (not null, null) => canvas.Fill(style.EvenOdd),
-            _ => canvas.Stroke(),
-        };
         canvas.RestoreState();
+    }
+
+    private static void Opacity(PdfCanvas canvas, double opacity)
+    {
+        if (opacity < 1)
+        {
+            canvas.SetFillOpacity(opacity);
+        }
+    }
+
+    // The shading of a gradient, over the current clip, in its own space; masked by its stops' opacities when asked.
+    private static void Shade(PdfCanvas canvas, SvgGradient gradient, bool withOpacity)
+    {
+        var (g, a) = (gradient.Matrix, gradient.Area);
+        canvas.Transform(g.A, g.B, g.C, g.D, g.E, g.F);
+        if (withOpacity && gradient.Opacity is { } alpha)
+        {
+            canvas.SetSoftMask(a.Left, a.Top, a.Right, a.Bottom, mask => mask.PaintShading(alpha));
+        }
+
+        canvas.PaintShading(gradient.Shading);
+    }
+
+    private static void Stroking(PdfCanvas canvas, SvgStyle style)
+    {
+        canvas.SetLineWidth(style.StrokeWidth).SetLineCap(style.Cap).SetLineJoin(style.Join);
+        if (style.MiterLimit >= 1)
+        {
+            canvas.SetMiterLimit(style.MiterLimit);
+        }
+
+        if (style.Dash is { } dash)
+        {
+            var period = dash.Sum();
+            canvas.SetDash(dash, ((style.DashOffset % period) + period) % period);
+        }
     }
 
     private static void Trace(PdfCanvas canvas, List<SvgSegment> outline)

@@ -225,8 +225,10 @@ public sealed class SvgTests : IDisposable
 
         var content = Content(document);
         Assert.Contains("W n\n40 0 0 30 10 20 cm\n/Sh1 sh", content, StringComparison.Ordinal);
-        Assert.Contains("1 0 0 RG", content, StringComparison.Ordinal); // A stroke takes the first stop's colour.
-        Assert.Equal(1, Count(content, "\nS\n"));
+        // The stroke, white in a soft mask, bounds a second shading: the page strokes nothing itself.
+        Assert.Equal(0, Count(content, "\nS\n"));
+        Assert.Contains(" gs\n40 0 0 30 10 20 cm\n/Sh2 sh", content, StringComparison.Ordinal);
+        Assert.Contains("1 G", Masks(document).Single(), StringComparison.Ordinal);
         var shading = Shading(document, "Sh1");
         Assert.Equal(2, ((PdfNumber)shading["ShadingType"]!).Value);
         Assert.Equal("0 0 1 0", Numbers(document, shading["Coords"]));
@@ -268,9 +270,148 @@ public sealed class SvgTests : IDisposable
     [InlineData("<rect width=5 height=5 style='fill: url(#nothing) ; stroke: url(#x) blue; stroke-dasharray: 0 0; stroke-dashoffset: -3; stroke-miterlimit: 0.5' />")]
     [InlineData("<g transform='matrix(1 2 3)'><use href='nothing' /><use href='#'/></g><svg width=-1><rect width=1 height=1/></svg>")]
     [InlineData("<path d='M0 0 A 1e308 1e308 0 1 1 1e-300 0 z m' fill-rule=evenodd />")]
+    [InlineData("<mask id=m><rect width=5 height=5 mask='url(#m)' fill=white /></mask><rect width=5 height=5 mask='url(#m)' />")]
+    [InlineData("<clipPath id=c><text clip-path='url(#c)'>a</text><use href=#c /></clipPath><g clip-path='url(#c)'><rect width=5 height=5 /></g>")]
+    [InlineData("<text x=1e400 y=a dx='' font-size=-3>a<tspan font-size=1e300>b</tspan></text><text font-family='\"' x=1e300>c</text><text />")]
+    [InlineData("<linearGradient id=r spreadMethod=repeat x2=1e-300><stop /><stop offset=1 stop-opacity=x /></linearGradient><rect width=1e8 height=5 fill='url(#r)' stroke='url(#r)' />")]
+    [InlineData("<radialGradient id=r spreadMethod=reflect fr=1 r=.5><stop /><stop offset=1 /></radialGradient><rect width=5 height=5 fill='url(#r)' />")]
     public void BrokenDrawings_DrawWhatTheyCan_AndNeverFail(string inside)
     {
         using var document = Converted($"<svg viewBox='0 0 10 10' width=100 height=100>{inside}</svg>");
         Assert.Single(document.Pages);
+    }
+
+    /// <summary>The content of the groups the soft masks of the first page draw, in order.</summary>
+    private static List<string> Masks(PdfDocument document)
+    {
+        var tree = (PdfDictionary)document.Resolve(document.Catalog["Pages"]!);
+        var page = (PdfDictionary)document.Resolve(((PdfArray)document.Resolve(tree["Kids"]!))[0]);
+        var masks = new List<string>();
+        void Read(PdfDictionary? resources)
+        {
+            if (resources?["ExtGState"] is not { } states)
+            {
+                return;
+            }
+
+            foreach (var (_, value) in (PdfDictionary)document.Resolve(states))
+            {
+                if (document.Resolve(value) is PdfDictionary { } state && state["SMask"] is { } mask)
+                {
+                    var group = (PdfStream)document.Resolve(((PdfDictionary)document.Resolve(mask))["G"]!);
+                    masks.Add(Encoding.ASCII.GetString(group.GetData()));
+                    Read(group.Dictionary["Resources"] is { } inner ? (PdfDictionary)document.Resolve(inner) : null);
+                }
+            }
+        }
+
+        Read((PdfDictionary)document.Resolve(page["Resources"]!));
+        return masks;
+    }
+
+    [Fact]
+    public void Text_IsLaidOutFromItsPosition_InThePagesFonts_TspansChangingItsStyle()
+    {
+        using var document = Converted(
+            "<svg width=300 height=100 style='font-family: sans-serif'><text x=10 y=30 font-size=20 fill=blue>Hello\n  <tspan font-weight=bold fill=red>world</tspan>" +
+            "<tspan dy=-10 font-style=italic> up </tspan></text></svg>");
+
+        var content = Content(document);
+        Assert.Contains("0 0 1 rg", content, StringComparison.Ordinal);
+        Assert.Contains("1 0 0 rg", content, StringComparison.Ordinal);
+        Assert.Contains("Hello world", document.ExtractText(), StringComparison.Ordinal);
+        var glyphs = document.Pages[0].GetText().Glyphs;
+        var (h, w, u) = (glyphs.First(g => g.Text == "H"), glyphs.First(g => g.Text == "w"), glyphs.First(g => g.Text == "u"));
+        Assert.True(w.Bounds.Left > h.Bounds.Right);
+        Assert.Equal(7.5, u.Bounds.Bottom - h.Bounds.Bottom, 1); // dy -10 pixels: 7.5 points higher, the page's y going up.
+        Assert.True(h.Bounds.Top > h.Bounds.Bottom); // Upright, the drawing's y going down.
+        Assert.Contains("Helvetica-Bold", string.Join(' ', glyphs.Select(g => g.FontName)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TextAnchor_AlignsEachChunk_OnItsX()
+    {
+        using var document = Converted(
+            "<svg width=300 height=100><text x=100 y=20 text-anchor=middle font-size=20>ab</text><text x=100 y=50 text-anchor=end>cd</text>" +
+            "<text x=100 y=80>e<tspan x=200 text-anchor=end>f</tspan></text></svg>");
+
+        var glyphs = document.Pages[0].GetText().Glyphs;
+        var g = (string text) => glyphs.First(glyph => glyph.Text == text).Bounds;
+        var x = g("e").Left;
+        Assert.Equal(x, g("d").Right, 0.5);
+        Assert.Equal(x, (g("a").Left + g("b").Right) / 2, 0.5);
+        Assert.Equal(x + 75, g("f").Right, 0.5);
+    }
+
+    [Fact]
+    public void AClipPathOfShapes_IsOneClip_InThePagesSpace_AndOneOfTextIsAMask()
+    {
+        using var document = Converted(
+            "<svg width=100 height=100><clipPath id=c transform='translate(10 0)'><rect width=10 height=10 /><use href=#r x=5 /></clipPath>" +
+            "<rect id=r y=20 width=5 height=5 fill=lime />" +
+            "<clipPath id=t><text y=50>T</text></clipPath><clipPath id=e><line x2=9 /></clipPath>" +
+            "<rect width=50 height=50 fill=red clip-path=url(#c) /><rect width=50 height=50 fill=blue clip-path=url(#t) /><rect width=9 height=9 fill=#ff0 clip-path=url(#e) /></svg>");
+
+        var content = Content(document);
+        var red = content.IndexOf("1 0 0 rg", StringComparison.Ordinal);
+        var clip = content.LastIndexOf("W n", red, StringComparison.Ordinal);
+        Assert.True(clip > 0);
+        Assert.Equal(2, Count(content[content.LastIndexOf("q\n", clip, StringComparison.Ordinal)..clip], "h\n")); // Both shapes, one clip.
+        Assert.Contains("0 0 1 rg", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("1 1 0 rg", content, StringComparison.Ordinal); // A clip of a line has no area: nothing is drawn.
+        var mask = Assert.Single(Masks(document));
+        Assert.Contains("1 g", mask, StringComparison.Ordinal);
+        Assert.DoesNotContain("7 Tr", content, StringComparison.Ordinal);
+        Assert.Contains("0 Tr", mask, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AMask_IsASoftMask_OfTheLuminosityOfItsContent()
+    {
+        using var document = Converted(
+            "<svg width=100 height=100><mask id=m><rect width=50 height=50 fill=white /><circle r=5 fill=#808080 /></mask>" +
+            "<g mask=url(#m)><rect width=80 height=80 fill=navy /></g></svg>");
+
+        var content = Content(document);
+        Assert.True(content.IndexOf(" gs\n", StringComparison.Ordinal) < content.IndexOf("0 0 0.50196", StringComparison.Ordinal));
+        var mask = Assert.Single(Masks(document));
+        Assert.Contains("1 1 1 rg", mask, StringComparison.Ordinal);
+        Assert.Contains("0.50196", mask, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SpreadMethods_CopyTheStopsOverTheShape_ReflectFlippingEveryOtherCopy()
+    {
+        using var document = Converted(
+            "<svg width=100 height=100><linearGradient id=g x1=.25 x2=.5 spreadMethod=reflect><stop stop-color=red /><stop offset=1 stop-color=blue /></linearGradient>" +
+            "<rect width=40 height=10 fill='url(#g)' /></svg>");
+
+        var shading = Shading(document, "Sh1");
+        Assert.Equal("-1 3", Numbers(document, shading["Domain"]));
+        Assert.Equal("0 0 1 0", Numbers(document, shading["Coords"]));
+        var function = (PdfDictionary)document.Resolve(shading["Function"]!);
+        Assert.Equal("-1 3", Numbers(document, function["Domain"]));
+        Assert.Equal("0 1 2", Numbers(document, function["Bounds"]));
+        Assert.Equal("1 0 0 1 1 0 0 1", Numbers(document, function["Encode"]));
+    }
+
+    [Fact]
+    public void StopOpacities_AreAGreyShadingOfTheSameGeometry_InASoftMask()
+    {
+        using var document = Converted(
+            "<svg width=100 height=100><linearGradient id=g><stop stop-color=red /><stop offset=1 stop-color=red stop-opacity=.25 /></linearGradient>" +
+            "<rect width=40 height=10 fill='url(#g)' /></svg>");
+
+        Assert.Contains("/Sh1 sh", Assert.Single(Masks(document)), StringComparison.Ordinal);
+        var tree = (PdfDictionary)document.Resolve(document.Catalog["Pages"]!);
+        var page = (PdfDictionary)document.Resolve(((PdfArray)document.Resolve(tree["Kids"]!))[0]);
+        var state = ((PdfDictionary)document.Resolve(((PdfDictionary)document.Resolve(page["Resources"]!))["ExtGState"]!)).Select(e => (PdfDictionary)document.Resolve(e.Value)).Single();
+        var group = (PdfStream)document.Resolve(((PdfDictionary)document.Resolve(state["SMask"]!))["G"]!);
+        var shadings = (PdfDictionary)document.Resolve(((PdfDictionary)document.Resolve(group.Dictionary["Resources"]!))["Shading"]!);
+        var grey = (PdfDictionary)document.Resolve(shadings["Sh1"]!);
+        Assert.Equal("DeviceGray", ((PdfName)grey["ColorSpace"]!).Value);
+        var function = (PdfDictionary)document.Resolve(grey["Function"]!);
+        Assert.Equal("1", Numbers(document, function["C0"]));
+        Assert.Equal("0.25", Numbers(document, function["C1"]));
     }
 }

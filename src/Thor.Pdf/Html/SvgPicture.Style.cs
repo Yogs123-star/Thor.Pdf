@@ -13,10 +13,11 @@ namespace Thor.Pdf.Html;
 internal sealed record SvgStyle(
     string Fill, double FillOpacity, bool EvenOdd, string Stroke, double StrokeOpacity, double StrokeWidth,
     PdfLineCap Cap, PdfLineJoin Join, double MiterLimit, double[]? Dash, double DashOffset, PdfColor Color, bool Visible,
-    double Opacity)
+    double Opacity, IReadOnlyList<string> FontFamily, double FontSize, int FontWeight, string FontStyle, string TextAnchor)
 {
-    public static SvgStyle Initial(PdfColor color) =>
-        new("black", 1, false, "none", 1, 1, PdfLineCap.Butt, PdfLineJoin.Miter, 4, null, 0, color, true, 1);
+    /// <summary>The initial style: <paramref name="color"/> for currentColor, the font of the element the drawing is in, its size in pixels.</summary>
+    public static SvgStyle Initial(PdfColor color, IReadOnlyList<string> fontFamily, double fontSize, int fontWeight, string fontStyle) =>
+        new("black", 1, false, "none", 1, 1, PdfLineCap.Butt, PdfLineJoin.Miter, 4, null, 0, color, true, 1, fontFamily, fontSize, fontWeight, fontStyle, "start");
 
     /// <summary>This style with the properties <paramref name="declarations"/> sets that are valid.</summary>
     public SvgStyle With(Dictionary<string, string> declarations)
@@ -56,12 +57,41 @@ internal sealed record SvgStyle(
                 "color" when value == "currentcolor" => style,
                 "color" when CssValues.ParseColor(value) is PdfColor color => style with { Color = color },
                 "visibility" when value is "visible" or "hidden" or "collapse" => style with { Visible = value == "visible" },
+                "font-family" when CssProperties.Expand("font-family", value) is [(_, string[] families)] => style with { FontFamily = families },
+                "font-size" when Size(value) is { } size => style with { FontSize = size },
+                "font-weight" when Weight(value) is { } weight => style with { FontWeight = weight },
+                "font-style" when value is "normal" or "italic" or "oblique" => style with { FontStyle = value },
+                "text-anchor" when value is "start" or "middle" or "end" => style with { TextAnchor = value },
                 _ => style,
             };
         }
 
         return style;
     }
+
+    // A font size in pixels, an em or a percentage being the parent's; keywords as CSS gives them for a 16 pixel medium.
+    private double? Size(string value)
+    {
+        var size = value switch
+        {
+            "xx-small" => 9, "x-small" => 10, "small" => 13, "medium" => 16, "large" => 18, "x-large" => 24, "xx-large" => 32,
+            "larger" => FontSize * 1.2, "smaller" => FontSize / 1.2,
+            _ when value.EndsWith("em", StringComparison.Ordinal) && !value.EndsWith("rem", StringComparison.Ordinal) =>
+                SvgPicture.Length(value[..^2], double.NaN, double.NaN) * FontSize,
+            _ => SvgPicture.Length(value, FontSize, double.NaN),
+        };
+        return size > 0 && size <= 1e6 ? size : null;
+    }
+
+    // A font weight from 1 to 1000; bolder and lighter as CSS Fonts 4, 2.2 gives them.
+    private int? Weight(string value) => value switch
+    {
+        "normal" => 400,
+        "bold" => 700,
+        "bolder" => FontWeight switch { < 350 => 400, < 550 => 700, < 900 => 900, _ => FontWeight },
+        "lighter" => FontWeight switch { < 100 => FontWeight, < 550 => 100, < 750 => 400, _ => 700 },
+        _ => double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var weight) && weight is >= 1 and <= 1000 ? (int)Math.Round(weight) : null,
+    };
 
     // An invalid paint is ignored, the inherited one kept.
     private static bool IsPaint(string value) =>
@@ -112,6 +142,7 @@ internal sealed partial class SvgPicture
     [
         "fill", "fill-opacity", "fill-rule", "stroke", "stroke-opacity", "stroke-width", "stroke-linecap", "stroke-linejoin",
         "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "color", "visibility", "display", "opacity", "stop-color",
+        "stop-opacity", "font-family", "font-size", "font-weight", "font-style", "text-anchor", "clip-path", "clip-rule", "mask",
     ];
 
     /// <summary>

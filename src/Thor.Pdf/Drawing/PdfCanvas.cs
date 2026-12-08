@@ -118,6 +118,59 @@ public sealed partial class PdfCanvas : IDisposable
         return this;
     }
 
+    /// <summary>
+    /// Sets as soft mask (ISO 32000-1, 11.6.5.2) the luminosity of what <paramref name="draw"/> draws on a transparency
+    /// group, in the current user space and inside the box from (<paramref name="left"/>, <paramref name="bottom"/>) to
+    /// (<paramref name="right"/>, <paramref name="top"/>): what it leaves black, or does not draw, is masked out.
+    /// </summary>
+    internal PdfCanvas SetSoftMask(double left, double bottom, double right, double top, Action<PdfCanvas> draw)
+    {
+        RequireNoPath();
+        var group = new PdfStream();
+        group.Dictionary["Type"] = new PdfName("XObject");
+        group.Dictionary["Subtype"] = new PdfName("Form");
+        group.Dictionary["BBox"] = new PdfArray([new PdfNumber(Finite(left)), new PdfNumber(Finite(bottom)), new PdfNumber(Finite(right)), new PdfNumber(Finite(top))]);
+        group.Dictionary["Group"] = new PdfDictionary
+        {
+            ["Type"] = new PdfName("Group"),
+            ["S"] = new PdfName("Transparency"),
+            ["CS"] = new PdfName("DeviceRGB"),
+        };
+        using (var canvas = new PdfCanvas(_document, group))
+        {
+            draw(canvas);
+        }
+
+        var mask = new PdfDictionary { ["Type"] = new PdfName("Mask"), ["S"] = new PdfName("Luminosity"), ["G"] = _document.Add(group) };
+        var state = new PdfDictionary { ["Type"] = new PdfName("ExtGState"), ["SMask"] = mask };
+        Write($"/{AddResource("ExtGState", "GS", state)} gs");
+        return this;
+    }
+
+    /// <summary>
+    /// Shows <paramref name="runs"/> in one text object in render <paramref name="mode"/> (0 fill, 1 stroke, 2 both, 7
+    /// clip to the glyphs), each placed by its text matrix (<c>Tm</c>).
+    /// </summary>
+    internal PdfCanvas ShowText(int mode, IReadOnlyList<(string Text, PdfDrawingFont Font, double Size, double[] Matrix)> runs)
+    {
+        RequireNoPath();
+        var content = new StringBuilder("BT\n").Append((char)('0' + Math.Clamp(mode, 0, 7))).Append(" Tr\n");
+        foreach (var (text, font, size, matrix) in runs)
+        {
+            var (codes, reference) = font.Show(text, _document);
+            content.Append(FontOperator(font, reference, Finite(size)));
+            foreach (var value in matrix)
+            {
+                content.AppendNumber(Finite(value), Decimals).Append(' ');
+            }
+
+            content.Append("Tm\n<").Append(codes).Append("> Tj\n");
+        }
+
+        _content.Append(content.Append("ET\n"));
+        return this;
+    }
+
     /// <summary>Starts a new subpath at a point (<c>m</c>).</summary>
     /// <param name="x">Horizontal coordinate.</param>
     /// <param name="y">Vertical coordinate.</param>
