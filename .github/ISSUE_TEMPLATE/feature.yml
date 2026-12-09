@@ -1,0 +1,22 @@
+name: Feature request
+description: Something Thor.Pdf does not do yet, or an API that would make your code simpler.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you are trying to do
+      description: The task, not the solution. For example "fill a form and keep it editable".
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like
+      description: The feature or the API you have in mind, as code if you like.
+      render: csharp
+  - type: textarea
+    id: today
+    attributes:
+      label: How you do it today
+      description: Another library, a workaround, or not at all.

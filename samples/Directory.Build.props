@@ -1,0 +1,17 @@
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)../Directory.Build.props" />
+
+  <!--
+    The samples reference the library's project so that CI builds them against the current code. In your own project,
+    reference the NuGet package instead (see samples/README.md).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1303</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../src/Thor.Pdf/Thor.Pdf.csproj" />
+  </ItemGroup>
+</Project>

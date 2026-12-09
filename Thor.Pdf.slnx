@@ -2,6 +2,12 @@
   <Folder Name="/benchmarks/">
     <Project Path="benchmarks/Thor.Pdf.Benchmarks/Thor.Pdf.Benchmarks.csproj" />
   </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/ExtractText/ExtractText.csproj" />
+    <Project Path="samples/FillForm/FillForm.csproj" />
+    <Project Path="samples/HtmlInvoice/HtmlInvoice.csproj" />
+    <Project Path="samples/MergePdfs/MergePdfs.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Thor.Pdf.Generators/Thor.Pdf.Generators.csproj" />
     <Project Path="src/Thor.Pdf/Thor.Pdf.csproj" />

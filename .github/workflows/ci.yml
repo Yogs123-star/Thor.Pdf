@@ -29,6 +29,15 @@ jobs:
       - name: Test the source generator
         run: dotnet test tests/Thor.Pdf.Generators.Tests/Thor.Pdf.Generators.Tests.csproj -c Release --no-build
 
+      - name: Run the samples
+        shell: pwsh
+        working-directory: samples
+        run: |
+          foreach ($sample in 'HtmlInvoice', 'FillForm', 'MergePdfs', 'ExtractText') {
+            dotnet run --project $sample -c Release --no-build
+            if ($LASTEXITCODE -ne 0) { throw "Sample $sample failed" }
+          }
+
       - name: Trimming smoke test
         run: |
           dotnet publish tests/Thor.Pdf.AotSmoke -c Release -r win-x64 -o trimmed

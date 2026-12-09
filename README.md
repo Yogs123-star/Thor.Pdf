@@ -19,6 +19,10 @@ It is written from the PDF specification (ISO 32000-1). It contains no code from
 
 > **Status: preview.** The API can still change between versions. Read the known limits below before relying on a
 > feature.
+>
+> **Feedback wanted.** Try it on your own files and tell us what breaks: a PDF whose text comes out wrong, HTML that
+> renders differently than expected, or a Native AOT build that fails. [Open an issue](https://github.com/Yogs123-star/Thor.Pdf/issues/new/choose)
+> with the file attached. Ready-to-run programs are in [samples/](samples).
 
 ## Performance
 

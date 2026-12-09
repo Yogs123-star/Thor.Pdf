@@ -1,0 +1,58 @@
+name: Bug or wrong output
+description: A PDF read wrongly, text missing or out of order, HTML rendered differently than expected, a crash.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. A problem we can reproduce is a problem we can fix: **please attach the file**.
+        Issues are public, so remove personal data first.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Reading, text extraction or search
+        - HTML to PDF
+        - Drawing or creating documents
+        - Forms
+        - Signatures, encryption or redaction
+        - PDF/A
+        - Native AOT or trimming
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: For extraction, paste the text you got and the text you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: The file that shows it
+      description: |
+        Drag the PDF here (zip it if GitHub refuses it). For HTML to PDF, attach the HTML with its CSS, fonts and images,
+        and a screenshot of what a browser shows. If you cannot share the file, say why and describe it.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: The few lines that call Thor.Pdf, with the options you pass.
+      render: csharp
+  - type: input
+    id: version
+    attributes:
+      label: Thor.Pdf version
+      placeholder: 0.1.0-preview.2
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: .NET version and OS
+      placeholder: .NET 10.0.1, Windows 11 x64, Native AOT
