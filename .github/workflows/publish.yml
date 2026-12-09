@@ -47,5 +47,7 @@ jobs:
         with:
           user: ${{ secrets.NUGET_USER }}
 
+      # The NuGet client does not expand "artifacts/*.nupkg" on Windows, so give it the full path; the .snupkg beside it goes too.
       - name: Push
-        run: dotnet nuget push "artifacts/*.nupkg" --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+        shell: pwsh
+        run: dotnet nuget push (Get-Item artifacts/*.nupkg).FullName --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
