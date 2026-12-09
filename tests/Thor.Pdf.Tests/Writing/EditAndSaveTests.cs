@@ -55,7 +55,7 @@ public sealed class EditAndSaveTests
     public void AnAddedObject_IsSavedWhereItIsReferenced()
     {
         using var document = TestDocuments.Open("");
-        var added = document.Add(new PdfDictionary { ["Title"] = new PdfString("Ajouté"), ["Kids"] = new PdfArray { new PdfNumber(1.5) } });
+        var added = document.AddObject(new PdfDictionary { ["Title"] = new PdfString("Ajouté"), ["Kids"] = new PdfArray { new PdfNumber(1.5) } });
         Assert.True(added.Number > 5);
         document.Catalog["Extra"] = added;
 
@@ -69,7 +69,7 @@ public sealed class EditAndSaveTests
     public void AnAddedObjectNobodyReferences_IsLeftOut()
     {
         using var document = TestDocuments.Open("");
-        document.Add(new PdfString("orphelin"));
+        document.AddObject(new PdfString("orphelin"));
         Assert.DoesNotContain("orphelin", Encoding.Latin1.GetString(Save(document)), StringComparison.Ordinal);
     }
 
@@ -158,7 +158,7 @@ public sealed class EditAndSaveTests
     {
         using var document = TestDocuments.Open("");
         Assert.Throws<ArgumentOutOfRangeException>(() => document.SetObject(new PdfReference(99, 0), PdfNull.Instance));
-        var added = document.Add(PdfNull.Instance);
+        var added = document.AddObject(PdfNull.Instance);
         document.SetObject(added, PdfBoolean.True);
         Assert.Same(PdfBoolean.True, document.GetObject(added));
     }
@@ -168,7 +168,7 @@ public sealed class EditAndSaveTests
     {
         using var document = TestDocuments.Open("");
         var root = (PdfReference)document.Catalog["Pages"]!;
-        var catalogNumber = document.Add(PdfNull.Instance).Number - 1; // TestDocuments puts the catalog last.
+        var catalogNumber = document.AddObject(PdfNull.Instance).Number - 1; // TestDocuments puts the catalog last.
         document.SetObject(new PdfReference(catalogNumber, 0), new PdfArray { root });
         using var output = new MemoryStream();
         Assert.Throws<InvalidOperationException>(() => document.Save(output));
@@ -197,7 +197,7 @@ public sealed class EditAndSaveTests
         using var document = TestDocuments.Open("");
         var loop = new PdfArray();
         loop.Add(loop);
-        document.Add(loop);
+        document.AddObject(loop);
         using var reread = PdfDocument.Open(Save(document));
         Assert.Single(reread.Pages);
     }
@@ -210,7 +210,7 @@ public sealed class EditAndSaveTests
         var data = TestDocuments.Create([TestDocuments.TextAt(72, 700, "a"), TestDocuments.TextAt(72, 700, "b")],
             style: packed ? XrefStyle.StreamWithObjectStreams : XrefStyle.Classic);
         using var document = PdfDocument.Open(data);
-        var added = document.Add(new PdfString("nouveau"));
+        var added = document.AddObject(new PdfString("nouveau"));
         for (var number = 1; number < added.Number; number++)
         {
             Assert.IsNotType<PdfString>(document.GetObject(new PdfReference(number, 0)));

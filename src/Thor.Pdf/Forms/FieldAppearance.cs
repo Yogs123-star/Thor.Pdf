@@ -93,7 +93,7 @@ internal sealed class FieldAppearance(PdfDocument document, PdfDictionary acroFo
             canvas.RestoreState().WriteOperators("EMC");
         }
 
-        return document.Add(stream);
+        return document.AddObject(stream);
     }
 
     /// <summary>The widget's <c>/Rect</c>, with its corners in order; null when it is not four numbers.</summary>

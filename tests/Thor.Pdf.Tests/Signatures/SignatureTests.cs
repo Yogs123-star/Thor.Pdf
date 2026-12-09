@@ -231,7 +231,7 @@ public sealed class SignatureTests
     [Fact]
     public void FileWithCrossReferenceStream_IsSigned()
     {
-        var compact = Unsigned(options: new PdfSaveOptions { UseObjectStreams = true });
+        var compact = Unsigned(options: new PdfSaveOptions { ObjectStreams = PdfObjectStreams.Always });
         Assert.Equal(PdfSignatureStatus.Valid, Assert.Single(SignaturesOf(Signed(compact, Rsa, sample: "signe-flux-xref"))).Status);
     }
 

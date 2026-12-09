@@ -417,7 +417,7 @@ internal sealed partial class HtmlLayout
             }
 
             annotation["P"] = new PdfReference(pages[link.Page], 0);
-            array.Add(pdf.Add(annotation));
+            array.Add(pdf.AddObject(annotation));
         }
     }
 
@@ -451,7 +451,7 @@ internal sealed partial class HtmlLayout
             path.Add(item);
         }
 
-        var rootReference = pdf.Add(root.Dictionary);
+        var rootReference = pdf.AddObject(root.Dictionary);
         Link(pdf, root, rootReference);
         pdf.Catalog["Outlines"] = rootReference;
     }
@@ -464,7 +464,7 @@ internal sealed partial class HtmlLayout
             return 0;
         }
 
-        var references = parent.Children.Select(child => pdf.Add(child.Dictionary)).ToList();
+        var references = parent.Children.Select(child => pdf.AddObject(child.Dictionary)).ToList();
         var count = parent.Children.Count;
         for (var i = 0; i < references.Count; i++)
         {

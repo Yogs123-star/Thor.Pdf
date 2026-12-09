@@ -112,7 +112,7 @@ internal static class ImageRedactor
         }
 
         copy.SetData(data, document.CompressionLevel);
-        return (ImageRedaction.Replaced, document.Add(copy));
+        return (ImageRedaction.Replaced, document.AddObject(copy));
     }
 
     /// <summary>Clears every pixel whose cell overlaps an area; true when one was.</summary>

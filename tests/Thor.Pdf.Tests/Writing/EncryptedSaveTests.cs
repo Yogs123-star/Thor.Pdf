@@ -64,7 +64,7 @@ public sealed class EncryptedSaveTests
         using var original = PdfDocument.Open(Encrypted(name));
         var stream = new PdfStream();
         stream.SetData("hidden payload"u8, compress: false);
-        original.Catalog["Payload"] = original.Add(stream);
+        original.Catalog["Payload"] = original.AddObject(stream);
         var saved = Save(original);
         Assert.DoesNotContain("hidden payload", Encoding.Latin1.GetString(saved), StringComparison.Ordinal);
 

@@ -79,7 +79,7 @@ internal static class ButtonAppearance
             }
         }
 
-        return document.Add(stream);
+        return document.AddObject(stream);
     }
 
     private static PdfCanvas Circle(PdfCanvas canvas, double cx, double cy, double r)

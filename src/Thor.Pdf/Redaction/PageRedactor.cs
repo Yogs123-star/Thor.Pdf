@@ -48,7 +48,7 @@ internal static class PageRedactor
         var editedResources = redactor.Resources.Result(redactor.Uses);
 
         // Nothing changed so far but objects nothing refers to yet: the page changes from here.
-        page["Contents"] = document.Add(stream);
+        page["Contents"] = document.AddObject(stream);
         if (keptDirect is not null)
         {
             page["Annots"] = keptDirect;

@@ -46,7 +46,7 @@ public sealed partial class PdfDocument
 
     /// <summary>
     /// The Flate level of the streams this library compresses from now on: what is drawn (page content, fonts),
-    /// redactions, and the object streams of a save with <see cref="PdfSaveOptions.UseObjectStreams"/>.
+    /// redactions, and the object streams of a save with <see cref="PdfSaveOptions.ObjectStreams"/>.
     /// <see cref="System.IO.Compression.CompressionLevel.Optimal"/>, the default, balances size and time;
     /// <see cref="System.IO.Compression.CompressionLevel.Fastest"/> writes faster and larger,
     /// <see cref="System.IO.Compression.CompressionLevel.SmallestSize"/> smaller and slower. Streams compressed before a change,
@@ -93,7 +93,7 @@ public sealed partial class PdfDocument
         {
             document.Conformance = conformance;
             document.SetXmpMetadata(System.Text.Encoding.UTF8.GetBytes(EmptyPacket));
-            document.Catalog["OutputIntents"] = new PdfArray([document.Add(OutputIntent(document))]);
+            document.Catalog["OutputIntents"] = new PdfArray([document.AddObject(OutputIntent(document))]);
         }
 
         return document;
@@ -111,7 +111,7 @@ public sealed partial class PdfDocument
             ["S"] = new PdfName("GTS_PDFA1"),
             ["OutputConditionIdentifier"] = new PdfString("sRGB IEC61966-2.1"),
             ["Info"] = new PdfString("sRGB IEC61966-2.1"),
-            ["DestOutputProfile"] = document.Add(profile),
+            ["DestOutputProfile"] = document.AddObject(profile),
         };
     }
 

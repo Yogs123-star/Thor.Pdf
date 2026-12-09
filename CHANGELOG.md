@@ -4,6 +4,15 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
 
 ## Unreleased
 
+### Changed (API frozen for 1.0)
+
+- **Breaking:** `PdfSaveOptions.UseObjectStreams` (`bool?`) is replaced by `ObjectStreams`, of the new enum
+  `PdfObjectStreams`: `AsOpened` (the default, what `null` did), `Always` (`true`) or `Never` (`false`).
+- **Breaking:** the first parameter of `PdfForm.AddTextField`, `AddCheckBox`, `AddRadioGroup`, `AddComboBox`,
+  `AddListBox` and `AddSignatureField` is renamed `pageIndex`: it counts from 0, unlike `PdfPage.Number`. Only calls
+  that name the argument change.
+- **Breaking:** `PdfDocument.Add(PdfObject)` is renamed `AddObject`, beside `GetObject` and `SetObject`.
+
 ### Fixed
 
 - A check box or radio button created with `AddCheckBox` or `AddRadioGroup` and then flattened now reads back as ✔

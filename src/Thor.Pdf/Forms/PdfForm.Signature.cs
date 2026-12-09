@@ -15,15 +15,15 @@ public sealed partial class PdfForm
     /// <see cref="Document.PdfDocument.Sign"/> (with <see cref="Signatures.PdfSignatureOptions.FieldName"/>) or a reader puts
     /// a signature. See <see cref="AddTextField"/> for the form and the checks.
     /// </summary>
-    /// <param name="page">The page's place, from 0.</param>
+    /// <param name="pageIndex">The page's place, from 0.</param>
     /// <param name="name">The field's name, without dots, that no field of the form has.</param>
     /// <param name="rectangle">Where the field is on the page.</param>
     /// <returns>The new field.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="page"/> is out of range.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="pageIndex"/> is out of range.</exception>
     /// <exception cref="ArgumentException">The name is empty, has a dot or is taken; or the rectangle is empty or not finite.</exception>
-    public PdfFormField AddSignatureField(int page, string name, PdfRectangle rectangle) =>
-        Create(page, name, Field("Sig", 0, TextAppearance), [rectangle], created => created.DrawEmpty(null));
+    public PdfFormField AddSignatureField(int pageIndex, string name, PdfRectangle rectangle) =>
+        Create(pageIndex, name, Field("Sig", 0, TextAppearance), [rectangle], created => created.DrawEmpty(null));
 
     /// <summary>
     /// The empty signature field named <paramref name="name"/>, or a new invisible one on the first page of that name (or

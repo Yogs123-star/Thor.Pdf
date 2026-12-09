@@ -12,7 +12,7 @@ namespace Thor.Pdf.Tests.Writing;
 /// <summary>A document saved with object streams and a cross-reference stream reads back the same, from a smaller file.</summary>
 public sealed partial class CompactSaveTests
 {
-    private static readonly PdfSaveOptions Compact = new() { UseObjectStreams = true };
+    private static readonly PdfSaveOptions Compact = new() { ObjectStreams = PdfObjectStreams.Always };
 
     private static string FixturePath(string name) => Path.Combine(AppContext.BaseDirectory, "Fixtures", name);
 
@@ -63,7 +63,7 @@ public sealed partial class CompactSaveTests
             Assert.True(kept.Length < compact.Length * 1.1, $"{kept.Length} against {compact.Length}");
             using var reread = PdfDocument.Open(kept);
             AssertSameText(original, reread);
-            Assert.DoesNotContain("/ObjStm", Encoding.Latin1.GetString(Save(document, new PdfSaveOptions { UseObjectStreams = false })), StringComparison.Ordinal);
+            Assert.DoesNotContain("/ObjStm", Encoding.Latin1.GetString(Save(document, new PdfSaveOptions { ObjectStreams = PdfObjectStreams.Never })), StringComparison.Ordinal);
         }
 
         Assert.DoesNotContain("/ObjStm", Encoding.Latin1.GetString(Save(created)), StringComparison.Ordinal);
@@ -79,7 +79,7 @@ public sealed partial class CompactSaveTests
     public void RealFiles_ReadBackTheSameFromASmallerFile(string name)
     {
         using var original = PdfDocument.Open(FixturePath(name));
-        var plain = Save(original, new PdfSaveOptions { UseObjectStreams = false });
+        var plain = Save(original, new PdfSaveOptions { ObjectStreams = PdfObjectStreams.Never });
         var compact = Save(original, Compact);
         using var reread = PdfDocument.Open(compact);
         AssertSameText(original, reread);
