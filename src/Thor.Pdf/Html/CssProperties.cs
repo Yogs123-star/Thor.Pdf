@@ -18,6 +18,7 @@ internal enum CssProperty
     LineHeight,
     TextAlign,
     TextIndent,
+    LetterSpacing,
     TextDecorationLine,
     WhiteSpace,
     BreakBefore,
@@ -98,6 +99,7 @@ internal static class CssProperties
         [CssProperty.LineHeight] = LineHeight,
         [CssProperty.TextAlign] = Keyword("left", "right", "center", "justify", "start", "end"),
         [CssProperty.TextIndent] = t => Length(t, percent: true, negative: true, auto: false),
+        [CssProperty.LetterSpacing] = t => One(t) == "normal" ? CssLength.Points(0) : Length(t, percent: false, negative: true, auto: false),
         [CssProperty.TextDecorationLine] = TextDecoration,
         [CssProperty.WhiteSpace] = Keyword("normal", "pre", "nowrap", "pre-wrap", "pre-line", "break-spaces"),
         [CssProperty.BreakBefore] = Keyword(Breaks),
@@ -566,7 +568,7 @@ internal static class CssProperties
         var inherited = new bool[Count];
         foreach (var property in (CssProperty[])[CssProperty.Color, CssProperty.FontFamily, CssProperty.FontSize,
             CssProperty.FontWeight, CssProperty.FontStyle, CssProperty.LineHeight, CssProperty.TextAlign,
-            CssProperty.TextIndent, CssProperty.WhiteSpace, CssProperty.ListStyleType, CssProperty.BorderCollapse,
+            CssProperty.TextIndent, CssProperty.LetterSpacing, CssProperty.WhiteSpace, CssProperty.ListStyleType, CssProperty.BorderCollapse,
             CssProperty.BorderSpacing])
         {
             inherited[(int)property] = true;
@@ -600,6 +602,7 @@ internal static class CssProperties
         initial[(int)CssProperty.LineHeight] = "normal";
         initial[(int)CssProperty.TextAlign] = "start";
         initial[(int)CssProperty.TextIndent] = CssLength.Points(0);
+        initial[(int)CssProperty.LetterSpacing] = CssLength.Points(0);
         initial[(int)CssProperty.TextDecorationLine] = CssTextDecoration.None;
         initial[(int)CssProperty.WhiteSpace] = "normal";
         initial[(int)CssProperty.BreakBefore] = "auto";

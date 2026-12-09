@@ -11,13 +11,13 @@ namespace Thor.Pdf.Html;
 /// its <c>x</c>, <c>y</c>, <c>dx</c>, <c>dy</c> and <c>rotate</c>, one number for each character, and fitted to
 /// <c>textLength</c> as <c>lengthAdjust</c> says, in the fonts the page's text is
 /// drawn in (its <c>@font-face</c> rules, font directories and standard fonts), with <c>font-family</c>,
-/// <c>font-size</c>, <c>font-weight</c>, <c>font-style</c> and <c>text-anchor</c>; white space collapsed as CSS does.
+/// <c>font-size</c>, <c>font-weight</c>, <c>font-style</c>, <c>letter-spacing</c> (the <c>Tc</c> operator) and <c>text-anchor</c>; white space collapsed as CSS does.
 /// A <c>textPath</c> sets each glyph on its path, from <c>startOffset</c>, turned along it. A bold or italic the font
 /// lacks is imitated, as for the page's text. The glyphs are filled and stroked as shapes are, a gradient fill through
 /// a clip to the glyphs (render mode 7).
 /// </summary>
 /// <remarks>
-/// shortcut: letter-spacing, the path attribute and side of a textPath, baselines other than the alphabetic one,
+/// shortcut: the path attribute and side of a textPath, baselines other than the alphabetic one,
 /// vertical and right-to-left text are left out; a synthetic bold is the glyphs drawn twice, a little apart; upgrade
 /// when real drawings need them.
 /// </remarks>
@@ -32,10 +32,10 @@ internal sealed partial class SvgPicture
     /// <summary>
     /// A piece of text in one font: its baseline starts at (X, Y), in user units, and runs Width along Angle, in
     /// radians, turning clockwise as the drawing's y goes down; its glyphs Stretch times as wide. A Twin is the copy of
-    /// the run before it that makes a synthetic bold.
+    /// the run before it that makes a synthetic bold. Spacing is the letter-spacing after each glyph, before the stretch.
     /// </summary>
     private sealed record SvgRun(
-        string Text, PdfDrawingFont Font, double Size, double X, double Y, double Slant, double Width, SvgStyle Style, double Angle = 0, double Stretch = 1, bool Twin = false);
+        string Text, PdfDrawingFont Font, double Size, double X, double Y, double Slant, double Width, SvgStyle Style, double Angle = 0, double Stretch = 1, bool Twin = false, double Spacing = 0);
 
     /// <summary>Where a character goes: an absolute x or y, a shift, and a turn in degrees.</summary>
     private readonly record struct SvgPlace(double? X, double? Y, double Dx, double Dy, double Rotate)
@@ -63,7 +63,7 @@ internal sealed partial class SvgPicture
                 j++;
             }
 
-            List<(string, PdfDrawingFont, double, double[])> shown = [.. runs.Skip(i).Take(j - i).Select(run => (run.Text, run.Font, run.Size, Placement(run)))];
+            List<(string, PdfDrawingFont, double, double[], double)> shown = [.. runs.Skip(i).Take(j - i).Select(run => (run.Text, run.Font, run.Size, Placement(run), run.Spacing))];
             void Emit(PdfCanvas c, SvgPainting painting) => c.ShowText(
                 painting switch
                 {
@@ -249,7 +249,7 @@ internal sealed partial class SvgPicture
         {
             var n = char.IsHighSurrogate(run.Text[i]) && i + 1 < run.Text.Length ? 2 : 1;
             var glyph = run.Text.Substring(i, n);
-            var width = run.Font.MeasureText(glyph, run.Size) * run.Stretch;
+            var width = (run.Font.MeasureText(glyph, run.Size) + run.Spacing) * run.Stretch;
             yield return run with { Text = glyph, X = x, Width = width };
             x += width;
             i += n;
@@ -517,9 +517,10 @@ internal sealed partial class SvgPicture
 
             foreach (var (piece, font, synthetic) in HtmlFonts.Split(text, chain))
             {
-                var width = font.MeasureText(piece, style.FontSize);
+                var spacing = style.LetterSpacing;
+                var width = font.MeasureText(piece, style.FontSize) + (spacing == 0 ? 0 : spacing * piece.EnumerateRunes().Count());
                 var slant = synthetic.HasFlag(TextSynthesis.Italic) ? ItalicSlant : 0;
-                var run = new SvgRun(piece, font, style.FontSize, _x, _y, slant, width, style, angle);
+                var run = new SvgRun(piece, font, style.FontSize, _x, _y, slant, width, style, angle, Spacing: spacing);
                 Runs.Add(run);
                 if (synthetic.HasFlag(TextSynthesis.Bold))
                 {

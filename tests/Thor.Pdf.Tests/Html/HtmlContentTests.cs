@@ -340,4 +340,31 @@ public sealed class HtmlContentTests : IDisposable
             Assert.True(document.Pages.Count >= 1, html);
         }
     }
+
+    [Theory]
+    [InlineData("2pt")]
+    [InlineData(".2em")]
+    public void LetterSpacing_SpacesTheCharacters_ThroughTc_AndIsReset(string spacing)
+    {
+        using var document = Converted($"<p style='font-family: monospace; font-size: 10pt; letter-spacing: {spacing}'>ab</p><p style='font-family: monospace; font-size: 10pt'>cd</p>");
+
+        // Courier is 6 points a character at size 10, and 2 points more.
+        Assert.Equal(8, Glyph(document, "b").Bounds.Left - Glyph(document, "a").Bounds.Left, 6);
+        Assert.Equal(6, Glyph(document, "d").Bounds.Left - Glyph(document, "c").Bounds.Left, 6);
+        var content = Content(document);
+        Assert.Contains("2 Tc\n", content, StringComparison.Ordinal);
+        Assert.Contains("0 Tc\nET\n", content, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void LetterSpacing_WidensTheWords_ThatTheLinesAreBrokenFrom()
+    {
+        // "aaa bbb" is 42 points; with 1 point after each character, 49: more than the 45 of the box.
+        const string Style = "font-family: monospace; font-size: 10pt; width: 45pt";
+        using var plain = Converted($"<p style='{Style}'>aaa bbb</p>");
+        using var spaced = Converted($"<p style='{Style}; letter-spacing: 1pt'>aaa bbb</p>");
+
+        Assert.Equal("aaa bbb", Text(plain).Trim());
+        Assert.Equal("aaa\nbbb", Text(spaced).Trim().ReplaceLineEndings("\n"));
+    }
 }

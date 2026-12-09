@@ -495,7 +495,7 @@ internal sealed partial class HtmlLayout
     private TextRun Run(CssComputedStyle style, InlineContext context)
     {
         var lineHeight = style.LineHeight.Unit == CssUnit.Number ? style.LineHeight.Value * style.FontSize : style.LineHeight.Value;
-        return new(string.Empty, _fonts.Chain(style)[0].Font, style.FontSize, lineHeight, style.Color, context.Lines, context.Background, Link: context.Link);
+        return new(string.Empty, _fonts.Chain(style)[0].Font, style.FontSize, lineHeight, style.Color, context.Lines, context.Background, Link: context.Link, LetterSpacing: style.LetterSpacing);
     }
 
     /// <summary>How far above its baseline the strut of a block in <paramref name="style"/> reaches.</summary>

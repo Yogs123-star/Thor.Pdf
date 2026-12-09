@@ -47,6 +47,9 @@ internal sealed class CssComputedStyle
     /// <summary>The indent of the first line: points or a percentage of the containing block.</summary>
     public CssLength TextIndent => Get<CssLength>(CssProperty.TextIndent);
 
+    /// <summary>The space added after each character, in points: 0 for <c>normal</c>, negative to tighten.</summary>
+    public double LetterSpacing => Get<CssLength>(CssProperty.LetterSpacing).Value;
+
     /// <summary>The lines this element draws on its text; they also apply to the text of its inline descendants.</summary>
     public CssTextDecoration TextDecoration => Get<CssTextDecoration>(CssProperty.TextDecorationLine);
 

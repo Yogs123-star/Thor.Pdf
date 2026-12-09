@@ -106,7 +106,7 @@ handles:
   windows-1252 input.
 - **CSS**: `<style>`, `<link rel="stylesheet">`, `@import` and `style` attributes; type, class, id, descendant and
   child selectors; the box model (margins, padding, borders, backgrounds), fonts, colours, `text-align`,
-  `line-height`, `text-decoration`, `white-space` (a word too wide for its line breaks at its no-break spaces, then
+  `line-height`, `letter-spacing`, `text-decoration`, `white-space` (a word too wide for its line breaks at its no-break spaces, then
   between characters), page breaks; `@page` size and margins.
 - **Tables**: `colspan`, `rowspan`, `border-collapse`, `border-spacing`, `vertical-align`, and the old presentation
   attributes (`bgcolor`, `cellpadding`, `align`…); a row is not cut between two pages when it fits on one, in tables
@@ -118,8 +118,8 @@ handles:
   and paths, groups, `use` and `symbol`, transforms, `viewBox`, fill and stroke (colour, opacity, width, dashes, caps,
   joins, fill rule), as attributes or in a `style` attribute; linear and radial gradients as native PDF shadings, for
   fills and strokes, with `spreadMethod` and `stop-opacity`; `text`, `tspan` and `textPath` (`x`, `y`, `dx`, `dy` and
-  `rotate` lists placing each character, `textLength` and `lengthAdjust`, `text-anchor`, font family, size, weight and
-  style, a missing bold or italic imitated) in the same fonts as the page's text; `clipPath` and `mask` (with its
+  `rotate` lists placing each character, `textLength` and `lengthAdjust`, `text-anchor`, `letter-spacing`, font family,
+  size, weight and style, a missing bold or italic imitated) in the same fonts as the page's text; `clipPath` and `mask` (with its
   region) as clips and soft masks; shadows (`feDropShadow`, or a blurred `SourceAlpha` merged under the drawing) and
   blurs, approached by a few faint copies.
 - **Fonts**: `@font-face` with TrueType, OpenType, WOFF and WOFF2 fonts, embedded as subsets; `FontDirectories` (for
@@ -176,7 +176,24 @@ document.Save("hello.pdf");
 ```
 
 `PdfEmbeddedFont.FromFile` loads a TrueType or OpenType font, embedded as a subset, for text the 14 standard fonts
-cannot show. `DrawTable` lays out simple tables.
+cannot show. `DrawTable` lays out simple tables. A `PdfTextRun` of `DrawParagraph` can set its `LetterSpacing`.
+
+Gradients and soft masks paint over the current clip, so clip to a shape first:
+
+```csharp
+canvas.SaveState().Rectangle(72, 500, 200, 80).Clip()
+    .PaintLinearGradient(72, 0, 272, 0, [new(0, PdfColor.Rgb(1, 0, 0)), new(1, PdfColor.Rgb(0, 0, 1))])
+    .RestoreState();
+
+// A fade: what is drawn after the mask shows where the mask is white.
+canvas.SaveState()
+    .SetSoftMask(72, 400, 272, 480, mask => mask.PaintLinearGradient(72, 0, 272, 0,
+        [new(0, PdfColor.Gray(1)), new(1, PdfColor.Gray(0))]))
+    .SetFillColor(PdfColor.Rgb(0.2, 0.4, 0.8)).Rectangle(72, 400, 200, 80).Fill()
+    .RestoreState();
+```
+
+`PaintRadialGradient` paints between two circles.
 
 ## What else it writes
 
@@ -279,8 +296,8 @@ every page, even when the page tree declares a wrong count: size anything by the
 
 ## Known limits of writing
 
-- Drawing: the canvas API has Device colour spaces only (no ICC, patterns or shadings, blend modes or soft masks; the
-  HTML converter uses shadings and soft masks for SVG only); no text shaping
+- Drawing: the canvas API has Device colour spaces only (no ICC, tiling patterns or blend modes; gradients are linear
+  and radial shadings painted over the clip, not fill colours, and soft masks are luminosity ones); no text shaping
   (GSUB/GPOS), so Arabic, Indic scripts and OpenType ligatures are not laid out; no kerning; CFF fonts with CIDs are
   refused; no automatic pagination in `DrawParagraph` and `DrawTable`.
 - Images: JPEG and PNG; PNG gamma, ICC profiles and EXIF orientation are ignored.
@@ -295,7 +312,7 @@ every page, even when the page tree declares a wrong count: size anything by the
 - HTML: no floats, positioning, `min-`/`max-` sizes, pseudo-classes, attribute selectors, `var()` or WebP images;
   colours with alpha are painted opaque. SVG: no embedded images, markers, patterns or style sheets; a blur is a
   few copies, not a true Gaussian (PDF cannot blur), and other filter primitives (`feColorMatrix`, `feTurbulence`...)
-  leave the drawing as it is; text has no letter spacing or vertical writing; inline drawings get no border or
+  leave the drawing as it is; text has no vertical writing, and no `word-spacing`; inline drawings get no border or
   background.
 
 ## Build and test

@@ -66,7 +66,29 @@ internal sealed record SvgStyle(
             };
         }
 
+        // After the loop, so that an em is the element's own font size whichever is written first.
+        if (declarations.TryGetValue("letter-spacing", out var spacing) && Spacing(spacing, style.FontSize) is { } letterSpacing)
+        {
+            style = style with { LetterSpacing = letterSpacing };
+        }
+
         return style;
+    }
+
+    /// <summary>The space added after each glyph, in user units: <c>normal</c> is none; inherited as computed.</summary>
+    public double LetterSpacing { get; init; }
+
+    // A letter-spacing in user units, an em being the font size; null when it is not one.
+    private static double? Spacing(string value, double fontSize)
+    {
+        var spacing = value switch
+        {
+            "normal" => 0,
+            _ when value.EndsWith("em", StringComparison.Ordinal) && !value.EndsWith("rem", StringComparison.Ordinal) =>
+                SvgPicture.Length(value[..^2], double.NaN, double.NaN) * fontSize,
+            _ => SvgPicture.Length(value, double.NaN, double.NaN),
+        };
+        return double.IsFinite(spacing) && Math.Abs(spacing) <= 1e6 ? spacing : null;
     }
 
     // A font size in pixels, an em or a percentage being the parent's; keywords as CSS gives them for a 16 pixel medium.
@@ -142,7 +164,7 @@ internal sealed partial class SvgPicture
     [
         "fill", "fill-opacity", "fill-rule", "stroke", "stroke-opacity", "stroke-width", "stroke-linecap", "stroke-linejoin",
         "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "color", "visibility", "display", "opacity", "stop-color",
-        "stop-opacity", "font-family", "font-size", "font-weight", "font-style", "text-anchor", "clip-path", "clip-rule", "mask",
+        "stop-opacity", "font-family", "font-size", "font-weight", "font-style", "text-anchor", "letter-spacing", "clip-path", "clip-rule", "mask",
         "filter", "flood-color", "flood-opacity",
     ];
 
