@@ -6,6 +6,18 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
 
 ### Added
 
+- Signatures: visible signatures (`PdfSignatureOptions.Rectangle`, `PageIndex`, `Text`, `Font`), and an empty field
+  with a rectangle gets the appearance; encrypted documents can be signed, the signature's `/Contents` left in clear.
+- PDF/A: `PdfDocument.Create(conformance, iccProfile, outputCondition)` writes under a CMYK (print) or gray output
+  intent, under which CMYK colours and images are drawn and RGB ones refused.
+- `PdfDocument.DrawTable(...)` draws a table across as many new pages as it needs, header rows repeated.
+- Redaction cuts baseline JPEG images under an area instead of removing them whole (decoded, cleared, stored with Flate).
+
+### Fixed
+
+- A signature in an encrypted document had its `/Contents` decrypted when read, so a valid signature written by another
+  tool was reported `Malformed`.
+
 - Bookmarks: `PdfDocument.Outline` reads them, named destinations and `GoTo` actions followed to their page;
   `AddOutlineItem(title, pageIndex, parent)` adds one, nested or not.
 - Links and highlights: `PdfPage.Links` reads link annotations (address or page); `AddLink` adds a link to an address

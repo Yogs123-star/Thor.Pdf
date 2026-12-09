@@ -93,7 +93,10 @@ public sealed partial class PdfDocument : IDisposable
     /// <summary>The object of <paramref name="image"/> in this document, added on first use.</summary>
     internal Model.PdfReference ImageObject(Drawing.PdfImage image)
     {
-        RequireAllowed(Conformance != PdfConformance.None && image.IsCmyk, "a CMYK image cannot be drawn under its sRGB output intent", nameof(image));
+        if (image.Space is { } space)
+        {
+            RequireColor(space, nameof(image));
+        }
         return DrawnObject(image, image.AddTo);
     }
 
@@ -649,7 +652,10 @@ public sealed partial class PdfDocument : IDisposable
     public void Redact(int index, IReadOnlyList<PdfRectangle> areas, PdfColor? fill)
     {
         ArgumentNullException.ThrowIfNull(areas);
-        RequireAllowed(fill is { Space: PdfColorSpace.Cmyk }, "a CMYK colour cannot be painted under its sRGB output intent", nameof(fill));
+        if (fill is { } paint)
+        {
+            RequireColor(paint.Space, nameof(fill));
+        }
         if (areas.Count == 0)
         {
             throw new ArgumentException("At least one area is needed.", nameof(areas));

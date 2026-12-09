@@ -91,8 +91,15 @@ internal sealed class ObjectDecryptor
     private PdfDictionary DecryptDictionary(PdfDictionary dictionary, ObjectId id, bool decrypt)
     {
         Dictionary<string, PdfObject>? entries = null;
+        // The /Contents of a signature dictionary is never encrypted (ISO 32000-1, 7.6.1): its bytes are the CMS as signed.
+        var signature = dictionary.ContainsKey("ByteRange") && dictionary.ContainsKey("Contents");
         foreach (var (key, value) in dictionary.Entries)
         {
+            if (signature && key == "Contents")
+            {
+                continue;
+            }
+
             var decrypted = Apply(value, id, decrypt);
             if (!ReferenceEquals(decrypted, value))
             {

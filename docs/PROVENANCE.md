@@ -42,7 +42,8 @@ contributors and users can check that no code under an incompatible license was 
 `tests/Thor.Pdf.Tests/Fixtures/Images/pil-*` are made by Pillow 12.2.0 (MIT-CMU) from
 `Fixtures/src/images.py`, run by hand; Pillow is not a dependency. The tests' own PNG encoder
 (`TestSupport/PngWriter.cs`) was checked once against Pillow's decoder: its 24 files of every 8- and 16-bit colour type,
-palette depth and interlacing decode to the same samples.
+palette depth and interlacing decode to the same samples. `pil-*.decoded` hold Pillow's decoding of the baseline JPEG files, the reference the JPEG decoder of redaction
+(`Filters/JpegDecoder.cs`) is checked against.
 
 `tests/Thor.Pdf.Tests/Fixtures/Fonts/test-glyf.ttf` and `test-cff.otf`, and their WOFF2 copies `test-glyf.woff2` (glyf,
 loca and hmtx transformed) and `test-cff.woff2`, are made by fontTools 4.62.1 (MIT) with Brotli from

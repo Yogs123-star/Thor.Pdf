@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Thor.Pdf contributors
 // Licensed under the MIT License. See LICENSE in the repository root.
 
+using Thor.Pdf.Drawing;
 using Thor.Pdf.Model;
 
 namespace Thor.Pdf.Document;
@@ -23,6 +24,9 @@ public sealed partial class PdfDocument
     /// PDF/A file opened again is <see cref="PdfConformance.None"/>, and its edits are not checked.
     /// </summary>
     public PdfConformance Conformance { get; private set; }
+
+    /// <summary>The colour space of the PDF/A output intent: RGB (sRGB, the default), CMYK or gray.</summary>
+    private PdfColorSpace _intentSpace = PdfColorSpace.Rgb;
 
     /// <summary>
     /// The most decimals a non-whole number keeps in what is drawn from now on (coordinates, sizes, colours, line
@@ -81,38 +85,73 @@ public sealed partial class PdfDocument
     /// <param name="conformance">The standard.</param>
     /// <returns>The new document.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="conformance"/> is unknown.</exception>
-    public static PdfDocument Create(PdfConformance conformance)
+    public static PdfDocument Create(PdfConformance conformance) => Create(conformance, SrgbProfile.Bytes, "sRGB IEC61966-2.1");
+
+    /// <summary>
+    /// Creates a PDF/A document, as <see cref="Create(PdfConformance)"/> does, under the output intent of an ICC
+    /// profile: for print, a CMYK profile such as Coated FOGRA39, under which CMYK colours and images are drawn and RGB
+    /// ones refused; or a gray one, which refuses both. Gray is drawn under every intent.
+    /// </summary>
+    /// <param name="conformance">The standard, other than <see cref="PdfConformance.None"/>.</param>
+    /// <param name="iccProfile">An ICC output profile (version 2 or 4) of a CMYK, RGB or gray device; its bytes are copied.</param>
+    /// <param name="outputCondition">The identifier of the printing condition, such as <c>FOGRA39</c> or <c>sRGB IEC61966-2.1</c>.</param>
+    /// <returns>The new document.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="conformance"/> is unknown or <see cref="PdfConformance.None"/>.</exception>
+    /// <exception cref="ArgumentException">The profile is not an ICC profile of a CMYK, RGB or gray device, or the condition is empty.</exception>
+    public static PdfDocument Create(PdfConformance conformance, ReadOnlySpan<byte> iccProfile, string outputCondition)
     {
         if (!Enum.IsDefined(conformance))
         {
             throw new ArgumentOutOfRangeException(nameof(conformance), conformance, "Unknown conformance.");
         }
 
-        var document = Create();
-        if (conformance != PdfConformance.None)
+        if (conformance == PdfConformance.None)
         {
-            document.Conformance = conformance;
-            document.SetXmpMetadata(System.Text.Encoding.UTF8.GetBytes(EmptyPacket));
-            document.Catalog["OutputIntents"] = new PdfArray([document.AddObject(OutputIntent(document))]);
+            return Create();
         }
 
-        return document;
-    }
+        ArgumentException.ThrowIfNullOrEmpty(outputCondition);
+        var space = iccProfile.Length < 128 || !iccProfile[36..40].SequenceEqual("acsp"u8) ? (PdfColorSpace?)null : iccProfile[16..20] switch
+        {
+            var s when s.SequenceEqual("CMYK"u8) => PdfColorSpace.Cmyk,
+            var s when s.SequenceEqual("RGB "u8) => PdfColorSpace.Rgb,
+            var s when s.SequenceEqual("GRAY"u8) => PdfColorSpace.Gray,
+            _ => null,
+        };
+        if (space is null)
+        {
+            throw new ArgumentException("The output intent needs an ICC profile of a CMYK, RGB or gray device.", nameof(iccProfile));
+        }
 
-    /// <summary>The sRGB output intent of PDF/A (ISO 19005-2, 6.2.3), with its profile.</summary>
-    private static PdfDictionary OutputIntent(PdfDocument document)
-    {
+        var document = Create();
+        document.Conformance = conformance;
+        document._intentSpace = space.Value;
+        document.SetXmpMetadata(System.Text.Encoding.UTF8.GetBytes(EmptyPacket));
         var profile = new PdfStream();
-        profile.Dictionary["N"] = new PdfNumber(3);
-        profile.SetData(SrgbProfile.Bytes);
-        return new PdfDictionary
+        profile.Dictionary["N"] = new PdfNumber(space switch { PdfColorSpace.Cmyk => 4, PdfColorSpace.Gray => 1, _ => 3 });
+        profile.SetData(iccProfile);
+        var intent = new PdfDictionary
         {
             ["Type"] = new PdfName("OutputIntent"),
             ["S"] = new PdfName("GTS_PDFA1"),
-            ["OutputConditionIdentifier"] = new PdfString("sRGB IEC61966-2.1"),
-            ["Info"] = new PdfString("sRGB IEC61966-2.1"),
+            ["OutputConditionIdentifier"] = new PdfString(outputCondition),
+            ["Info"] = new PdfString(outputCondition),
             ["DestOutputProfile"] = document.AddObject(profile),
         };
+        document.Catalog["OutputIntents"] = new PdfArray([document.AddObject(intent)]);
+        return document;
+    }
+
+    /// <summary>
+    /// Throws when a colour of <paramref name="space"/> breaks this PDF/A document's output intent (ISO 19005-2, 6.2.4.3):
+    /// device colours of another kind than the intent's, gray aside.
+    /// </summary>
+    internal void RequireColor(PdfColorSpace space, string paramName)
+    {
+        if (Conformance != PdfConformance.None && space != PdfColorSpace.Gray && space != _intentSpace)
+        {
+            RequireAllowed(true, $"a {(space == PdfColorSpace.Cmyk ? "CMYK" : "RGB")} colour cannot be drawn under its {(_intentSpace switch { PdfColorSpace.Cmyk => "CMYK", PdfColorSpace.Gray => "gray", _ => "sRGB" })} output intent", paramName);
+        }
     }
 
     /// <summary>The packet with the PDF/A identification written in, for a PDF/A document; else as it is.</summary>

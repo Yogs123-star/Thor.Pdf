@@ -84,7 +84,7 @@ public sealed partial class PdfCanvas
             list.Add((stop.Offset, [.. stop.Color.Components]));
         }
 
-        _document.RequireAllowed(space == PdfColorSpace.Cmyk, "a CMYK colour cannot be drawn under its sRGB output intent", nameof(stops));
+        _document.RequireColor(space, nameof(stops));
         if (list[0].Offset > 0)
         {
             list.Insert(0, (0, list[0].Values));

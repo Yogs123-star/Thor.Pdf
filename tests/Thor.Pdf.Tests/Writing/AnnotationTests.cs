@@ -149,4 +149,29 @@ public sealed class AnnotationTests
     }
 
     private static PdfRectangle Round(PdfRectangle r) => new(Math.Round(r.Left, 3), Math.Round(r.Bottom, 3), Math.Round(r.Right, 3), Math.Round(r.Top, 3));
+
+    [Fact]
+    public void ALongTable_GoesOnToNewPages_ItsHeaderRepeated()
+    {
+        using var document = PdfDocument.Create();
+        document.AddBlankPage(595, 842);
+        document.AddBlankPage(595, 842); // A page after: the table's pages go before it.
+        var rows = new List<IReadOnlyList<string>> { new[] { "Référence", "Libellé" } };
+        rows.AddRange(Enumerable.Range(1, 120).Select(i => (IReadOnlyList<string>)[$"REF-{i:D3}", $"Ligne {i}"]));
+
+        var end = document.DrawTable(0, rows, [150, 300], PdfStandardFont.Helvetica, 10, 72, 770, bottom: 72);
+
+        Assert.True(end.PageIndex >= 2, $"ended on page {end.PageIndex}");
+        Assert.Equal(end.PageIndex + 2, document.Pages.Count);
+        using var reread = Reread(document);
+        for (var page = 0; page <= end.PageIndex; page++)
+        {
+            var text = reread.Pages[page].ExtractText();
+            Assert.StartsWith("Référence", text.TrimStart(), StringComparison.Ordinal);
+        }
+
+        Assert.Contains("REF-120", reread.Pages[end.PageIndex].ExtractText(), StringComparison.Ordinal);
+        Assert.Empty(reread.Pages[end.PageIndex + 1].ExtractText().Trim());
+        Assert.True(end.Bottom > 72);
+    }
 }

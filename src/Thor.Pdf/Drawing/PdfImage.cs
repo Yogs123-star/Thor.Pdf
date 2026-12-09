@@ -50,6 +50,15 @@ public sealed class PdfImage
     /// <summary>Whether the image is in DeviceCMYK, which PDF/A under an sRGB output intent refuses.</summary>
     internal bool IsCmyk => _entries()["ColorSpace"] is PdfName { Value: "DeviceCMYK" };
 
+    /// <summary>The device colour space of the samples, which a PDF/A output intent of another kind refuses.</summary>
+    internal PdfColorSpace? Space => _entries()["ColorSpace"] switch
+    {
+        PdfName { Value: "DeviceCMYK" } => PdfColorSpace.Cmyk,
+        PdfName { Value: "DeviceRGB" } => PdfColorSpace.Rgb,
+        PdfName { Value: "DeviceGray" } => PdfColorSpace.Gray,
+        _ => null,
+    };
+
     /// <summary>Reads a JPEG or PNG image from a file; the format is told by its first bytes.</summary>
     /// <param name="path">The file.</param>
     /// <returns>The image.</returns>

@@ -311,4 +311,59 @@ public sealed class SignatureTests
         var replaced = Encoding.Latin1.GetBytes(text.Replace("/adbe.pkcs7.detached", "/adbe.pkcs7.sha1\n   ", StringComparison.Ordinal));
         Assert.Equal(PdfSignatureStatus.Unsupported, Assert.Single(SignaturesOf(replaced)).Status);
     }
+
+    [Theory]
+    [InlineData("aes-256-r6.pdf", "owner")]
+    [InlineData("aes-128.pdf", "owner")]
+    [InlineData("rc4-128.pdf", "owner")]
+    public void AnEncryptedDocument_IsSigned_WithItsContentsInClear(string fixture, string password)
+    {
+        using var document = PdfDocument.Open(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Encrypted", fixture), new PdfOpenOptions { Password = password });
+        using var output = new MemoryStream();
+        document.Sign(output, Rsa, new PdfSignatureOptions { Reason = "Accord" });
+        var signed = output.ToArray();
+
+        using var reread = PdfDocument.Open(signed, new PdfOpenOptions { Password = password });
+        var signature = Assert.Single(reread.Signatures);
+        Assert.Equal(PdfSignatureStatus.Valid, signature.Status);
+        Assert.Equal("Accord", signature.Reason);
+        Assert.Contains("Facture", reread.ExtractText(), StringComparison.Ordinal);
+
+        // The CMS is readable in the file's bytes: /Contents was not encrypted.
+        var range = ByteRange(signed);
+        var hex = System.Text.Encoding.ASCII.GetString(signed, (int)range[1] + 1, 8);
+        Assert.StartsWith("3082", hex, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void AVisibleSignature_HasAnAppearanceInItsRectangle()
+    {
+        var signed = Signed(Unsigned(), Rsa, new PdfSignatureOptions
+        {
+            Rectangle = new PdfRectangle(350, 50, 550, 110),
+            Reason = "Accord",
+            Location = "Lyon",
+        }, "visible");
+
+        using var reread = PdfDocument.Open(signed);
+        Assert.Equal(PdfSignatureStatus.Valid, Assert.Single(reread.Signatures).Status);
+        var field = Assert.Single(reread.Form.Fields);
+        var widget = Assert.IsType<PdfDictionary>(reread.Resolve(field.Widgets[0]));
+        Assert.Equal([350.0, 50.0, 550.0, 110.0], Assert.IsType<PdfArray>(widget["Rect"]).Select(n => ((PdfNumber)n).Value));
+        var appearance = Assert.IsType<PdfStream>(reread.Resolve(Assert.IsType<PdfDictionary>(widget["AP"])["N"]));
+        Assert.Contains("Tj", System.Text.Encoding.ASCII.GetString(appearance.GetData()), StringComparison.Ordinal);
+        Assert.Contains("Digitally signed by", reread.ExtractText(), StringComparison.Ordinal);
+        Assert.Contains("Reason: Accord", reread.ExtractText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AnEmptyFieldWithARectangle_ShowsTheGivenText_WhenSigned()
+    {
+        var file = Unsigned(document => document.Form.AddSignatureField(0, "Client", new PdfRectangle(72, 72, 272, 132)));
+        var signed = Signed(file, Rsa, new PdfSignatureOptions { FieldName = "Client", Text = "Bon pour accord" });
+
+        using var reread = PdfDocument.Open(signed);
+        Assert.Equal(PdfSignatureStatus.Valid, Assert.Single(reread.Signatures).Status);
+        Assert.Contains("Bon pour accord", reread.ExtractText(), StringComparison.Ordinal);
+    }
 }

@@ -570,7 +570,7 @@ public sealed partial class PdfCanvas : IDisposable
     private PdfCanvas Color(PdfColor color, bool stroke)
     {
         RequireNoPath();
-        _document.RequireAllowed(color.Space == PdfColorSpace.Cmyk, "a CMYK colour cannot be drawn under its sRGB output intent", nameof(color));
+        _document.RequireColor(color.Space, nameof(color));
         foreach (var component in color.Components)
         {
             _content.AppendNumber(component, Decimals).Append(' ');

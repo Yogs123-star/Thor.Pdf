@@ -110,8 +110,13 @@ public sealed partial class PdfCanvas
         // Only the runs drawn here: a paragraph's lines may be drawn one call each.
         foreach (var run in groups.Select(group => runs[group.Run]))
         {
-            var cmyk = run.Color?.Space == PdfColorSpace.Cmyk || run.Background?.Space == PdfColorSpace.Cmyk;
-            _document.RequireAllowed(cmyk, "a CMYK colour cannot be drawn under its sRGB output intent", nameof(runs));
+            foreach (var color in new[] { run.Color, run.Background })
+            {
+                if (color is { } given)
+                {
+                    _document.RequireColor(given.Space, nameof(runs));
+                }
+            }
         }
 
         foreach (var group in groups.Where(group => runs[group.Run].Background is not null))

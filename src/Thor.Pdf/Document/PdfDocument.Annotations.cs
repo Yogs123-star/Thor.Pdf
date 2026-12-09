@@ -166,7 +166,7 @@ public sealed partial class PdfDocument
         }
 
         var paint = color ?? PdfColor.Rgb(1, 1, 0);
-        RequireAllowed(paint.Space == PdfColorSpace.Cmyk, "a CMYK colour cannot be painted under its sRGB output intent", nameof(color));
+        RequireColor(paint.Space, nameof(color));
         var box = PdfRectangle.FromPoints(points);
         var content = new StringBuilder("/GS0 gs ");
         content.Append(Operands(paint.Components)).Append(paint.Space switch { PdfColorSpace.Gray => " g\n", PdfColorSpace.Cmyk => " k\n", _ => " rg\n" });

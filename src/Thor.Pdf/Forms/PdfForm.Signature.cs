@@ -30,8 +30,10 @@ public sealed partial class PdfForm
     /// of the first free name <c>SignatureN</c>); the form is marked as holding signatures, in an append-only file
     /// (<c>/SigFlags 3</c>).
     /// </summary>
+    /// <param name="name">The field's name; null for the first free <c>SignatureN</c>.</param>
+    /// <param name="visible">Where a new field shows; null for an invisible one on the first page.</param>
     /// <exception cref="ArgumentException">The field of that name is not a signature field, or is already signed.</exception>
-    internal PdfFormField SignatureField(string? name)
+    internal PdfFormField SignatureField(string? name, (int PageIndex, PdfRectangle Rectangle)? visible = null)
     {
         var fields = Fields;
         if (name is not null && fields.FirstOrDefault(field => field.Name == name) is { } existing)
@@ -48,7 +50,9 @@ public sealed partial class PdfForm
         name ??= Enumerable.Range(1, fields.Count + 1)
             .Select(i => string.Create(CultureInfo.InvariantCulture, $"Signature{i}"))
             .First(candidate => !fields.Any(field => field.Name == candidate || field.Name.StartsWith(candidate + ".", StringComparison.Ordinal)));
-        var created = Create(0, name, new PdfDictionary { ["FT"] = new PdfName("Sig") }, [new PdfRectangle(0, 0, 0, 0)], _ => { }, invisible: true);
+        var created = visible is { } place
+            ? Create(place.PageIndex, name, new PdfDictionary { ["FT"] = new PdfName("Sig") }, [place.Rectangle], _ => { })
+            : Create(0, name, new PdfDictionary { ["FT"] = new PdfName("Sig") }, [new PdfRectangle(0, 0, 0, 0)], _ => { }, invisible: true);
         AcroForm!["SigFlags"] = new PdfNumber(3);
         return created;
     }

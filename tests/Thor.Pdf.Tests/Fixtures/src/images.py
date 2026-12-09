@@ -38,3 +38,14 @@ def gradient(mode, channels, progressive=False, name=""):
 gradient("L", 1, name="pil-gray.jpg")
 gradient("RGB", 3, progressive=True, name="pil-rgb-progressive.jpg")
 gradient("CMYK", 4, name="pil-cmyk.jpg")
+
+# Baseline JPEG with 4:2:0 chroma, and Pillow's decoding of each baseline JPEG (raw samples, CMYK as Pillow gives it):
+# the reference the redaction's JPEG decoder is checked against.
+def checker():
+    img = Image.new("RGB", (64, 48))
+    img.putdata([(x * 4, y * 5, (x * y) % 256 if (x // 8 + y // 8) % 2 else 40) for y in range(48) for x in range(64)])
+    img.save(out / "pil-rgb-baseline.jpg", quality=90, subsampling=2)
+
+checker()
+for name in ("pil-gray.jpg", "pil-cmyk.jpg", "pil-rgb-baseline.jpg"):
+    (out / name.replace(".jpg", ".decoded")).write_bytes(Image.open(out / name).tobytes())

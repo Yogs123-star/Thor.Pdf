@@ -615,3 +615,27 @@ Thor.Pdf.Document.PdfPageImage.ObjectNumber.get -> int
 Thor.Pdf.Document.PdfPageImage.Placement.get -> Thor.Pdf.Geometry.PdfQuad
 Thor.Pdf.Document.PdfPageImage.ToFile() -> byte[]!
 Thor.Pdf.Document.PdfPageImage.Width.get -> int
+Thor.Pdf.Signatures.PdfSignatureOptions.Font.get -> Thor.Pdf.Drawing.PdfDrawingFont?
+Thor.Pdf.Signatures.PdfSignatureOptions.Font.init -> void
+Thor.Pdf.Signatures.PdfSignatureOptions.PageIndex.get -> int
+Thor.Pdf.Signatures.PdfSignatureOptions.PageIndex.init -> void
+Thor.Pdf.Signatures.PdfSignatureOptions.Rectangle.get -> Thor.Pdf.Geometry.PdfRectangle?
+Thor.Pdf.Signatures.PdfSignatureOptions.Rectangle.init -> void
+Thor.Pdf.Signatures.PdfSignatureOptions.Text.get -> string?
+Thor.Pdf.Signatures.PdfSignatureOptions.Text.init -> void
+static Thor.Pdf.Document.PdfDocument.Create(Thor.Pdf.PdfConformance conformance, System.ReadOnlySpan<byte> iccProfile, string! outputCondition) -> Thor.Pdf.Document.PdfDocument!
+Thor.Pdf.Document.PdfDocument.DrawTable(int pageIndex, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>! rows, System.Collections.Generic.IReadOnlyList<double>! columnWidths, Thor.Pdf.Drawing.PdfDrawingFont! font, double size, double x, double top, double bottom, int headerRows = 1, double? continuationTop = null, double padding = 4, bool borders = true, double lineSpacing = 1.2) -> Thor.Pdf.Document.PdfTableEnd
+Thor.Pdf.Document.PdfTableEnd
+Thor.Pdf.Document.PdfTableEnd.Bottom.get -> double
+Thor.Pdf.Document.PdfTableEnd.Bottom.init -> void
+Thor.Pdf.Document.PdfTableEnd.Deconstruct(out int PageIndex, out double Bottom) -> void
+Thor.Pdf.Document.PdfTableEnd.Equals(Thor.Pdf.Document.PdfTableEnd other) -> bool
+Thor.Pdf.Document.PdfTableEnd.PageIndex.get -> int
+Thor.Pdf.Document.PdfTableEnd.PageIndex.init -> void
+Thor.Pdf.Document.PdfTableEnd.PdfTableEnd() -> void
+Thor.Pdf.Document.PdfTableEnd.PdfTableEnd(int PageIndex, double Bottom) -> void
+override Thor.Pdf.Document.PdfTableEnd.GetHashCode() -> int
+static Thor.Pdf.Document.PdfTableEnd.operator !=(Thor.Pdf.Document.PdfTableEnd left, Thor.Pdf.Document.PdfTableEnd right) -> bool
+static Thor.Pdf.Document.PdfTableEnd.operator ==(Thor.Pdf.Document.PdfTableEnd left, Thor.Pdf.Document.PdfTableEnd right) -> bool
+~override Thor.Pdf.Document.PdfTableEnd.Equals(object obj) -> bool
+~override Thor.Pdf.Document.PdfTableEnd.ToString() -> string
