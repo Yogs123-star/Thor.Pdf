@@ -69,7 +69,7 @@ public sealed partial class PdfDocument
 
     /// <summary>
     /// Creates an empty document, as <see cref="Create()"/> does, written to <paramref name="conformance"/>. For
-    /// <see cref="PdfConformance.PdfA2b"/>: an XMP packet with the PDF/A identification (kept by
+    /// <see cref="PdfConformance.PdfA2b"/> and <see cref="PdfConformance.PdfA3b"/>: an XMP packet with the PDF/A identification (kept by
     /// <see cref="SetXmpMetadata"/>, and filled by <see cref="Info"/>), and an sRGB output intent. Drawing then refuses
     /// what PDF/A-2b forbids: the standard fonts, which are not embedded (use a <see cref="Drawing.PdfEmbeddedFont"/>,
     /// also to fill or create form fields with a value), and CMYK colours and images, which an sRGB output intent cannot
@@ -83,13 +83,13 @@ public sealed partial class PdfDocument
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="conformance"/> is unknown.</exception>
     public static PdfDocument Create(PdfConformance conformance)
     {
-        if (conformance is not (PdfConformance.None or PdfConformance.PdfA2b))
+        if (!Enum.IsDefined(conformance))
         {
             throw new ArgumentOutOfRangeException(nameof(conformance), conformance, "Unknown conformance.");
         }
 
         var document = Create();
-        if (conformance == PdfConformance.PdfA2b)
+        if (conformance != PdfConformance.None)
         {
             document.Conformance = conformance;
             document.SetXmpMetadata(System.Text.Encoding.UTF8.GetBytes(EmptyPacket));
@@ -118,13 +118,13 @@ public sealed partial class PdfDocument
     /// <summary>The packet with the PDF/A identification written in, for a PDF/A document; else as it is.</summary>
     private byte[] WithIdentification(byte[] packet)
     {
-        if (Conformance != PdfConformance.PdfA2b)
+        if (Conformance == PdfConformance.None)
         {
             return packet;
         }
 
         var xmp = XmpPacket.Load(packet)!;
-        if (!XmpPacket.Write(xmp, PdfAPart, "2") || !XmpPacket.Write(xmp, PdfAConformance, "B"))
+        if (!XmpPacket.Write(xmp, PdfAPart, Conformance == PdfConformance.PdfA3b ? "3" : "2") || !XmpPacket.Write(xmp, PdfAConformance, "B"))
         {
             throw new ArgumentException("A PDF/A document needs an XMP packet with an rdf:RDF element, to hold its identification.", nameof(packet));
         }
@@ -135,9 +135,9 @@ public sealed partial class PdfDocument
     /// <summary>Throws when drawing with <paramref name="what"/> would break this document's conformance.</summary>
     internal void RequireAllowed(bool forbidden, string what, string paramName)
     {
-        if (forbidden && Conformance == PdfConformance.PdfA2b)
+        if (forbidden && Conformance != PdfConformance.None)
         {
-            throw new ArgumentException($"This document is PDF/A-2b: {what}.", paramName);
+            throw new ArgumentException($"This document is {(Conformance == PdfConformance.PdfA3b ? "PDF/A-3b" : "PDF/A-2b")}: {what}.", paramName);
         }
     }
 }

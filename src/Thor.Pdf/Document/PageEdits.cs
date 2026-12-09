@@ -13,7 +13,7 @@ namespace Thor.Pdf.Document;
 /// attributes copied onto each page, and every page object no longer in the list is written as null wherever something
 /// still refers to it. Callers hold the document's edit lock.
 /// </summary>
-internal sealed class PageEdits
+internal sealed partial class PageEdits
 {
     private readonly PdfDocument _document;
     private readonly EditedObjects _edits;
@@ -142,6 +142,7 @@ internal sealed class PageEdits
     /// <summary>Writes the page tree into the edits, and returns the objects to write as null: the pages no longer held.</summary>
     public HashSet<int> Apply()
     {
+        WriteOutlines();
         var kids = new PdfArray();
         foreach (var slot in _slots)
         {
@@ -200,6 +201,14 @@ internal sealed class PageEdits
         {
             copies = new Copies();
             _copies[source] = copies;
+            try
+            {
+                ReadOutline(source, copies);
+            }
+            catch (PdfException)
+            {
+                // A broken outline costs the bookmarks of this document, not its pages.
+            }
         }
 
         // Undone if the copy fails, so that a later copy does not take a placeholder that was never filled.
@@ -249,14 +258,20 @@ internal sealed class PageEdits
         Inherit(copy, page.Node, value => Remap(ToPublic(source, value), reference => MapReference(source, reference, copies, pending, mapped)));
         _edits.Set(number, copy);
 
-        // Every object the page reaches, iteratively: annotation chains and form fields can be long.
+        Drain(source, copies, pending, mapped);
+        JoinFields(source, copy, copies, pending, mapped);
+        Drain(source, copies, pending, mapped);
+        return number;
+    }
+
+    /// <summary>Copies every object queued, and those they reach, iteratively: annotation chains and form fields can be long.</summary>
+    private void Drain(PdfDocument source, Copies copies, Queue<(Cos.PdfObject Source, int Target)> pending, List<int> mapped)
+    {
         while (pending.TryDequeue(out var next))
         {
             var target = Remap(ToPublic(source, next.Source), reference => MapReference(source, reference, copies, pending, mapped));
             _edits.Set(next.Target, target);
         }
-
-        return number;
     }
 
     private static PdfObject ToPublic(PdfDocument source, Cos.PdfObject value) =>
@@ -365,6 +380,9 @@ internal sealed class PageEdits
 
         /// <summary>Numbers given to source pages that copied objects refer to, while those pages are not added.</summary>
         public HashSet<int> Reserved { get; } = [];
+
+        /// <summary>The bookmarks of that document, read when its first page was copied.</summary>
+        public List<OutlineItem> Outline { get; set; } = [];
     }
 
     /// <summary>The pages of a snapshot of the slots, each made on first read.</summary>

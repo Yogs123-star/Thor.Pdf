@@ -562,3 +562,18 @@ Thor.Pdf.Text.PdfTextLine.Text.get -> string!
 ~override Thor.Pdf.Geometry.PdfQuad.ToString() -> string
 ~override Thor.Pdf.Geometry.PdfRectangle.Equals(object obj) -> bool
 ~override Thor.Pdf.Geometry.PdfRectangle.ToString() -> string
+Thor.Pdf.Document.PdfAttachment
+Thor.Pdf.Document.PdfAttachment.Description.get -> string?
+Thor.Pdf.Document.PdfAttachment.GetData() -> byte[]!
+Thor.Pdf.Document.PdfAttachment.MimeType.get -> string?
+Thor.Pdf.Document.PdfAttachment.Name.get -> string!
+Thor.Pdf.Document.PdfAttachment.Relationship.get -> Thor.Pdf.Document.PdfAttachmentRelationship
+Thor.Pdf.Document.PdfAttachmentRelationship
+Thor.Pdf.Document.PdfAttachmentRelationship.Alternative = 3 -> Thor.Pdf.Document.PdfAttachmentRelationship
+Thor.Pdf.Document.PdfAttachmentRelationship.Data = 2 -> Thor.Pdf.Document.PdfAttachmentRelationship
+Thor.Pdf.Document.PdfAttachmentRelationship.Source = 1 -> Thor.Pdf.Document.PdfAttachmentRelationship
+Thor.Pdf.Document.PdfAttachmentRelationship.Supplement = 4 -> Thor.Pdf.Document.PdfAttachmentRelationship
+Thor.Pdf.Document.PdfAttachmentRelationship.Unspecified = 0 -> Thor.Pdf.Document.PdfAttachmentRelationship
+Thor.Pdf.Document.PdfDocument.AddAttachment(string! name, byte[]! data, string? mimeType = null, string? description = null, Thor.Pdf.Document.PdfAttachmentRelationship relationship = Thor.Pdf.Document.PdfAttachmentRelationship.Unspecified) -> Thor.Pdf.Document.PdfAttachment!
+Thor.Pdf.Document.PdfDocument.Attachments.get -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Document.PdfAttachment!>!
+Thor.Pdf.PdfConformance.PdfA3b = 2 -> Thor.Pdf.PdfConformance

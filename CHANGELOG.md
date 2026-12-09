@@ -2,6 +2,20 @@
 
 All notable changes to Thor.Pdf. The API can still change between preview versions; breaking changes are marked.
 
+## Unreleased
+
+### Added
+
+- PDF/A-3b: `PdfConformance.PdfA3b`, for `PdfDocument.Create` and `HtmlConversionOptions.Conformance`. It draws as
+  PDF/A-2b does and also allows embedded files of any type, which is what Factur-X and ZUGFeRD invoices need.
+- Attachments: `PdfDocument.AddAttachment(name, data, mimeType, description, relationship)` embeds a file, lists it in
+  the `/EmbeddedFiles` name tree and associates it with the document (`/AF`, `/AFRelationship`);
+  `PdfDocument.Attachments` lists the embedded files of any document, with their name, MIME type, description,
+  relationship and data. A PDF/A-2b document refuses attachments.
+- Merging: a page copied from another document (`AddPage`, `InsertPage`) brings its form fields into this document's
+  form (a root field whose name is taken becomes `name_2`), and on save the bookmarks of that document pointing to the
+  pages added are appended after this document's own, named destinations included.
+
 ## 0.1.0-preview.3 (December 2026)
 
 **This preview breaks code written for preview.2.** The public API is now frozen for 1.0: names will not change again
