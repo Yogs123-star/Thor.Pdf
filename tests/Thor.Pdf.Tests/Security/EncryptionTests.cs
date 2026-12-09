@@ -60,7 +60,7 @@ public sealed class EncryptionTests
     public void Save_WithEncryptionAndObjectStreams_ReadsBack()
     {
         using var created = Created();
-        var bytes = Save(created, new PdfSaveOptions { Encryption = new PdfEncryption("user", "owner"), UseObjectStreams = true });
+        var bytes = Save(created, new PdfSaveOptions { Encryption = new PdfEncryption("user", "owner"), ObjectStreams = PdfObjectStreams.Always });
 
         using var document = PdfDocument.Open(bytes, new PdfOpenOptions { Password = "user" });
         Assert.Contains(Text, document.Pages[0].ExtractText(), StringComparison.Ordinal);

@@ -139,11 +139,11 @@ public sealed class PdfStandardFont : PdfDrawingFont
             // Readers without the ZapfDingbats glyph list (MuPDF) read its codes as letters: spell out each code (9.10.3).
             var cmap = new PdfStream();
             cmap.SetData(Encoding.ASCII.GetBytes(ToUnicode()), document.CompressionLevel);
-            font["ToUnicode"] = document.Add(cmap);
+            font["ToUnicode"] = document.AddObject(cmap);
         }
 
         // shortcut: no /Widths nor /FontDescriptor, allowed for these fonts up to PDF 1.7; add them for PDF 2.0 or PDF/A.
-        return document.Add(font);
+        return document.AddObject(font);
     }
 
     /// <summary>A ToUnicode CMap giving each code its glyph-list character: the sign, not the Greek letter, for Symbol's three.</summary>

@@ -155,7 +155,7 @@ public sealed partial class PdfCanvas : IDisposable
             draw(canvas);
         }
 
-        var mask = new PdfDictionary { ["Type"] = new PdfName("Mask"), ["S"] = new PdfName("Luminosity"), ["G"] = _document.Add(group) };
+        var mask = new PdfDictionary { ["Type"] = new PdfName("Mask"), ["S"] = new PdfName("Luminosity"), ["G"] = _document.AddObject(group) };
         var state = new PdfDictionary { ["Type"] = new PdfName("ExtGState"), ["SMask"] = mask };
         Write($"/{AddResource("ExtGState", "GS", state)} gs");
         return this;
@@ -749,7 +749,7 @@ public sealed partial class PdfCanvas : IDisposable
                 {
                     var stream = new PdfStream();
                     stream.SetData("q\n"u8, compress: false);
-                    save = _document.Add(stream);
+                    save = _document.AddObject(stream);
                     _document.WrappedContents[_pageNumber] = save;
                     contents.Add(save);
                 }
@@ -764,7 +764,7 @@ public sealed partial class PdfCanvas : IDisposable
 
             var added = new PdfStream();
             added.SetData(drawing, _document.CompressionLevel);
-            contents.Add(_document.Add(added));
+            contents.Add(_document.AddObject(added));
             page["Contents"] = contents;
         }
     }

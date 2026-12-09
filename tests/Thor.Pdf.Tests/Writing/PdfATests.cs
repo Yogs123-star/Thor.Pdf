@@ -165,7 +165,7 @@ public sealed class PdfATests
     [Fact]
     public void APdfADocument_SavedWithObjectStreams_KeepsItsMetadataOutsideThem()
     {
-        var bytes = Save(Sample(), "pdfa-objstm", new PdfSaveOptions { UseObjectStreams = true });
+        var bytes = Save(Sample(), "pdfa-objstm", new PdfSaveOptions { ObjectStreams = PdfObjectStreams.Always });
         using var reread = PdfDocument.Open(bytes);
         Assert.Contains("pdfaid:part", Encoding.UTF8.GetString(reread.GetXmpMetadata()!), StringComparison.Ordinal);
         Assert.Contains("/Type /Metadata /Subtype /XML", Encoding.Latin1.GetString(bytes), StringComparison.Ordinal);

@@ -87,7 +87,7 @@ public sealed class DrawingTests
             }
 
             using var output = new MemoryStream();
-            document.Save(output, new PdfSaveOptions { UseObjectStreams = true });
+            document.Save(output, new PdfSaveOptions { ObjectStreams = PdfObjectStreams.Always });
             using var reread = PdfDocument.Open(output.ToArray());
             var contents = (PdfArray)reread.Resolve(PageObject(reread, 0)["Contents"]);
             var stream = (PdfStream)reread.Resolve(contents[0]);

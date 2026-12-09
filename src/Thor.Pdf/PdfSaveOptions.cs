@@ -13,20 +13,31 @@ public sealed class PdfSaveOptions
     public static PdfSaveOptions Default { get; } = new();
 
     /// <summary>
-    /// True to write a smaller file: every object that may be (all but streams and the encryption dictionary) goes,
-    /// compressed, into object streams, and the cross-reference table becomes a compressed cross-reference stream
-    /// (ISO 32000-1, 7.5.7 and 7.5.8). Such a file needs a PDF 1.5 reader; a lower header version is raised to 1.5.
-    /// False to write every object plainly, with a classic cross-reference table. Null, the default, to do as the
-    /// opened file did: object streams when some of its objects were in one, repaired files included.
+    /// Whether objects are packed, compressed, into object streams: <see cref="PdfObjectStreams.AsOpened"/>, the
+    /// default, does as the opened file did; <see cref="PdfObjectStreams.Always"/> writes a smaller file that needs a
+    /// PDF 1.5 reader; <see cref="PdfObjectStreams.Never"/> writes every object plainly.
     /// </summary>
-    public bool? UseObjectStreams { get; init; }
+    /// <exception cref="ArgumentOutOfRangeException">The value is not one of <see cref="PdfObjectStreams"/>.</exception>
+    public PdfObjectStreams ObjectStreams
+    {
+        get;
+        init
+        {
+            if (!Enum.IsDefined(value))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, "Unknown object stream mode.");
+            }
+
+            field = value;
+        }
+    }
 
     /// <summary>
     /// True to write an incremental update (ISO 32000-1, 7.5.6): the bytes of the opened file unchanged, followed by
     /// the objects that differ from it, the objects no longer used marked free, and a cross-reference section of the
     /// same kind as the file's last one (a table or a stream), linked to it by /Prev. The file's earlier versions stay
     /// in it, and digital signatures over them still verify. Nothing is appended when nothing changed. A file repaired
-    /// when it was opened, or with bytes before its <c>%PDF</c> header, cannot be updated this way, and the option cannot be combined with <see cref="UseObjectStreams"/> set to true.
+    /// when it was opened, or with bytes before its <c>%PDF</c> header, cannot be updated this way, and the option cannot be combined with <see cref="ObjectStreams"/> set to <see cref="PdfObjectStreams.Always"/>.
     /// </summary>
     public bool Incremental { get; init; }
 

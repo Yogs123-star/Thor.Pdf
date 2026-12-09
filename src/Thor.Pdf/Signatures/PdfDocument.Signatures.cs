@@ -81,7 +81,7 @@ public sealed partial class PdfDocument
             lock (_editsSync)
             {
                 field = Form.SignatureField(options.FieldName);
-                field.Dictionary["V"] = Add(signature);
+                field.Dictionary["V"] = AddObject(signature);
                 using var buffer = new MemoryStream();
                 WriteTo(buffer, new PdfSaveOptions { Incremental = true });
                 stream.Write(Signed(buffer.ToArray(), contentsSize, certificate));

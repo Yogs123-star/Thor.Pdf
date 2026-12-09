@@ -28,7 +28,7 @@ internal sealed class EmbeddedFontObjects(PdfEmbeddedFont font, PdfReference ref
     public PdfReference Reference { get; } = reference;
 
     /// <summary>The Identity-V Type 0 font, sharing the CIDFont, added on first use.</summary>
-    public PdfReference VerticalReference(Document.PdfDocument document) => _vertical ??= document.Add(PdfNull.Instance);
+    public PdfReference VerticalReference(Document.PdfDocument document) => _vertical ??= document.AddObject(PdfNull.Instance);
 
     /// <summary>
     /// Notes the glyphs of <paramref name="text"/>, which the font shows, each with the first character drawn with it;
@@ -60,7 +60,7 @@ internal sealed class EmbeddedFontObjects(PdfEmbeddedFont font, PdfReference ref
             return;
         }
 
-        var parts = _parts ??= [.. Enumerable.Range(0, 4).Select(_ => document.Add(PdfNull.Instance))];
+        var parts = _parts ??= [.. Enumerable.Range(0, 4).Select(_ => document.AddObject(PdfNull.Instance))];
         var (descendant, descriptor, file, toUnicode) = (parts[0], parts[1], parts[2], parts[3]);
         var kept = font.CanSubset ? TrueTypeSubset.Closure(font.Data, _used.Keys) : null;
         var data = kept is null ? font.Data.ToArray() : TrueTypeSubset.Write(font.Data, kept);
@@ -105,7 +105,7 @@ internal sealed class EmbeddedFontObjects(PdfEmbeddedFont font, PdfReference ref
         {
             var map = new PdfStream();
             map.SetData(TrueTypeSubset.CidToGidMap(kept), document.CompressionLevel);
-            _cidToGid ??= document.Add(PdfNull.Instance);
+            _cidToGid ??= document.AddObject(PdfNull.Instance);
             document.SetObject(_cidToGid, map);
             cidFont["CIDToGIDMap"] = _cidToGid;
         }

@@ -19,7 +19,7 @@ public sealed class SvgEffectTests : IDisposable
     {
         using var document = HtmlConverter.Convert(html, options);
         using var output = new MemoryStream();
-        document.Save(output, new PdfSaveOptions { UseObjectStreams = false });
+        document.Save(output, new PdfSaveOptions { ObjectStreams = PdfObjectStreams.Never });
         return output.ToArray();
     }
 

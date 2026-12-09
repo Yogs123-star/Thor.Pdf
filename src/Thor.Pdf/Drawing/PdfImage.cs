@@ -110,10 +110,10 @@ public sealed class PdfImage
 
             mask.SetRawData(_alpha);
             mask.Dictionary["Filter"] = new PdfName("FlateDecode");
-            image.Dictionary["SMask"] = document.Add(mask);
+            image.Dictionary["SMask"] = document.AddObject(mask);
         }
 
-        return document.Add(image);
+        return document.AddObject(image);
     }
 
     private static byte[] Deflate(ReadOnlySpan<byte> data)

@@ -256,7 +256,7 @@ public sealed class RedactionTests
         created.AddBlankPage(595, 842);
         created.Form.AddTextField(0, "ssn", new PdfRectangle(100, 700, 300, 720), "SECRET");
         created.Form.AddTextField(0, "name", new PdfRectangle(100, 600, 300, 620), "Dupont");
-        var note = created.Add(new PdfDictionary
+        var note = created.AddObject(new PdfDictionary
         {
             ["Type"] = new PdfName("Annot"),
             ["Subtype"] = new PdfName("Text"),
@@ -321,14 +321,14 @@ public sealed class RedactionTests
     {
         using var created = PdfDocument.Create();
         created.AddBlankPage(595, 842);
-        var note = created.Add(new PdfDictionary
+        var note = created.AddObject(new PdfDictionary
         {
             ["Type"] = new PdfName("Annot"),
             ["Subtype"] = new PdfName("Text"),
             ["Rect"] = new PdfArray([new PdfNumber(150), new PdfNumber(705), new PdfNumber(170), new PdfNumber(725)]),
             ["Contents"] = new PdfString("SECRET"),
         });
-        var popup = created.Add(new PdfDictionary
+        var popup = created.AddObject(new PdfDictionary
         {
             ["Type"] = new PdfName("Annot"),
             ["Subtype"] = new PdfName("Popup"),

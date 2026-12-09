@@ -89,7 +89,7 @@ internal sealed class FormFont : PdfDrawingFont
         }
 
         // A font written in the resources themselves becomes an object of its own, once.
-        _reference ??= _entry as PdfReference ?? document.Add(_entry);
+        _reference ??= _entry as PdfReference ?? document.AddObject(_entry);
         return (codes.ToString(), _reference);
     }
 

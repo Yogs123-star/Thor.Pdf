@@ -23,7 +23,7 @@ public sealed partial class PdfForm
     /// (<c>/Helv</c>) and ZapfDingbats (<c>/ZaDb</c>) in its resources. Everything is checked before anything changes. In a
     /// form that also has XFA, readers that use the XFA form do not show the new field.
     /// </summary>
-    /// <param name="page">The page's place, from 0.</param>
+    /// <param name="pageIndex">The page's place, from 0.</param>
     /// <param name="name">The field's name, without dots, that no field of the form has.</param>
     /// <param name="rectangle">Where the field is on the page, in default user space.</param>
     /// <param name="value">The value; null for none.</param>
@@ -32,12 +32,12 @@ public sealed partial class PdfForm
     /// <param name="font">The font the appearance is drawn with, for characters Helvetica cannot show; see <see cref="PdfFormField.SetValue"/>.</param>
     /// <returns>The new field, to fill with another font through <see cref="PdfFormField.SetValue"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="page"/> is out of range, or <paramref name="maxLength"/> is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="pageIndex"/> is out of range, or <paramref name="maxLength"/> is negative.</exception>
     /// <exception cref="ArgumentException">
     /// The name is empty, has a dot or is taken; the rectangle is empty or not finite; or the value is too long, or has a
     /// character neither Helvetica nor <paramref name="font"/> shows.
     /// </exception>
-    public PdfFormField AddTextField(int page, string name, PdfRectangle rectangle, string? value = null, bool multiline = false, int? maxLength = null, PdfDrawingFont? font = null)
+    public PdfFormField AddTextField(int pageIndex, string name, PdfRectangle rectangle, string? value = null, bool multiline = false, int? maxLength = null, PdfDrawingFont? font = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(maxLength ?? 0, nameof(maxLength));
         var field = Field("Tx", multiline ? MultilineFlag : 0, TextAppearance);
@@ -46,22 +46,22 @@ public sealed partial class PdfForm
             field["MaxLen"] = new PdfNumber(max);
         }
 
-        return Create(page, name, field, [rectangle], created => Fill(created, value, font));
+        return Create(pageIndex, name, field, [rectangle], created => Fill(created, value, font));
     }
 
     /// <summary>Adds a check box to a page, its on state <c>Yes</c>; see <see cref="AddTextField"/>.</summary>
-    /// <param name="page">The page's place, from 0.</param>
+    /// <param name="pageIndex">The page's place, from 0.</param>
     /// <param name="name">The field's name, without dots, that no field of the form has.</param>
     /// <param name="rectangle">Where the box is on the page.</param>
     /// <param name="isChecked">Whether it is checked.</param>
     /// <returns>The new field.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="page"/> is out of range.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="pageIndex"/> is out of range.</exception>
     /// <exception cref="ArgumentException">The name is empty, has a dot or is taken; or the rectangle is empty or not finite.</exception>
-    public PdfFormField AddCheckBox(int page, string name, PdfRectangle rectangle, bool isChecked = false)
+    public PdfFormField AddCheckBox(int pageIndex, string name, PdfRectangle rectangle, bool isChecked = false)
     {
         var field = Field("Btn", 0, "/ZaDb 0 Tf 0 g");
-        return Create(page, name, field, [rectangle], created =>
+        return Create(pageIndex, name, field, [rectangle], created =>
         {
             SetButtonAppearance(created.Widgets[0], "Yes", round: false, "4");
             created.SetChecked(isChecked);
@@ -71,19 +71,19 @@ public sealed partial class PdfForm
     /// <summary>
     /// Adds a group of radio buttons to a page, one widget for each button, at most one on; see <see cref="AddTextField"/>.
     /// </summary>
-    /// <param name="page">The page's place, from 0.</param>
+    /// <param name="pageIndex">The page's place, from 0.</param>
     /// <param name="name">The field's name, without dots, that no field of the form has.</param>
     /// <param name="buttons">Each button's value (its on state, neither empty nor <c>Off</c>, one per button) and place.</param>
     /// <param name="selected">The value of the button that is on; null for none.</param>
     /// <returns>The new field.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> or <paramref name="buttons"/> is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="page"/> is out of range.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="pageIndex"/> is out of range.</exception>
     /// <exception cref="ArgumentException">
     /// The name is empty, has a dot or is taken; there is no button, a value is empty, <c>Off</c>, given twice or has a
     /// character above U+00FF (a name holds bytes); a
     /// rectangle is empty or not finite; or <paramref name="selected"/> is not a button's value.
     /// </exception>
-    public PdfFormField AddRadioGroup(int page, string name, IReadOnlyList<(string Value, PdfRectangle Rectangle)> buttons, string? selected = null)
+    public PdfFormField AddRadioGroup(int pageIndex, string name, IReadOnlyList<(string Value, PdfRectangle Rectangle)> buttons, string? selected = null)
     {
         ArgumentNullException.ThrowIfNull(buttons);
         var values = buttons.Select(button => button.Value).ToList();
@@ -93,7 +93,7 @@ public sealed partial class PdfForm
         }
 
         var field = Field("Btn", RadioFlag | NoToggleToOffFlag, "/ZaDb 0 Tf 0 g");
-        return Create(page, name, field, [.. buttons.Select(button => button.Rectangle)], created =>
+        return Create(pageIndex, name, field, [.. buttons.Select(button => button.Rectangle)], created =>
         {
             for (var i = 0; i < values.Count; i++)
             {
@@ -105,7 +105,7 @@ public sealed partial class PdfForm
     }
 
     /// <summary>Adds a combo box (a drop-down list) to a page; see <see cref="AddTextField"/>.</summary>
-    /// <param name="page">The page's place, from 0.</param>
+    /// <param name="pageIndex">The page's place, from 0.</param>
     /// <param name="name">The field's name, without dots, that no field of the form has.</param>
     /// <param name="rectangle">Where the field is on the page.</param>
     /// <param name="options">The options, at least one, each its own export value.</param>
@@ -114,17 +114,17 @@ public sealed partial class PdfForm
     /// <param name="font">The font the appearance is drawn with; see <see cref="AddTextField"/>.</param>
     /// <returns>The new field.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> or <paramref name="options"/> is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="page"/> is out of range.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="pageIndex"/> is out of range.</exception>
     /// <exception cref="ArgumentException">
     /// The name is empty, has a dot or is taken; there is no option, or one is null or given twice; the rectangle is empty
     /// or not finite; or the value is not an option, or an option or the value has a character Helvetica cannot show and
     /// no <paramref name="font"/> shows it.
     /// </exception>
-    public PdfFormField AddComboBox(int page, string name, PdfRectangle rectangle, IReadOnlyList<string> options, string? value = null, bool editable = false, PdfDrawingFont? font = null) =>
-        Create(page, name, Choice(options, ComboFlag | (editable ? EditFlag : 0)), [rectangle], created => Fill(created, value, font));
+    public PdfFormField AddComboBox(int pageIndex, string name, PdfRectangle rectangle, IReadOnlyList<string> options, string? value = null, bool editable = false, PdfDrawingFont? font = null) =>
+        Create(pageIndex, name, Choice(options, ComboFlag | (editable ? EditFlag : 0)), [rectangle], created => Fill(created, value, font));
 
     /// <summary>Adds a list box to a page, its options listed from the top; see <see cref="AddComboBox"/>.</summary>
-    /// <param name="page">The page's place, from 0.</param>
+    /// <param name="pageIndex">The page's place, from 0.</param>
     /// <param name="name">The field's name, without dots, that no field of the form has.</param>
     /// <param name="rectangle">Where the field is on the page.</param>
     /// <param name="options">The options, at least one, each its own export value.</param>
@@ -132,10 +132,10 @@ public sealed partial class PdfForm
     /// <param name="font">The font the appearance is drawn with; see <see cref="AddTextField"/>.</param>
     /// <returns>The new field.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> or <paramref name="options"/> is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="page"/> is out of range.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="pageIndex"/> is out of range.</exception>
     /// <exception cref="ArgumentException">See <see cref="AddComboBox"/>.</exception>
-    public PdfFormField AddListBox(int page, string name, PdfRectangle rectangle, IReadOnlyList<string> options, string? value = null, PdfDrawingFont? font = null) =>
-        Create(page, name, Choice(options, 0), [rectangle], created => Fill(created, value, font));
+    public PdfFormField AddListBox(int pageIndex, string name, PdfRectangle rectangle, IReadOnlyList<string> options, string? value = null, PdfDrawingFont? font = null) =>
+        Create(pageIndex, name, Choice(options, 0), [rectangle], created => Fill(created, value, font));
 
     private static PdfDictionary Field(string type, int flags, string appearance)
     {
@@ -185,7 +185,7 @@ public sealed partial class PdfForm
     /// Makes the widgets of <paramref name="field"/>, lets <paramref name="fill"/> set its value and appearances, then
     /// adds it to the form and its widgets to the page: nothing is reachable from the document until all has worked.
     /// </summary>
-    private PdfFormField Create(int page, string name, PdfDictionary field, IReadOnlyList<PdfRectangle> rectangles, Action<PdfFormField> fill, bool merged = true, bool invisible = false)
+    private PdfFormField Create(int pageIndex, string name, PdfDictionary field, IReadOnlyList<PdfRectangle> rectangles, Action<PdfFormField> fill, bool merged = true, bool invisible = false)
     {
         ArgumentNullException.ThrowIfNull(name);
         if (name.Length == 0 || name.Contains('.', StringComparison.Ordinal))
@@ -194,7 +194,7 @@ public sealed partial class PdfForm
         }
 
         var pageNumbers = _document.PageObjectNumbers();
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)page, (uint)pageNumbers.Length, nameof(page));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)pageIndex, (uint)pageNumbers.Length, nameof(pageIndex));
         rectangles = [.. rectangles.Select(r => new PdfRectangle(Math.Min(r.Left, r.Right), Math.Min(r.Bottom, r.Top), Math.Max(r.Left, r.Right), Math.Max(r.Bottom, r.Top)))];
         if (!invisible && rectangles.Any(r => !(double.IsFinite(r.Left) && double.IsFinite(r.Bottom) && r.Width is > 0 and < 14400 && r.Height is > 0 and < 14400)))
         {
@@ -206,10 +206,10 @@ public sealed partial class PdfForm
             throw new ArgumentException($"The form already has a field named {name}.", nameof(name));
         }
 
-        var pageReference = new PdfReference(pageNumbers[page], 0);
+        var pageReference = new PdfReference(pageNumbers[pageIndex], 0);
         var acroForm = AcroForm ?? new PdfDictionary { ["DA"] = new PdfString(TextAppearance) };
         field["T"] = new PdfString(name);
-        var fieldReference = _document.Add(field);
+        var fieldReference = _document.AddObject(field);
         List<PdfReference> widgets;
         if (merged)
         {
@@ -229,7 +229,7 @@ public sealed partial class PdfForm
             {
                 var widget = new PdfDictionary { ["Parent"] = fieldReference };
                 AddWidgetEntries(widget, pageReference, rectangle);
-                return _document.Add(widget);
+                return _document.AddObject(widget);
             })];
             field["Kids"] = new PdfArray(widgets);
         }
@@ -238,7 +238,7 @@ public sealed partial class PdfForm
         fill(created); // Throws on a bad value, while the field is still unreachable.
 
         // Everything that reads (and may throw) before the first change to an object the document reaches.
-        var pageDictionary = Page(pageNumbers[page]);
+        var pageDictionary = Page(pageNumbers[pageIndex]);
         var annots = _document.Resolve(pageDictionary["Annots"]) as PdfArray;
         _ = _document.Resolve(acroForm["DR"]) is PdfDictionary dr ? _document.Resolve(dr["Font"]) : null;
         _ = _document.Resolve(acroForm["Fields"]);
@@ -274,7 +274,7 @@ public sealed partial class PdfForm
     {
         if (AcroForm is null)
         {
-            _document.Catalog["AcroForm"] = _document.Add(acroForm);
+            _document.Catalog["AcroForm"] = _document.AddObject(acroForm);
         }
 
         if (_document.Resolve(acroForm["Fields"]) is not PdfArray)
@@ -294,12 +294,12 @@ public sealed partial class PdfForm
 
         if (!fonts.ContainsKey("Helv"))
         {
-            fonts["Helv"] = _document.Add(StandardFont("Helvetica", winAnsi: true));
+            fonts["Helv"] = _document.AddObject(StandardFont("Helvetica", winAnsi: true));
         }
 
         if (!fonts.ContainsKey("ZaDb"))
         {
-            fonts["ZaDb"] = _document.Add(StandardFont("ZapfDingbats", winAnsi: false));
+            fonts["ZaDb"] = _document.AddObject(StandardFont("ZapfDingbats", winAnsi: false));
         }
     }
 

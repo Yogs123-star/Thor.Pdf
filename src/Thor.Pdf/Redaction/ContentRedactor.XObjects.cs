@@ -91,7 +91,7 @@ internal sealed partial class ContentRedactor
             }
 
             copy.SetData(data, document.CompressionLevel);
-            DrawReplacement(name, document.Add(copy));
+            DrawReplacement(name, document.AddObject(copy));
         }
         finally
         {

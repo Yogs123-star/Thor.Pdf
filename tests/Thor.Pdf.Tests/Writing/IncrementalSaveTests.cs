@@ -200,7 +200,7 @@ public sealed class IncrementalSaveTests
         using var document = PdfDocument.Open(original);
         var stream = new PdfStream();
         stream.SetData("données ajoutées"u8.ToArray());
-        document.Catalog["Payload"] = document.Add(stream);
+        document.Catalog["Payload"] = document.AddObject(stream);
         var saved = Save(document, Incremental);
         Appended(original, saved);
 
@@ -323,7 +323,7 @@ public sealed class IncrementalSaveTests
     {
         using var document = TestDocuments.Open(TestDocuments.TextAt(72, 700, "x"));
         using var output = new MemoryStream();
-        Assert.Throws<ArgumentException>(() => document.Save(output, new PdfSaveOptions { Incremental = true, UseObjectStreams = true }));
+        Assert.Throws<ArgumentException>(() => document.Save(output, new PdfSaveOptions { Incremental = true, ObjectStreams = PdfObjectStreams.Always }));
         Assert.Equal(0, output.Length);
     }
 

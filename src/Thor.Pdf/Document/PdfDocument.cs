@@ -121,7 +121,7 @@ public sealed partial class PdfDocument : IDisposable
         {
             if (!_embeddedFonts.TryGetValue(font, out var objects))
             {
-                objects = new(font, Add(new Model.PdfDictionary()));
+                objects = new(font, AddObject(new Model.PdfDictionary()));
                 _embeddedFonts[font] = objects;
             }
 
@@ -372,7 +372,7 @@ public sealed partial class PdfDocument : IDisposable
     /// <param name="value">The object.</param>
     /// <returns>The reference to put where the object is used.</returns>
     /// <exception cref="ObjectDisposedException">The document was disposed.</exception>
-    public Model.PdfReference Add(Model.PdfObject value)
+    public Model.PdfReference AddObject(Model.PdfObject value)
     {
         ArgumentNullException.ThrowIfNull(value);
         return Edits.Add(value);
@@ -460,7 +460,7 @@ public sealed partial class PdfDocument : IDisposable
             stream.Dictionary["Type"] = new Model.PdfName("Metadata");
             stream.Dictionary["Subtype"] = new Model.PdfName("XML");
             stream.SetData(packet, compress: false);
-            Catalog["Metadata"] = Add(stream);
+            Catalog["Metadata"] = AddObject(stream);
         }
     }
 
@@ -705,7 +705,7 @@ public sealed partial class PdfDocument : IDisposable
     /// Writes the document as a whole new file: the objects reached from its catalog and its document information,
     /// edits included, numbered again, with a classic cross-reference table, or in object streams with a
     /// cross-reference stream when <paramref name="options"/> asks for it, or by default when the opened file had
-    /// object streams (<see cref="PdfSaveOptions.UseObjectStreams"/>). Earlier versions of an updated file,
+    /// object streams (<see cref="PdfSaveOptions.ObjectStreams"/>). Earlier versions of an updated file,
     /// objects nothing points to, and the damage of a repaired file are left out; an object that cannot be read is
     /// written as null. An encrypted document stays encrypted, with the same passwords and permissions, unless
     /// <see cref="PdfSaveOptions.Encryption"/> or <see cref="PdfSaveOptions.RemoveEncryption"/> says otherwise. The second part
@@ -842,7 +842,7 @@ public sealed partial class PdfDocument : IDisposable
         lock (_editsSync)
         {
             var encryption = EncryptionToWrite(options);
-            var objectStreams = !options.Incremental && (options.UseObjectStreams ?? Reader.HasObjectStreams);
+            var objectStreams = !options.Incremental && (options.ObjectStreams == PdfObjectStreams.Always || (options.ObjectStreams == PdfObjectStreams.AsOpened && Reader.HasObjectStreams));
             FlushEmbeddedFonts(number: null);
             if (options.Incremental)
             {
@@ -912,7 +912,7 @@ public sealed partial class PdfDocument : IDisposable
 
     private void WriteIncremental(Stream stream, PdfSaveOptions options)
     {
-        if (options.UseObjectStreams == true)
+        if (options.ObjectStreams == PdfObjectStreams.Always)
         {
             throw new ArgumentException("An incremental update cannot also put objects in object streams.", nameof(options));
         }

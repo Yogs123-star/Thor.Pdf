@@ -54,7 +54,7 @@ public sealed class SaveRoundTripTests
         var style = packed ? XrefStyle.StreamWithObjectStreams : XrefStyle.Classic;
         var data = TestDocuments.Create([TestDocuments.TextAt(72, 700, "Bonjour"), TestDocuments.TextAt(72, 700, "Monde")], style: style, compress: true);
         using var original = PdfDocument.Open(data);
-        var saved = Save(original, new PdfSaveOptions { UseObjectStreams = packed ? false : null });
+        var saved = Save(original, new PdfSaveOptions { ObjectStreams = packed ? PdfObjectStreams.Never : PdfObjectStreams.AsOpened });
         using var reread = PdfDocument.Open(saved);
         AssertSameDocument(original, reread);
         Assert.Equal("Bonjour\fMonde", reread.ExtractText());
