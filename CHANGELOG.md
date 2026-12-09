@@ -2,10 +2,16 @@
 
 All notable changes to Thor.Pdf. The API can still change between preview versions; breaking changes are marked.
 
-## 0.1.0-preview.2 (unreleased)
+## 0.1.0-preview.2 (December 2026)
 
 ### HTML to PDF
 
+- **Vertical writing**: `writing-mode` (`vertical-rl`, `vertical-lr`, `sideways-rl`, `sideways-lr`, `tb-rl`) and
+  `text-orientation`, in HTML and in SVG text. CJK, kana, Hangul and full-width characters stand upright, drawn with
+  the font's vertical metrics; the rest is turned on its side. A vertical box is not yet broken across pages.
+- **SVG filters drawn exactly** when their primitives chain into what PDF can paint: `feColorMatrix`,
+  `feComponentTransfer`, `feFlood` composited `in` or `atop` the drawing, `feOffset`, and `feBlend` with the
+  `BackgroundImage` as a PDF blend mode, in linearRGB or sRGB.
 - **SVG drawings**, in the page or read as images: shapes, paths, groups, `use` and `symbol`, transforms, `viewBox`,
   fill and stroke, drawn as vector paths.
 - SVG gradients drawn as native PDF shadings, for fills and strokes, with `spreadMethod` and `stop-opacity`.
