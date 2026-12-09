@@ -106,10 +106,12 @@ handles:
   windows-1252 input.
 - **CSS**: `<style>`, `<link rel="stylesheet">`, `@import` and `style` attributes; type, class, id, descendant and
   child selectors; the box model (margins, padding, borders, backgrounds), fonts, colours, `text-align`,
-  `line-height`, `text-decoration`, page breaks; `@page` size and margins.
+  `line-height`, `text-decoration`, `white-space` (a word too wide for its line breaks at its no-break spaces, then
+  between characters), page breaks; `@page` size and margins.
 - **Tables**: `colspan`, `rowspan`, `border-collapse`, `border-spacing`, `vertical-align`, and the old presentation
   attributes (`bgcolor`, `cellpadding`, `align`…); a row is not cut between two pages when it fits on one, in tables
-  nested in cells too, the header rows repeat on each page, and a heading just before a table stays with its first rows.
+  nested in cells too, the header (`thead`) and footer (`tfoot`) rows repeat on each page, an auto-width table too wide
+  for its content shrinks to the page, and a heading just before a table stays with its first rows.
 - **Lists, images, links, bookmarks**: numbered and bulleted lists; JPEG and PNG images, from files or base64
   `data:` URLs; internal and external links; a bookmark outline built from the headings.
 - **SVG**: drawings written in the page or read as images (`.svg` files, `data:` URLs), drawn as vector paths: shapes
@@ -277,7 +279,8 @@ every page, even when the page tree declares a wrong count: size anything by the
 
 ## Known limits of writing
 
-- Drawing: Device colour spaces only (no ICC, patterns or shadings, blend modes or soft masks); no text shaping
+- Drawing: the canvas API has Device colour spaces only (no ICC, patterns or shadings, blend modes or soft masks; the
+  HTML converter uses shadings and soft masks for SVG only); no text shaping
   (GSUB/GPOS), so Arabic, Indic scripts and OpenType ligatures are not laid out; no kerning; CFF fonts with CIDs are
   refused; no automatic pagination in `DrawParagraph` and `DrawTable`.
 - Images: JPEG and PNG; PNG gamma, ICC profiles and EXIF orientation are ignored.
@@ -288,7 +291,7 @@ every page, even when the page tree declares a wrong count: size anything by the
 - Redaction: the structure tree, bookmarks, metadata and embedded font programs are left untouched, so a font subset
   can still hold the glyphs of removed text; JPEG and inline images under an area are removed whole.
 - PDF/A: PDF/A-2b only (not 2u, 2a, 1 or 3); an existing PDF is not converted, and the conformance of an opened file
-  is not read.
+  is not read; CMYK colours and images are refused, as the output intent is sRGB.
 - HTML: no floats, positioning, `min-`/`max-` sizes, pseudo-classes, attribute selectors, `var()` or WebP images;
   colours with alpha are painted opaque. SVG: no embedded images, markers, patterns or style sheets; a blur is a
   few copies, not a true Gaussian (PDF cannot blur), and other filter primitives (`feColorMatrix`, `feTurbulence`...)
