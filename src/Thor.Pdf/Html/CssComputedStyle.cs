@@ -53,6 +53,23 @@ internal sealed class CssComputedStyle
     /// <summary>The lines this element draws on its text; they also apply to the text of its inline descendants.</summary>
     public CssTextDecoration TextDecoration => Get<CssTextDecoration>(CssProperty.TextDecorationLine);
 
+    /// <summary>
+    /// The writing mode: <c>horizontal-tb</c>, <c>vertical-rl</c>, <c>vertical-lr</c>, <c>sideways-rl</c> or
+    /// <c>sideways-lr</c>, the SVG 1.1 aliases read as CSS Writing Modes 3, 10.1, says.
+    /// </summary>
+    public string WritingMode => Get<string>(CssProperty.WritingMode) switch
+    {
+        "tb" or "tb-rl" => "vertical-rl",
+        "lr" or "lr-tb" or "rl" or "rl-tb" => "horizontal-tb",
+        var mode => mode,
+    };
+
+    /// <summary>Whether lines run down the page: any writing mode but <c>horizontal-tb</c>.</summary>
+    public bool IsVertical => WritingMode != "horizontal-tb";
+
+    /// <summary>How characters stand in vertical lines: <c>mixed</c>, <c>upright</c> or <c>sideways</c>.</summary>
+    public string TextOrientation => Get<string>(CssProperty.TextOrientation) is "sideways-right" ? "sideways" : Get<string>(CssProperty.TextOrientation);
+
     /// <summary>How white space and line breaks are handled: <c>normal</c>, <c>pre</c>, <c>nowrap</c>…</summary>
     public string WhiteSpace => Get<string>(CssProperty.WhiteSpace);
 

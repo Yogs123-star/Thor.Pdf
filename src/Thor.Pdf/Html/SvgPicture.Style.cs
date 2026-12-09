@@ -62,6 +62,10 @@ internal sealed record SvgStyle(
                 "font-weight" when Weight(value) is { } weight => style with { FontWeight = weight },
                 "font-style" when value is "normal" or "italic" or "oblique" => style with { FontStyle = value },
                 "text-anchor" when value is "start" or "middle" or "end" => style with { TextAnchor = value },
+                "writing-mode" when value is "horizontal-tb" or "lr" or "lr-tb" or "rl" or "rl-tb" => style with { Vertical = false },
+                "writing-mode" when value is "vertical-rl" or "vertical-lr" or "tb" or "tb-rl" or "sideways-rl" =>
+                    style with { Vertical = true, Sideways = value == "sideways-rl" },
+                "text-orientation" when value is "mixed" or "upright" or "sideways" or "sideways-right" => style with { TextOrientation = value == "sideways-right" ? "sideways" : value },
                 _ => style,
             };
         }
@@ -74,6 +78,15 @@ internal sealed record SvgStyle(
 
         return style;
     }
+
+    /// <summary>Whether text runs down (a vertical <c>writing-mode</c>), its lines' glyphs turned a quarter clockwise.</summary>
+    public bool Vertical { get; init; }
+
+    /// <summary>Whether every glyph of vertical text is turned (<c>sideways-rl</c>), whatever its text orientation.</summary>
+    public bool Sideways { get; init; }
+
+    /// <summary>How the glyphs of vertical text stand: <c>mixed</c>, <c>upright</c> or <c>sideways</c>.</summary>
+    public string TextOrientation { get; init; } = "mixed";
 
     /// <summary>The space added after each glyph, in user units: <c>normal</c> is none; inherited as computed.</summary>
     public double LetterSpacing { get; init; }
@@ -165,7 +178,7 @@ internal sealed partial class SvgPicture
         "fill", "fill-opacity", "fill-rule", "stroke", "stroke-opacity", "stroke-width", "stroke-linecap", "stroke-linejoin",
         "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "color", "visibility", "display", "opacity", "stop-color",
         "stop-opacity", "font-family", "font-size", "font-weight", "font-style", "text-anchor", "letter-spacing", "clip-path", "clip-rule", "mask",
-        "filter", "flood-color", "flood-opacity",
+        "filter", "flood-color", "flood-opacity", "writing-mode", "text-orientation", "color-interpolation-filters",
     ];
 
     /// <summary>

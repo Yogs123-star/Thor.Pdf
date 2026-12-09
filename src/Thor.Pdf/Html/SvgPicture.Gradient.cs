@@ -111,6 +111,11 @@ internal sealed partial class SvgPicture
         }
 
         var list = Stops(stops, style);
+        if (_tint is not null)
+        {
+            // A filter's colour steps map each stop.
+            list = [.. list.Select(stop => Tint(stop.Rgb, stop.Alpha) is var (rgb, alpha) ? (stop.Offset, rgb, alpha) : stop)];
+        }
         PdfDictionary Shading(string colorSpace, PdfDictionary function)
         {
             var shading = new PdfDictionary

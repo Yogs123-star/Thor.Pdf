@@ -18,6 +18,8 @@ namespace Thor.Pdf.Drawing;
 internal sealed class EmbeddedFontObjects(PdfEmbeddedFont font, PdfReference reference)
 {
     private readonly SortedDictionary<int, string> _used = [];
+    private readonly SortedSet<int> _upright = [];
+    private PdfReference? _vertical;
     private PdfReference[]? _parts;
     private PdfReference? _cidToGid;
     private bool _changed;
@@ -25,8 +27,14 @@ internal sealed class EmbeddedFontObjects(PdfEmbeddedFont font, PdfReference ref
     /// <summary>The Type 0 font dictionary, which the pages' resources name.</summary>
     public PdfReference Reference { get; } = reference;
 
-    /// <summary>Notes the glyphs of <paramref name="text"/>, which the font shows, each with the first character drawn with it.</summary>
-    public void Use(string text)
+    /// <summary>The Identity-V Type 0 font, sharing the CIDFont, added on first use.</summary>
+    public PdfReference VerticalReference(Document.PdfDocument document) => _vertical ??= document.Add(PdfNull.Instance);
+
+    /// <summary>
+    /// Notes the glyphs of <paramref name="text"/>, which the font shows, each with the first character drawn with it;
+    /// also as drawn upright when <paramref name="vertical"/>.
+    /// </summary>
+    public void Use(string text, bool vertical = false)
     {
         for (var i = 0; i < text.Length;)
         {
@@ -37,6 +45,8 @@ internal sealed class EmbeddedFontObjects(PdfEmbeddedFont font, PdfReference ref
                 _used.Add(glyph, text.Substring(i, length));
                 _changed = true;
             }
+
+            _changed |= vertical && _upright.Add(glyph);
 
             i += length;
         }
@@ -85,6 +95,12 @@ internal sealed class EmbeddedFontObjects(PdfEmbeddedFont font, PdfReference ref
             ["FontDescriptor"] = descriptor,
             ["W"] = Widths(),
         };
+        if (_upright.Count > 0)
+        {
+            // Read only through the Identity-V font: each upright glyph's advance and vertical origin (9.7.4.3).
+            cidFont["DW2"] = new PdfArray([Number(font.VerticalOrigin(0)), new PdfNumber(-1000)]);
+            cidFont["W2"] = VerticalMetrics();
+        }
         if (kept is not null)
         {
             var map = new PdfStream();
@@ -111,12 +127,25 @@ internal sealed class EmbeddedFontObjects(PdfEmbeddedFont font, PdfReference ref
             ["DescendantFonts"] = new PdfArray([descendant]),
             ["ToUnicode"] = toUnicode,
         });
+        if (_vertical is not null)
+        {
+            document.SetObject(_vertical, new PdfDictionary
+            {
+                ["Type"] = new PdfName("Font"),
+                ["Subtype"] = new PdfName("Type0"),
+                ["BaseFont"] = new PdfName(name),
+                ["Encoding"] = new PdfName("Identity-V"),
+                ["DescendantFonts"] = new PdfArray([descendant]),
+                ["ToUnicode"] = toUnicode,
+            });
+        }
+
         _changed = false; // Only now: a write that failed is tried again by the next save.
     }
 
     /// <summary>Whether object <paramref name="number"/> is one of these objects.</summary>
     public bool Owns(int number) =>
-        Reference.Number == number || _cidToGid?.Number == number || (_parts?.Any(part => part.Number == number) ?? false);
+        Reference.Number == number || _vertical?.Number == number || _cidToGid?.Number == number || (_parts?.Any(part => part.Number == number) ?? false);
 
     /// <summary>Six capital letters naming a subset, drawn from the font and the glyphs it holds.</summary>
     private string Tag(IEnumerable<int> glyphs)
@@ -171,6 +200,19 @@ internal sealed class EmbeddedFontObjects(PdfEmbeddedFont font, PdfReference ref
         }
 
         return widths;
+    }
+
+    /// <summary>The vertical metrics of the glyphs drawn upright: <c>c [-advance originX originY]</c> each.</summary>
+    private PdfArray VerticalMetrics()
+    {
+        var metrics = new PdfArray();
+        foreach (var glyph in _upright)
+        {
+            metrics.Add(new PdfNumber(glyph));
+            metrics.Add(new PdfArray([Number(-font.Height(glyph)), Number(font.Width(glyph) / 2), Number(font.VerticalOrigin(glyph))]));
+        }
+
+        return metrics;
     }
 
     private string ToUnicode()

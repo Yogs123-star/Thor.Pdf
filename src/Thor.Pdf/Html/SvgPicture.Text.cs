@@ -15,10 +15,13 @@ namespace Thor.Pdf.Html;
 /// A <c>textPath</c> sets each glyph on its path, from <c>startOffset</c>, turned along it. A bold or italic the font
 /// lacks is imitated, as for the page's text. The glyphs are filled and stroked as shapes are, a gradient fill through
 /// a clip to the glyphs (render mode 7).
+/// Vertical text (a vertical <c>writing-mode</c>) is laid out down a frame turned a quarter clockwise, its x and y
+/// lists read across: its glyphs turned on the central baseline, those that stand upright (as
+/// <c>text-orientation</c> and the characters say) drawn with the font's vertical form, advancing by its <c>vmtx</c>.
 /// </summary>
 /// <remarks>
-/// shortcut: the path attribute and side of a textPath, baselines other than the alphabetic one,
-/// vertical and right-to-left text are left out; a synthetic bold is the glyphs drawn twice, a little apart; upgrade
+/// shortcut: the path attribute and side of a textPath, a textPath in vertical text, baselines other than the
+/// alphabetic and central ones, and right-to-left text are left out; a synthetic bold is the glyphs drawn twice, a little apart; upgrade
 /// when real drawings need them.
 /// </remarks>
 internal sealed partial class SvgPicture
@@ -116,6 +119,13 @@ internal sealed partial class SvgPicture
         var (left, top, right, bottom) = (double.MaxValue, double.MaxValue, double.MinValue, double.MinValue);
         foreach (var run in runs)
         {
+            if (run.Font is PdfVerticalFont)
+            {
+                // Upright: an em across, centred on its line, and as long as it advances down.
+                (left, top, right, bottom) = (Math.Min(left, run.X - (run.Size / 2)), Math.Min(top, run.Y), Math.Max(right, run.X + (run.Size / 2)), Math.Max(bottom, run.Y + run.Width));
+                continue;
+            }
+
             var (cos, sin) = (Math.Cos(run.Angle), Math.Sin(run.Angle));
             var (ascent, descent) = (-run.Font.Ascent * run.Size / 1000, -run.Font.Descent * run.Size / 1000);
             foreach (var (u, v) in (ReadOnlySpan<(double, double)>)[(0, ascent), (run.Width, ascent), (0, descent), (run.Width, descent)])
@@ -130,14 +140,19 @@ internal sealed partial class SvgPicture
 
     private List<SvgRun> Lay(HtmlElement text, SvgStyle style, (double Width, double Height) viewport)
     {
-        var layout = new SvgTextLayout(this, viewport, style.TextAnchor);
+        var layout = new SvgTextLayout(this, viewport, style.TextAnchor, style.Vertical);
         if (_fonts is not null)
         {
             layout.Walk(text, style);
             layout.EndChunk();
         }
 
-        return layout.Runs;
+        // Vertical text was laid out along a frame turned a quarter clockwise, the frame's (u, v) being (y, -x): turned
+        // back, a turned glyph's baseline moved so that the middle of its ascent and descent lies on the line, an upright
+        // glyph's vertical origin on the line.
+        return !style.Vertical ? layout.Runs : [.. layout.Runs.Select(run => run.Font is PdfVerticalFont
+            ? run with { X = -run.Y, Y = run.X }
+            : run with { X = -(run.Y + ((run.Font.Ascent + run.Font.Descent) / 2000 * run.Size)), Y = run.X, Angle = run.Angle + (Math.PI / 2) })];
     }
 
     /// <summary>A list of lengths, in user units; empty when there is none or one of them is not a length.</summary>
@@ -257,7 +272,7 @@ internal sealed partial class SvgPicture
     }
 
     /// <summary>The text of a <c>text</c> element as it is walked: where the next glyph goes, and the chunk it ends.</summary>
-    private sealed class SvgTextLayout(SvgPicture picture, (double Width, double Height) viewport, string anchor)
+    private sealed class SvgTextLayout(SvgPicture picture, (double Width, double Height) viewport, string anchor, bool vertical)
     {
         // The position lists of the elements being walked, the innermost last.
         private readonly List<SvgPositions> _positions = [];
@@ -493,6 +508,11 @@ internal sealed partial class SvgPicture
 
         private void Move(SvgPlace at, SvgStyle style)
         {
+            if (vertical)
+            {
+                at = new SvgPlace(at.Y, -at.X, at.Dy, -at.Dx, at.Rotate); // Read in the turned frame.
+            }
+
             if (at.X is not null || at.Y is not null)
             {
                 // A new absolute position starts a new chunk, aligned as the element of its first character says.
@@ -515,7 +535,7 @@ internal sealed partial class SvgPicture
                 return;
             }
 
-            foreach (var (piece, font, synthetic) in HtmlFonts.Split(text, chain))
+            foreach (var (piece, font, synthetic) in HtmlFonts.Split(text, chain).SelectMany(piece => Upright(piece, style)))
             {
                 var spacing = style.LetterSpacing;
                 var width = font.MeasureText(piece, style.FontSize) + (spacing == 0 ? 0 : spacing * piece.EnumerateRunes().Count());
@@ -530,6 +550,36 @@ internal sealed partial class SvgPicture
                 }
 
                 _x += width;
+            }
+        }
+
+        /// <summary>A piece of vertical text cut where its characters change between upright, in the font's vertical form, and turned.</summary>
+        private IEnumerable<(string Text, PdfDrawingFont Font, TextSynthesis Synthetic)> Upright((string Text, PdfDrawingFont Font, TextSynthesis Synthetic) piece, SvgStyle style)
+        {
+            if (!vertical || style.Sideways || style.TextOrientation == "sideways" || piece.Font is not PdfEmbeddedFont font)
+            {
+                yield return piece;
+                yield break;
+            }
+
+            var cut = new StringBuilder();
+            bool? upright = null;
+            foreach (var rune in piece.Text.EnumerateRunes())
+            {
+                var stands = style.TextOrientation == "upright" ? rune.Value != ' ' : HtmlLayout.StandsUpright(rune.Value);
+                if (upright is { } current && current != stands)
+                {
+                    yield return (cut.ToString(), current ? font.Vertical : font, piece.Synthetic);
+                    cut.Clear();
+                }
+
+                upright = stands;
+                cut.Append(rune.ToString());
+            }
+
+            if (cut.Length > 0)
+            {
+                yield return (cut.ToString(), upright == true ? font.Vertical : font, piece.Synthetic);
             }
         }
     }

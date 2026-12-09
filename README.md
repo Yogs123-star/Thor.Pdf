@@ -116,6 +116,11 @@ handles:
   child selectors; the box model (margins, padding, borders, backgrounds), fonts, colours, `text-align`,
   `line-height`, `letter-spacing`, `text-decoration`, `white-space` (a word too wide for its line breaks at its no-break spaces, then
   between characters), page breaks; `@page` size and margins.
+- **Vertical writing**: `writing-mode` (`vertical-rl`, `vertical-lr`, `sideways-rl`, `sideways-lr`, and the SVG 1.1
+  `tb-rl`) and `text-orientation`: a vertical box is laid out on its own and drawn turned, its lines from right to left
+  (or left to right), as high as it is given or as its longest line, as wide as its lines. CJK, kana, Hangul and
+  full-width characters stand upright, drawn with the font's vertical form (an `Identity-V` font sharing the
+  horizontal one's glyphs, with `vhea`/`vmtx` advances as `/W2`), the rest turned on its side.
 - **Tables**: `colspan`, `rowspan`, `border-collapse`, `border-spacing`, `vertical-align`, and the old presentation
   attributes (`bgcolor`, `cellpadding`, `align`…); a row is not cut between two pages when it fits on one, in tables
   nested in cells too, the header (`thead`) and footer (`tfoot`) rows repeat on each page, an auto-width table too wide
@@ -128,8 +133,11 @@ handles:
   fills and strokes, with `spreadMethod` and `stop-opacity`; `text`, `tspan` and `textPath` (`x`, `y`, `dx`, `dy` and
   `rotate` lists placing each character, `textLength` and `lengthAdjust`, `text-anchor`, `letter-spacing`, font family,
   size, weight and style, a missing bold or italic imitated) in the same fonts as the page's text; `clipPath` and `mask` (with its
-  region) as clips and soft masks; shadows (`feDropShadow`, or a blurred `SourceAlpha` merged under the drawing) and
-  blurs, approached by a few faint copies.
+  region) as clips and soft masks; vertical text (`writing-mode`, `text-orientation`); shadows (`feDropShadow`, or a
+  blurred `SourceAlpha` merged under the drawing) and blurs, approached by a few faint copies; filters drawn exactly
+  when their primitives chain into what PDF can paint: `feColorMatrix` (all four types), `feComponentTransfer`, an
+  `feFlood` composited `in` or `atop` the drawing (a recolouring), `feOffset`, and `feBlend` with the
+  `BackgroundImage` as a PDF blend mode, in linearRGB or sRGB as `color-interpolation-filters` says.
 - **Fonts**: `@font-face` with TrueType, OpenType, WOFF and WOFF2 fonts, embedded as subsets; `FontDirectories` (for
   example `HtmlConversionOptions.SystemFontDirectories`) to draw with the fonts installed on the machine, collections
   (`.ttc`) included, instead of the 14 standard PDF fonts; bold and italic imitated when a family lacks them.
@@ -304,7 +312,8 @@ every page, even when the page tree declares a wrong count: size anything by the
 
 ## Known limits of writing
 
-- Drawing: the canvas API has Device colour spaces only (no ICC, tiling patterns or blend modes; gradients are linear
+- Drawing: the canvas API has Device colour spaces only (no ICC, tiling patterns or blend modes, which only SVG
+  filters use; gradients are linear
   and radial shadings painted over the clip, not fill colours, and soft masks are luminosity ones); no text shaping
   (GSUB/GPOS), so Arabic, Indic scripts and OpenType ligatures are not laid out; no kerning; CFF fonts with CIDs are
   refused; no automatic pagination in `DrawParagraph` and `DrawTable`.
@@ -318,10 +327,16 @@ every page, even when the page tree declares a wrong count: size anything by the
 - PDF/A: PDF/A-2b only (not 2u, 2a, 1 or 3); an existing PDF is not converted, and the conformance of an opened file
   is not read; CMYK colours and images are refused, as the output intent is sRGB.
 - HTML: no floats, positioning, `min-`/`max-` sizes, pseudo-classes, attribute selectors, `var()` or WebP images;
-  colours with alpha are painted opaque. SVG: no embedded images, markers, patterns or style sheets; a blur is a
-  few copies, not a true Gaussian (PDF cannot blur), and other filter primitives (`feColorMatrix`, `feTurbulence`...)
-  leave the drawing as it is; text has no vertical writing, and no `word-spacing`; inline drawings get no border or
-  background.
+  colours with alpha are painted opaque. Vertical writing: a vertical box is not broken across pages (a whole
+  vertical document is one page high), the links, anchors and headings inside it are lost, a horizontal box inside it
+  is laid out vertically, and no vertical glyph forms (`vert`) are applied, so upright punctuation such as 。 and 、
+  keeps its horizontal place in its cell and brackets are turned rather than swapped; fonts without `vmtx` advance one
+  em, and glyphs are centred rather than placed by `VORG`. SVG: no embedded images, markers, patterns or style sheets;
+  a blur is a few copies, not a true Gaussian (PDF cannot blur); filters with `feTurbulence`, `feMorphology`,
+  `feConvolveMatrix`, lighting, `feImage`, `feTile`, `feDisplacementMap`, a flood alone (which fills the filter
+  region), a blend with anything but the background, or `primitiveUnits="objectBoundingBox"` leave the drawing as it
+  is; colour steps map each colour, so where shapes of a filtered group overlap they blend before the filter rather than
+  after; vertical text on a `textPath` is not turned; no `word-spacing`; inline drawings get no border or background.
 
 ## Build and test
 

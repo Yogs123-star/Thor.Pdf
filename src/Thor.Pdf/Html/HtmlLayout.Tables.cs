@@ -561,7 +561,7 @@ internal sealed partial class HtmlLayout
         }
         else
         {
-            var inline = new InlineContent();
+            var inline = new InlineContent(_vertical);
             void Flush()
             {
                 if (inline.Runs.Count > 0 && inline.HasContent)
@@ -578,7 +578,7 @@ internal sealed partial class HtmlLayout
                     }
                 }
 
-                inline = new InlineContent();
+                inline = new InlineContent(_vertical);
             }
 
             void Block(HtmlElement child, CssComputedStyle childStyle, InlineContext context)

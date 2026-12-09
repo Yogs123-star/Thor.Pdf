@@ -64,7 +64,7 @@ internal readonly record struct SvgBox(double Left, double Top, double Right, do
 /// Lengths are CSS pixels, three quarters of a point.
 /// </summary>
 /// <remarks>
-/// shortcut: no images, markers or patterns, which are left out, and of the filters only a sharp feDropShadow, as
+/// shortcut: no images, markers or patterns, which are left out, and of the filters only shadows, blurs and the chains
 /// SvgPicture.Filter.cs says;
 /// style sheets do not reach inside the drawing; <c>opacity</c> multiplies the fill and stroke opacities of each shape
 /// rather than making a group; an <c>em</c> length is 16 pixels; upgrade when real documents need them.
@@ -243,12 +243,14 @@ internal sealed partial class SvgPicture : PdfPicture
         canvas.SaveState();
         if ((clip is null || Clip(canvas, clip, element, matrix, viewport, uses)) && (mask is null || Mask(canvas, mask, element, matrix, viewport, uses)))
         {
-            if (filter is not null)
+            if (filter is not null && Shadow(canvas, filter, element, matrix, style, viewport, uses) is { } effect)
             {
-                Shadow(canvas, filter, element, matrix, style, viewport, uses);
+                Effect(canvas, effect, element, matrix, style, viewport, uses);
             }
-
-            Content(canvas, element, matrix, style, viewport, uses);
+            else
+            {
+                Content(canvas, element, matrix, style, viewport, uses);
+            }
         }
 
         canvas.RestoreState();
@@ -426,6 +428,13 @@ internal sealed partial class SvgPicture : PdfPicture
         if (fill is null && stroke is null && fillGradient is null && strokeGradient is null)
         {
             return;
+        }
+
+        if (_tint is not null)
+        {
+            // A filter's colour steps map the colours and their opacities.
+            (fill, fillOpacity) = fill is { } f ? Tint(f, fillOpacity) : (fill, fillOpacity);
+            (stroke, strokeOpacity) = stroke is { } s ? Tint(s, strokeOpacity) : (stroke, strokeOpacity);
         }
 
         canvas.SaveState();
