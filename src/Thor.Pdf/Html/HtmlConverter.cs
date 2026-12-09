@@ -27,7 +27,8 @@ public sealed class HtmlConversionOptions
     public IReadOnlyList<string>? FontDirectories { get; init; }
 
     /// <summary>
-    /// The standard the document is written to. <see cref="PdfConformance.PdfA2b"/> draws with embedded fonts only,
+    /// The standard the document is written to. <see cref="PdfConformance.PdfA2b"/> and <see cref="PdfConformance.PdfA3b"/>
+    /// draw with embedded fonts only,
     /// which needs <see cref="FontDirectories"/> (or <c>@font-face</c> fonts) for the text, and leaves CMYK images out,
     /// showing their <c>alt</c> text.
     /// </summary>

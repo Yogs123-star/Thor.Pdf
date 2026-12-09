@@ -100,7 +100,7 @@ public sealed partial class PdfDocument : IDisposable
     /// <summary>The font dictionary of <paramref name="font"/> in this document, added on first use.</summary>
     internal Model.PdfReference FontObject(Drawing.PdfStandardFont font)
     {
-        if (Conformance == PdfConformance.PdfA2b)
+        if (Conformance != PdfConformance.None)
         {
             // The message is built only when it is thrown: this runs for every text drawn.
             RequireAllowed(true, $"{font.Name} is a standard font, which is not embedded; draw with a PdfEmbeddedFont", nameof(font));
@@ -441,7 +441,7 @@ public sealed partial class PdfDocument : IDisposable
             throw new ArgumentException("The XMP packet is not well-formed XML, or has a DTD.", nameof(packet));
         }
 
-        if (packet is null && Conformance == PdfConformance.PdfA2b)
+        if (packet is null && Conformance != PdfConformance.None)
         {
             throw new InvalidOperationException("A PDF/A document keeps its XMP packet, which holds its identification.");
         }

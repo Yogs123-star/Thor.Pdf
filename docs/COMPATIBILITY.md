@@ -3,12 +3,12 @@
 This page answers one question: which everyday PDF jobs Thor.Pdf can do, and which other tools do that it does not.
 It measures coverage, not speed; speed is in the [README](../README.md#performance).
 
-Of 73 jobs, Thor.Pdf does 42: 2 that no other tool here does, 40 that others do too. 29 are done by another tool and
+Of 73 jobs, Thor.Pdf does 45: 2 that no other tool here does, 43 that others do too. 26 are done by another tool and
 not by Thor.Pdf; they are the work list at the end. 2 are done by none of them.
 
 ## How it was measured
 
-- **Tools**: Thor.Pdf (main, 0.1.0-preview.3), iText 9.8.1 with pdfHTML 6.3.4 and pdfSweep 5.0.8, qpdf 12.4.2,
+- **Tools**: Thor.Pdf (main after 0.1.0-preview.3), iText 9.8.1 with pdfHTML 6.3.4 and pdfSweep 5.0.8, qpdf 12.4.2,
   PdfPig 0.1.16, PDFsharp 6.2.4 (the last MIT release), QuestPDF 2026.9.2 (community licence), and Chromium 1243
   driven by PuppeteerSharp for HTML. Each tool is used through its documented API, with the options a user would set
   (system fonts for HTML, the owner password where a tool requires it).
@@ -63,7 +63,7 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | Read permissions | ✅ | ✅ | ✅ | ➖ | ✅ |  |  | Thor.Pdf and others |
 | **PDF/A** | | | | | | | | |
 | Create a PDF/A-2b file | ✅ | ✅ |  |  | ❌ | ✅ |  | Thor.Pdf and others |
-| PDF/A-3b with an attached XML (Factur-X) | ➖ | ✅ |  |  | ➖ | ✅ |  | **others only** |
+| PDF/A-3b with an attached XML (Factur-X) | ✅ | ✅ |  |  | ➖ | ✅ |  | Thor.Pdf and others |
 | Existing PDF (Edge invoice) copied into PDF/A-2b | ✅ | ✅ | ➖ |  |  |  |  | Thor.Pdf and others |
 | PDF/A-2b for print (CMYK output intent and image) | ❌ | ✅ |  |  |  |  |  | **others only** |
 | **Signatures** | | | | | | | | |
@@ -82,7 +82,7 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | Watermark every page of an existing PDF | ✅ | ✅ | ✅ | ✅ | ✅ |  |  | Thor.Pdf and others |
 | Compress a file stored uncompressed | ❌ | ✅ | ✅ |  | ❌ |  |  | **others only** |
 | Linearize (fast web view) | ➖ | ➖ | ✅ |  | ➖ |  |  | **others only** |
-| Attach a file to an existing PDF | ➖ | ✅ | ✅ | ➖ | ✅ |  |  | **others only** |
+| Attach a file to an existing PDF | ✅ | ✅ | ✅ | ➖ | ✅ |  |  | Thor.Pdf and others |
 | Add bookmarks to an existing PDF | ➖ | ✅ | ➖ | ✅ | ✅ |  |  | **others only** |
 | Add a web link to an existing page | ➖ | ✅ |  |  | ✅ |  |  | **others only** |
 | Highlight a found word (review annotation) | ➖ | ✅ |  |  | ➖ |  |  | **others only** |
@@ -97,7 +97,7 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | Extract the images of a page | ➖ | ✅ | ➖ | ✅ | ➖ |  |  | **others only** |
 | Read the links of a page | ➖ | ✅ | ✅ | ✅ | ✅ |  |  | **others only** |
 | Read the bookmarks | ➖ | ✅ | ✅ | ✅ | ✅ |  |  | **others only** |
-| Read an attached file | ➖ | ✅ | ✅ | ✅ | ➖ |  |  | **others only** |
+| Read an attached file | ✅ | ✅ | ✅ | ✅ | ➖ |  |  | Thor.Pdf and others |
 | Read title, author and XMP | ✅ | ✅ |  | ✅ | ❌ |  |  | Thor.Pdf and others |
 | Search a word and get its rectangle | ✅ | ❌ |  |  |  |  |  | Thor.Pdf only |
 | **Damaged files** | | | | | | | | |
@@ -123,13 +123,13 @@ Each line is a job another tool here does. They are the work list for coming rel
 - **Tables in the drawing API**: `DrawTable` does not break across pages or repeat its header.
 - **Forms**: a list box with several selected values; creating hierarchical fields (`client.nom` as a kid of
   `client`).
-- **PDF/A**: PDF/A-3b and embedded files (Factur-X, ZUGFeRD); a CMYK output intent for print, so CMYK images.
+- **PDF/A**: a CMYK output intent for print, so CMYK images.
 - **Signatures**: a visible appearance; signing an encrypted document. The signature that iText writes into an
   AES-256 document is reported `Malformed` by `document.Signatures`, while its CMS verifies.
 - **Assembly**: pages copied into another document lose the form fields and the bookmarks; no linearization; saving
   does not compress the streams an opened file stores uncompressed.
-- **Annotations and attachments**: no API to add or read bookmarks, links, highlights or embedded files (they can be
-  reached through `Catalog`, `GetObject` and `AddObject`).
+- **Annotations**: no API to add or read bookmarks, links or highlights (they can be reached through `Catalog`,
+  `GetObject` and `AddObject`).
 - **Reading**: no API to extract images.
 - **Redaction**: an image under the area is removed whole, where pdfSweep removes only the covered part.
 

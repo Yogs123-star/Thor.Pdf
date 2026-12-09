@@ -11,8 +11,8 @@
 Thor.Pdf is an MIT-licensed PDF library for .NET 10. It turns HTML and CSS into PDF with its own layout engine: no
 browser, no Chromium, no external process, and it runs under Native AOT. It also reads PDF files, extracts text in
 reading order with the position of every character and searches it, and creates and edits documents: pages,
-drawing, text, images and tables, form filling and creation, digital signatures, true redaction and PDF/A-2b. It has
-no dependency beyond .NET.
+drawing, text, images and tables, form filling and creation, digital signatures, true redaction, PDF/A-2b, and
+PDF/A-3b with embedded files (Factur-X invoices). It has no dependency beyond .NET.
 
 It is written from the PDF specification (ISO 32000-1). It contains no code from iText or PDFsharp. See
 [docs/PROVENANCE.md](docs/PROVENANCE.md).
@@ -142,7 +142,8 @@ handles:
 - **Fonts**: `@font-face` with TrueType, OpenType, WOFF and WOFF2 fonts, embedded as subsets; `FontDirectories` (for
   example `HtmlConversionOptions.SystemFontDirectories`) to draw with the fonts installed on the machine, collections
   (`.ttc`) included, instead of the 14 standard PDF fonts; bold and italic imitated when a family lacks them.
-- **PDF/A-2b**: `Conformance = PdfConformance.PdfA2b` writes an archival file, with every font embedded.
+- **PDF/A-2b and PDF/A-3b**: `Conformance = PdfConformance.PdfA2b` (or `PdfA3b`) writes an archival file, with every
+  font embedded.
 - **Safe by default**: only files under `BaseDirectory` are read, never the network.
 
 The limits of the converter are listed under [Known limits of writing](#known-limits-of-writing).
@@ -225,7 +226,8 @@ canvas.SaveState()
 | Sign | `document.Sign(stream, certificate, PdfSignatureOptions)`: detached CMS, SHA-256, RSA or ECDSA |
 | Check signatures | `document.Signatures`: status, certificate, whether each covers the whole file |
 | Redact | `document.Redact(pageIndex, areas)`: the content under the areas is removed from the file, not just covered |
-| PDF/A-2b | `PdfDocument.Create(PdfConformance.PdfA2b)`: XMP identification, sRGB output intent, embedded fonts enforced |
+| PDF/A-2b and 3b | `PdfDocument.Create(PdfConformance.PdfA2b)` or `PdfA3b`: XMP identification, sRGB output intent, embedded fonts enforced |
+| Attachments | `document.AddAttachment(name, data, mimeType, description, relationship)` embeds a file and associates it with the document; `document.Attachments` lists them. With `PdfA3b`, this is a Factur-X or ZUGFeRD invoice |
 | Output size | `DrawingDecimals` (decimals kept in drawn numbers) and `CompressionLevel` (Flate level, `Optimal` by default) |
 
 Redaction areas use the same coordinates as `PdfSearchHit.Rectangles`, so a search can feed a redaction directly.
@@ -306,8 +308,8 @@ every page, even when the page tree declares a wrong count: size anything by the
   standard, and Type 0 fonts whose embedded font has no Unicode cmap or is a CFF font.
 - Annotations without an appearance stream are not read, nor fields whose viewer must build it (`/NeedAppearances`);
   annotation metadata (`/Contents`, field names and values) has no API of its own.
-- No API to extract images, or to read bookmarks, link annotations and embedded files (they can be reached through
-  `Catalog` and `GetObject`); no rendering of pages to images.
+- No API to extract images, or to read bookmarks and link annotations (they can be reached through `Catalog` and
+  `GetObject`); no rendering of pages to images.
 - Columns that a file draws in another order than column by column, or whose lines never share a baseline across
   the gutter, are read line by line across; at most 16 gutters are split per page and writing direction. A table drawn
   column by column whose cells average 15 characters or more is read column by column, and right-to-left columns are
@@ -333,21 +335,23 @@ and Chromium do.
   can still hold the glyphs of removed text; JPEG and inline images under an area are removed whole.
 - Editing: pages copied into another document (`AddPage`, `InsertPage`) leave the form fields and bookmarks of their
   file behind; no linearization; saving does not compress the streams an opened file stores uncompressed; no API to
-  add bookmarks, link or markup annotations (highlights, notes) or embedded files, except through `Catalog` and
-  `AddObject`.
-- PDF/A: PDF/A-2b only (not 2u, 2a, 1 or 3, so no embedded files such as Factur-X invoices); an existing PDF is not converted, and the conformance of an opened file
-  is not read; CMYK colours and images are refused, as the output intent is sRGB.
+  add bookmarks, link or markup annotations (highlights, notes), except through `Catalog` and `AddObject`.
+- PDF/A: PDF/A-2b and 3b only (not 2u, 2a, 3u, 3a or 1); an existing PDF is not converted, and the conformance of an
+  opened file is not read; CMYK colours and images are refused, as the output intent is sRGB. A PDF/A-2b document
+  refuses attachments (its embedded files must be PDF/A themselves): use PDF/A-3b. The Factur-X XMP extension schema
+  is not written for you: give it with `SetXmpMetadata`.
 - HTML: no floats, positioning, flexbox or grid layout, `min-`/`max-` sizes, pseudo-classes, attribute selectors,
-  `var()` or WebP images; colours with alpha are painted opaque; no tagged PDF (structure tree) for accessibility. Vertical writing: a vertical box is not broken across pages (a whole
-  vertical document is one page high), the links, anchors and headings inside it are lost, a horizontal box inside it
-  is laid out vertically, and no vertical glyph forms (`vert`) are applied, so upright punctuation such as 。 and 、
-  keeps its horizontal place in its cell and brackets are turned rather than swapped; fonts without `vmtx` advance one
-  em, and glyphs are centred rather than placed by `VORG`. SVG: no embedded images, markers, patterns or style sheets;
-  a blur is a few copies, not a true Gaussian (PDF cannot blur); filters with `feTurbulence`, `feMorphology`,
-  `feConvolveMatrix`, lighting, `feImage`, `feTile`, `feDisplacementMap`, a flood alone (which fills the filter
-  region), a blend with anything but the background, or `primitiveUnits="objectBoundingBox"` leave the drawing as it
-  is; colour steps map each colour, so where shapes of a filtered group overlap they blend before the filter rather than
-  after; vertical text on a `textPath` is not turned; no `word-spacing`; inline drawings get no border or background.
+  `var()` or WebP images; colours with alpha are painted opaque; no tagged PDF (structure tree) for accessibility.
+  Vertical writing: a vertical box is not broken across pages (a whole vertical document is one page high), the links,
+  anchors and headings inside it are lost, a horizontal box inside it is laid out vertically, and no vertical glyph
+  forms (`vert`) are applied, so upright punctuation such as 。 and 、 keeps its horizontal place in its cell and
+  brackets are turned rather than swapped; fonts without `vmtx` advance one em, and glyphs are centred rather than
+  placed by `VORG`. SVG: no embedded images, markers, patterns or style sheets; a blur is a few copies, not a true
+  Gaussian (PDF cannot blur); filters with `feTurbulence`, `feMorphology`, `feConvolveMatrix`, lighting, `feImage`,
+  `feTile`, `feDisplacementMap`, a flood alone (which fills the filter region), a blend with anything but the
+  background, or `primitiveUnits="objectBoundingBox"` leave the drawing as it is; colour steps map each colour, so
+  where shapes of a filtered group overlap they blend before the filter rather than after; vertical text on a
+  `textPath` is not turned; no `word-spacing`; inline drawings get no border or background.
 
 ## Build and test
 

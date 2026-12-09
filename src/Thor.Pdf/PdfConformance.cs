@@ -14,4 +14,10 @@ public enum PdfConformance
     /// fonts only; see <see cref="Document.PdfDocument.Create(PdfConformance)"/> for what is checked.
     /// </summary>
     PdfA2b,
+
+    /// <summary>
+    /// PDF/A-3b (ISO 19005-3, level B): PDF/A-2b, which also allows embedded files of any type, each associated with the
+    /// document and saying how (<see cref="Document.PdfDocument.AddAttachment"/>), as Factur-X and ZUGFeRD invoices need.
+    /// </summary>
+    PdfA3b,
 }

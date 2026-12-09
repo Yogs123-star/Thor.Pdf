@@ -146,22 +146,24 @@ public sealed class HtmlFontTests : IDisposable
         Assert.Null(WoffFont.Unpack(badZlib, 1 << 20));
     }
 
-    [Fact]
-    public void PdfA2b_EmbedsEveryFont_DrawsUnknownCharactersInIt_AndShowsTheAltOfCmykImages()
+    [Theory]
+    [InlineData(PdfConformance.PdfA2b, "2")]
+    [InlineData(PdfConformance.PdfA3b, "3")]
+    public void PdfA_EmbedsEveryFont_DrawsUnknownCharactersInIt_AndShowsTheAltOfCmykImages(PdfConformance conformance, string part)
     {
         CopyFont("test-glyf.ttf", "a.ttf");
         File.Copy(Fixture("Images", "pil-cmyk.jpg"), Path.Combine(_directory, "cmyk.jpg"));
         File.Copy(Fixture("Images", "pil-rgba8.png"), Path.Combine(_directory, "rgba.png"));
         var html = "<title>Report</title><style>body { font-family: ThorTestGlyf, sans-serif }</style>" +
             "<h1>Hello</h1><p><a href='https://example.com/'>link</a> ア <img src=cmyk.jpg alt=CMYK> <img src=rgba.png alt=RGBA></p>";
-        var options = new HtmlConversionOptions { BaseDirectory = _directory, FontDirectories = [Fonts], Conformance = PdfConformance.PdfA2b };
+        var options = new HtmlConversionOptions { BaseDirectory = _directory, FontDirectories = [Fonts], Conformance = conformance };
 
-        using var document = Reread(HtmlConverter.Convert(html, options), "html-pdfa");
+        using var document = Reread(HtmlConverter.Convert(html, options), "html-pdfa" + part);
 
         Assert.All(FontNames(document), name => Assert.Equal("ThorTestGlyf-Regular", name));
         Assert.Equal("Hello\nlink ? CMYK", document.ExtractText().Trim().Replace("\r", string.Empty, StringComparison.Ordinal));
         var xmp = Encoding.UTF8.GetString(document.GetXmpMetadata()!);
-        Assert.Contains("<pdfaid:part>2</pdfaid:part>", xmp, StringComparison.Ordinal);
+        Assert.Contains($"<pdfaid:part>{part}</pdfaid:part>", xmp, StringComparison.Ordinal);
         Assert.Contains("Report", xmp, StringComparison.Ordinal);
         Assert.NotNull(document.Catalog["OutputIntents"]);
     }
