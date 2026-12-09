@@ -2,18 +2,11 @@
   <img src="https://raw.githubusercontent.com/Yogs123-star/Thor.Pdf/main/icon.png" alt="Thor.Pdf logo" width="160">
 </p>
 
-<h1 align="center">Thor.Pdf</h1>
+<p align="center"><em>HTML to PDF, extraction and editing for .NET. No browser, no dependency beyond .NET.</em></p>
 
-<p align="center">
-  <em>HTML to PDF, extraction and editing for .NET. No browser, no dependency beyond .NET.</em>
-</p>
+# Thor.Pdf
 
-<p align="center">
-  <a href="https://www.nuget.org/packages/Thor.Pdf"><img src="https://img.shields.io/nuget/vpre/Thor.Pdf?style=flat-square&label=NuGet" alt="NuGet"></a>
-  <a href="https://github.com/Yogs123-star/Thor.Pdf/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Yogs123-star/Thor.Pdf/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
-  <img src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square" alt=".NET 10">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT license"></a>
-</p>
+[![NuGet](https://img.shields.io/nuget/vpre/Thor.Pdf?label=NuGet)](https://www.nuget.org/packages/Thor.Pdf) [![CI](https://github.com/Yogs123-star/Thor.Pdf/actions/workflows/ci.yml/badge.svg)](https://github.com/Yogs123-star/Thor.Pdf/actions/workflows/ci.yml)
 
 Thor.Pdf is an MIT-licensed PDF library for .NET 10. It turns HTML and CSS into PDF with its own layout engine: no
 browser, no Chromium, no external process, and it runs under Native AOT. It also reads PDF files, extracts text in
