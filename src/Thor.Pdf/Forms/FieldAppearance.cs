@@ -33,7 +33,7 @@ internal sealed class FieldAppearance(PdfDocument document, PdfDictionary acroFo
     /// usable rectangle.
     /// </summary>
     /// <exception cref="ArgumentException">No font shows a character of the text.</exception>
-    public PdfReference? Draw(PdfDictionary widget, string shown, int? selected)
+    public PdfReference? Draw(PdfDictionary widget, string shown, IReadOnlyList<int>? selected)
     {
         var listed = field.Kind == PdfFieldKind.ListBox ? field.ChoiceOptions().Select(option => option.Label).ToList() : null;
         if ((field.Flags & PasswordFlag) != 0)
@@ -173,7 +173,7 @@ internal sealed class FieldAppearance(PdfDocument document, PdfDictionary acroFo
         canvas.DrawText(text, drawing, size, left, baseline);
     }
 
-    private static void DrawList(PdfCanvas canvas, PdfDrawingFont drawing, double size, PdfColor color, Box inner, List<string> options, int? selected)
+    private static void DrawList(PdfCanvas canvas, PdfDrawingFont drawing, double size, PdfColor color, Box inner, List<string> options, IReadOnlyList<int>? selected)
     {
         var line = size * 1.15;
         var span = (drawing.Ascent - drawing.Descent) * size / 1000;
@@ -181,7 +181,7 @@ internal sealed class FieldAppearance(PdfDocument document, PdfDictionary acroFo
         for (var i = 0; i < options.Count && top - (i * line) > inner.Bottom; i++)
         {
             var lineTop = top - (i * line);
-            if (i == selected)
+            if (selected?.Contains(i) == true)
             {
                 canvas.SetFillColor(Highlight).Rectangle(inner.Left - 2, lineTop - line, inner.Width + 4, line).Fill();
             }

@@ -139,9 +139,30 @@ internal sealed class HtmlStyles
         var rootFontSize = MediumFontSize;
         var cascade = new Cascade();
         var hints = new List<CssDeclaration>(); // filled again for each element: Apply reads it and keeps nothing
+        var customs = new Dictionary<HtmlElement, IReadOnlyDictionary<string, string>>();
+        IReadOnlyDictionary<string, string> none = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var element in document.Root.Descendants().Prepend(document.Root))
         {
-            cascade.Reset();
+            // Custom properties inherit: the parent's, overlaid with those this element's rules declare.
+            var inherited = element.Parent is { } owner && customs.TryGetValue(owner, out var parentCustoms) ? parentCustoms : none;
+            cascade.Reset(inherited);
+            if (index.HasCustoms || element.GetAttribute("style")?.Contains("--", StringComparison.Ordinal) == true)
+            {
+                cascade.Pass = CascadePass.Customs;
+                index.Apply(element, cascade);
+                if (element.GetAttribute("style") is { } customInline)
+                {
+                    cascade.Apply(CssParser.ParseDeclarations(customInline), Origin.Inline, 0, int.MaxValue);
+                }
+
+                cascade.Pass = CascadePass.Properties;
+            }
+
+            if (cascade.Customs.Count > 0)
+            {
+                customs[element] = cascade.Customs;
+            }
+
             index.Apply(element, cascade);
             // A closed dialog, and what a closed details holds besides its summary, are not shown.
             if (element.GetAttribute("hidden") is not null ||
@@ -336,6 +357,15 @@ internal sealed class HtmlStyles
         Inline,
     }
 
+    private enum CascadePass
+    {
+        /// <summary>Custom properties only, read first since the other declarations may use them.</summary>
+        Customs,
+
+        /// <summary>Every other declaration, <c>var()</c> replaced by the custom properties found.</summary>
+        Properties,
+    }
+
     // The winning declaration of each property so far, and its weight: origin and importance, specificity, order.
     // One is reset for each element: the computed style copies what it needs from Values.
     private sealed class Cascade
@@ -343,14 +373,26 @@ internal sealed class HtmlStyles
         private readonly long[] _weight = new long[CssProperties.Count];
         private readonly int[] _ruleOrder = new int[CssProperties.Count];
         private readonly int[] _position = new int[CssProperties.Count];
+        private readonly Dictionary<string, (long Weight, int RuleOrder, int Position)> _customWeights = new(StringComparer.Ordinal);
+        private Dictionary<string, string>? _customs;
+        private IReadOnlyDictionary<string, string> _inherited = new Dictionary<string, string>();
 
         public object?[] Values { get; } = new object?[CssProperties.Count];
 
+        public CascadePass Pass { get; set; } = CascadePass.Properties;
+
+        /// <summary>The element's custom properties: inherited, overlaid with its own winning declarations.</summary>
+        public IReadOnlyDictionary<string, string> Customs => _customs ?? _inherited;
+
         // Order and position are only compared once a weight is set, which sets them too.
-        public void Reset()
+        public void Reset(IReadOnlyDictionary<string, string> inherited)
         {
             Array.Fill(_weight, -1L);
             Array.Clear(Values);
+            _customWeights.Clear();
+            _customs = null;
+            _inherited = inherited;
+            Pass = CascadePass.Properties;
         }
 
         public void Apply(IReadOnlyList<CssDeclaration> declarations, Origin origin, int specificity, int ruleOrder)
@@ -364,16 +406,59 @@ internal sealed class HtmlStyles
                     ? origin switch { Origin.UserAgent => 5, Origin.Author => 3, _ => 4 }
                     : (long)origin;
                 var weight = (tier << 32) | (uint)specificity;
-                var p = (int)declaration.Property;
-                if (weight > _weight[p] ||
-                    (weight == _weight[p] && (ruleOrder > _ruleOrder[p] || (ruleOrder == _ruleOrder[p] && position >= _position[p]))))
+                switch (declaration.Value)
                 {
-                    _weight[p] = weight;
-                    _ruleOrder[p] = ruleOrder;
-                    _position[p] = position;
-                    Values[p] = declaration.Value;
+                    case CssCustom custom:
+                        if (Pass == CascadePass.Customs)
+                        {
+                            ApplyCustom(custom, weight, ruleOrder, position);
+                        }
+
+                        continue;
+                    case CssUnresolved unresolved:
+                        // shortcut: a reference to nothing leaves the declaration out, where CSS makes the property unset.
+                        if (Pass == CascadePass.Properties && CssVariables.Substitute(unresolved.Raw, Customs) is { } value &&
+                            CssProperties.Expand(unresolved.Name, value) is { } longhands)
+                        {
+                            foreach (var (property, specified) in longhands)
+                            {
+                                Set((int)property, specified, weight, ruleOrder, position);
+                            }
+                        }
+
+                        continue;
+                }
+
+                if (Pass == CascadePass.Properties)
+                {
+                    Set((int)declaration.Property, declaration.Value, weight, ruleOrder, position);
                 }
             }
+        }
+
+        private void Set(int p, object value, long weight, int ruleOrder, int position)
+        {
+            if (weight > _weight[p] ||
+                (weight == _weight[p] && (ruleOrder > _ruleOrder[p] || (ruleOrder == _ruleOrder[p] && position >= _position[p]))))
+            {
+                _weight[p] = weight;
+                _ruleOrder[p] = ruleOrder;
+                _position[p] = position;
+                Values[p] = value;
+            }
+        }
+
+        private void ApplyCustom(CssCustom custom, long weight, int ruleOrder, int position)
+        {
+            if (_customWeights.TryGetValue(custom.Name, out var held) &&
+                (weight < held.Weight || (weight == held.Weight && (ruleOrder < held.RuleOrder || (ruleOrder == held.RuleOrder && position < held.Position)))))
+            {
+                return;
+            }
+
+            _customWeights[custom.Name] = (weight, ruleOrder, position);
+            _customs ??= new Dictionary<string, string>(_inherited, StringComparer.Ordinal);
+            _customs[custom.Name] = custom.Raw;
         }
     }
 
@@ -386,11 +471,15 @@ internal sealed class HtmlStyles
         private readonly List<Entry> _universal = [];
         private int _ruleOrder;
 
+        /// <summary>Whether a rule declares a custom property: only then is the cascade run twice per element.</summary>
+        public bool HasCustoms { get; private set; }
+
         public void Add(List<CssRule> rules, bool author)
         {
             foreach (var rule in rules)
             {
                 var order = _ruleOrder++;
+                HasCustoms |= rule.Declarations.Any(d => d.Value is CssCustom);
                 // Indexed: a foreach over the interface would box an enumerator per rule, every user agent rule each time.
                 for (var i = 0; i < rule.Selectors.Count; i++)
                 {

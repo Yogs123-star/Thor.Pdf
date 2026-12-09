@@ -3,7 +3,7 @@
 This page answers one question: which everyday PDF jobs Thor.Pdf can do, and which other tools do that it does not.
 It measures coverage, not speed; speed is in the [README](../README.md#performance).
 
-Of 73 jobs, Thor.Pdf does 47: 2 that no other tool here does, 45 that others do too. 24 are done by another tool and
+Of 73 jobs, Thor.Pdf does 52: 2 that no other tool here does, 50 that others do too. 19 are done by another tool and
 not by Thor.Pdf; they are the work list at the end. 2 are done by none of them.
 
 ## How it was measured
@@ -36,7 +36,7 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | Two columns with `display: flex` | ❌ | ✅ |  |  |  |  | ✅ | **others only** |
 | Three columns with `display: grid` | ❌ | ✅ |  |  |  |  | ✅ | **others only** |
 | Stamp with `position: absolute` | ❌ | ✅ |  |  |  |  | ✅ | **others only** |
-| CSS custom properties (`var()`) | ❌ | ✅ |  |  |  |  | ✅ | **others only** |
+| CSS custom properties (`var()`) | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
 | Arabic shaping (lam-alef ligature) | ❌ | ❌ |  |  |  |  | ✅ | **others only** |
 | Japanese with a system `.ttc` font | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
 | Links, and bookmarks from the headings | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
@@ -45,7 +45,7 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | **Creating with the API** | | | | | | | | |
 | Text, PNG with alpha, JPEG | ✅ | ✅ |  | ✅ | ✅ | ✅ |  | Thor.Pdf and others |
 | Embedded TrueType font, Greek, Cyrillic, € | ✅ | ✅ |  | ✅ | ✅ | ✅ |  | Thor.Pdf and others |
-| Font from a `.ttc` collection | ❌ | ✅ |  | ➖ | ❌ | ✅ |  | **others only** |
+| Font from a `.ttc` collection | ✅ | ✅ |  | ➖ | ❌ | ✅ |  | Thor.Pdf and others |
 | OpenType CFF font (`.otf`) | ✅ | ✅ |  | ❌ |  |  |  | Thor.Pdf and others |
 | CMYK JPEG | ✅ | ✅ |  | ✅ | ❌ | ✅ |  | Thor.Pdf and others |
 | 200-row table across pages, header repeated (API) | ➖ | ✅ |  |  | ➖ | ✅ |  | **others only** |
@@ -54,8 +54,8 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | Fill text fields and a check box | ✅ | ✅ | ➖ | ➖ | ✅ |  |  | Thor.Pdf and others |
 | Flatten a filled form | ✅ | ✅ | ❌ |  | ❌ |  |  | Thor.Pdf and others |
 | Create text, check box, radio and combo fields | ✅ | ✅ |  | ➖ | ➖ | ➖ |  | Thor.Pdf and others |
-| Multi-select list box with two values | ➖ | ✅ |  |  |  |  |  | **others only** |
-| Create hierarchical fields (`client.nom`) | ❌ | ✅ |  |  |  |  |  | **others only** |
+| Multi-select list box with two values | ✅ | ✅ |  |  |  |  |  | Thor.Pdf and others |
+| Create hierarchical fields (`client.nom`) | ✅ | ✅ |  |  |  |  |  | Thor.Pdf and others |
 | **Encryption** | | | | | | | | |
 | Encrypt with AES-256 | ✅ | ✅ | ✅ | ➖ | ✅ |  |  | Thor.Pdf and others |
 | Open 11 encrypted variants (RC4 40/128, AES 128/256) | ✅ | ✅ | ✅ | ✅ | ✅ |  |  | Thor.Pdf and others |
@@ -80,7 +80,7 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | Extract two pages to a new file | ✅ | ✅ | ✅ | ✅ | ✅ |  |  | Thor.Pdf and others |
 | Rotate and reorder pages | ✅ | ✅ | ✅ |  | ✅ |  |  | Thor.Pdf and others |
 | Watermark every page of an existing PDF | ✅ | ✅ | ✅ | ✅ | ✅ |  |  | Thor.Pdf and others |
-| Compress a file stored uncompressed | ❌ | ✅ | ✅ |  | ❌ |  |  | **others only** |
+| Compress a file stored uncompressed | ✅ | ✅ | ✅ |  | ❌ |  |  | Thor.Pdf and others |
 | Linearize (fast web view) | ➖ | ➖ | ✅ |  | ➖ |  |  | **others only** |
 | Attach a file to an existing PDF | ✅ | ✅ | ✅ | ➖ | ✅ |  |  | Thor.Pdf and others |
 | Add bookmarks to an existing PDF | ➖ | ✅ | ➖ | ✅ | ✅ |  |  | **others only** |
@@ -116,17 +116,12 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 
 Each line is a job another tool here does. They are the work list for coming releases.
 
-- **HTML layout**: `float`, `display: flex`, `display: grid`, `position: absolute`, CSS custom properties (`var()`),
-  WebP images, Arabic shaping (and the shaping of other complex scripts), tagged PDF for accessibility.
-- **Fonts in the drawing API**: `PdfEmbeddedFont.FromFile` refuses `.ttc` collections, which the HTML converter
-  accepts.
+- **HTML layout**: `float`, `display: flex`, `display: grid`, `position: absolute`, WebP images, Arabic shaping (and the shaping of other complex scripts), tagged PDF for accessibility.
 - **Tables in the drawing API**: `DrawTable` does not break across pages or repeat its header.
-- **Forms**: a list box with several selected values; creating hierarchical fields (`client.nom` as a kid of
-  `client`).
 - **PDF/A**: a CMYK output intent for print, so CMYK images.
 - **Signatures**: a visible appearance; signing an encrypted document. The signature that iText writes into an
   AES-256 document is reported `Malformed` by `document.Signatures`, while its CMS verifies.
-- **Assembly**: no linearization; saving does not compress the streams an opened file stores uncompressed.
+- **Assembly**: no linearization.
 - **Annotations**: no API to add or read bookmarks, links or highlights (they can be reached through `Catalog`,
   `GetObject` and `AddObject`).
 - **Reading**: no API to extract images.

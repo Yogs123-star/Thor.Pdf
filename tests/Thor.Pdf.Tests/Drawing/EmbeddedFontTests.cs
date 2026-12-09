@@ -491,4 +491,31 @@ public sealed class EmbeddedFontTests
             }
         }
     }
+
+    [Fact]
+    public void AFontOfACollection_IsReadByItsIndex_TheFirstByDefault()
+    {
+        var glyf = File.ReadAllBytes(FixturePath("test-glyf.ttf"));
+        var cff = File.ReadAllBytes(FixturePath("test-cff.otf"));
+        var collection = Thor.Pdf.Tests.Html.HtmlFontTests.Collection(glyf, cff);
+
+        Assert.False(PdfEmbeddedFont.FromBytes(collection).IsCff);
+        Assert.Equal(PdfEmbeddedFont.FromBytes(glyf).MeasureText("Hello", 12), PdfEmbeddedFont.FromBytes(collection).MeasureText("Hello", 12));
+        Assert.True(PdfEmbeddedFont.FromBytes(collection, 1).IsCff);
+        Assert.Equal(PdfEmbeddedFont.FromBytes(cff).MeasureText("Hello", 12), PdfEmbeddedFont.FromBytes(collection, 1).MeasureText("Hello", 12));
+        Assert.Throws<ArgumentOutOfRangeException>(() => PdfEmbeddedFont.FromBytes(collection, 2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => PdfEmbeddedFont.FromBytes(glyf, 1));
+
+        using var document = PdfDocument.Create();
+        document.AddBlankPage(595, 842);
+        using (var canvas = document.DrawOnPage(0))
+        {
+            canvas.DrawText("Hello", PdfEmbeddedFont.FromBytes(collection, 1), 12, 72, 760);
+        }
+
+        using var output = new MemoryStream();
+        document.Save(output);
+        using var reread = PdfDocument.Open(output.ToArray());
+        Assert.Equal("Hello", reread.ExtractText().Trim());
+    }
 }

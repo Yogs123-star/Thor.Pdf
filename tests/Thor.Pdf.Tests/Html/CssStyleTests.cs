@@ -420,4 +420,29 @@ public sealed class CssStyleTests
             _ = Style($"<style>{css}</style><p id=x style='{css.Replace("'", "", StringComparison.Ordinal)}'>t");
         }
     }
+
+    [Fact]
+    public void CustomProperties_AreInherited_AndSubstitutedByVar()
+    {
+        Assert.Equal(Red, Styled(":root { --brand: red } p { color: var(--brand) }", "<p id=x>a").Color);
+        Assert.Equal(Blue, Styled(":root { --brand: red } .b { --brand: blue } p { color: var(--brand) }", "<div class=b><p id=x>a</p></div>").Color);
+        Assert.Equal(Red, Styled("p { color: var(--missing, red) }", "<p id=x>a").Color);
+        Assert.Equal(Red, Styled("p { color: var(--a) } :root { --a: var(--b); --b: red }", "<p id=x>a").Color);
+        Assert.Equal(Red, Styled("", "<div style='--c: red'><p id=x style='color: var(--c)'>a</p></div>").Color);
+        Assert.Equal(Blue, Styled("p { color: blue; color: var(--missing) }", "<p id=x>a").Color);
+        Assert.Equal(Black, Styled(":root { --a: var(--a) } p { color: var(--a) }", "<p id=x>a").Color);
+        Assert.Equal(Blue, Styled(":root { --Brand: blue; --brand: red } p { color: var(--Brand) }", "<p id=x>a").Color);
+        Assert.Equal(Red, Styled(":root p { color: red }", "<p id=x>a").Color);
+        Assert.Equal(Red, Styled("p { color: blue } :root p { color: red } html p { color: blue }", "<p id=x>a").Color); // :root weighs as a class
+        Assert.Equal(Black, Styled("p:hover { color: red }", "<p id=x>a").Color);
+        Assert.Equal(Black, Styled("p:root { color: red }", "<p id=x>a").Color);
+    }
+
+    [Fact]
+    public void Var_InAShorthand_SetsEveryLonghand()
+    {
+        var style = Styled(":root { --edge: 1px solid red } p { border: var(--edge) }", "<p id=x>a");
+        Assert.Equal(Red, style[CssProperty.BorderTopColor]);
+        Assert.Equal(Red, style[CssProperty.BorderLeftColor]);
+    }
 }

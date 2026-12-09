@@ -854,11 +854,11 @@ public sealed partial class PdfDocument : IDisposable
             else if (Volatile.Read(ref _edits) is { } edits)
             {
                 var dropped = _pageEdits?.Apply() ?? [];
-                edits.Write(dropped, edited => Writing.DocumentWriter.Write(Reader, edited, edits.RootNumber, edits.InfoNumber, stream, objectStreams, CompressionLevel, encryption));
+                edits.Write(dropped, edited => Writing.DocumentWriter.Write(Reader, edited, edits.RootNumber, edits.InfoNumber, stream, objectStreams, CompressionLevel, encryption, options.CompressStreams));
             }
             else
             {
-                Writing.DocumentWriter.Write(Reader, edited: null, rootNumber: null, infoNumber: null, stream, objectStreams, CompressionLevel, encryption);
+                Writing.DocumentWriter.Write(Reader, edited: null, rootNumber: null, infoNumber: null, stream, objectStreams, CompressionLevel, encryption, options.CompressStreams);
             }
         }
     }

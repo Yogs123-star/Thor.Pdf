@@ -5,7 +5,10 @@ using System.Text;
 
 namespace Thor.Pdf.Html;
 
-/// <summary>A declaration of a longhand property, its value already read.</summary>
+/// <summary>
+/// A declaration of a longhand property, its value already read; or, with <see cref="Property"/> unused, a custom
+/// property (<see cref="CssCustom"/>) or a declaration that uses <c>var()</c> (<see cref="CssUnresolved"/>).
+/// </summary>
 /// <param name="Property">The property.</param>
 /// <param name="Value">The specified value, as <see cref="CssProperties"/> reads it.</param>
 /// <param name="Important">Whether it is marked <c>!important</c>.</param>
@@ -310,7 +313,8 @@ internal static class CssParser
             return;
         }
 
-        var name = CssValues.Lower(text[..colon].Trim());
+        var written = text[..colon].Trim();
+        var name = CssValues.Lower(written);
         var value = text[(colon + 1)..].Trim();
         var important = false;
         var bang = value.LastIndexOf('!');
@@ -318,6 +322,18 @@ internal static class CssParser
         {
             important = true;
             value = value[..bang].TrimEnd();
+        }
+
+        if (written.StartsWith("--", StringComparison.Ordinal))
+        {
+            declarations.Add(new CssDeclaration(default, new CssCustom(written, value), important));
+            return;
+        }
+
+        if (CssVariables.UsesVariables(value))
+        {
+            declarations.Add(new CssDeclaration(default, new CssUnresolved(name, value), important));
+            return;
         }
 
         if (value.Length == 0 || CssProperties.Expand(name, value) is not { } longhands)

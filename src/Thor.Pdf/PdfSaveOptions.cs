@@ -56,4 +56,12 @@ public sealed class PdfSaveOptions
     /// document that is not encrypted.
     /// </summary>
     public bool RemoveEncryption { get; init; }
+
+    /// <summary>
+    /// True to Flate-compress, at <see cref="Document.PdfDocument.CompressionLevel"/>, the streams the document stores
+    /// without a filter, such as those of a file saved uncompressed: page content, fonts, images. XMP metadata stays
+    /// uncompressed, and a stream is kept as it is when compressing does not make it smaller. Ignored by an
+    /// <see cref="Incremental"/> update, which rewrites nothing of the file. False by default: the streams keep their bytes.
+    /// </summary>
+    public bool CompressStreams { get; init; }
 }

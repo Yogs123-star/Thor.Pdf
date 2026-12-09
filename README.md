@@ -113,10 +113,11 @@ handles:
 
 - **HTML**: a parser that accepts any text as browsers do, with HTML 4 named entities and UTF-8, UTF-16 and
   windows-1252 input.
-- **CSS**: `<style>`, `<link rel="stylesheet">`, `@import` and `style` attributes; type, class, id, descendant and
-  child selectors; the box model (margins, padding, borders, backgrounds), fonts, colours, `text-align`,
-  `line-height`, `letter-spacing`, `text-decoration`, `white-space` (a word too wide for its line breaks at its no-break spaces, then
-  between characters), page breaks; `@page` size and margins.
+- **CSS**: `<style>`, `<link rel="stylesheet">`, `@import` and `style` attributes; type, class, id, `:root`,
+  descendant and child selectors; custom properties and `var()`, with fallbacks; the box model (margins, padding,
+  borders, backgrounds), fonts, colours, `text-align`, `line-height`, `letter-spacing`, `text-decoration`,
+  `white-space` (a word too wide for its line breaks at its no-break spaces, then between characters), page breaks;
+  `@page` size and margins.
 - **Vertical writing**: `writing-mode` (`vertical-rl`, `vertical-lr`, `sideways-rl`, `sideways-lr`, and the SVG 1.1
   `tb-rl`) and `text-orientation`: a vertical box is laid out on its own and drawn turned, its lines from right to left
   (or left to right), as high as it is given or as its longest line, as wide as its lines. CJK, kana, Hangul and
@@ -229,7 +230,7 @@ canvas.SaveState()
 | Redact | `document.Redact(pageIndex, areas)`: the content under the areas is removed from the file, not just covered |
 | PDF/A-2b and 3b | `PdfDocument.Create(PdfConformance.PdfA2b)` or `PdfA3b`: XMP identification, sRGB output intent, embedded fonts enforced |
 | Attachments | `document.AddAttachment(name, data, mimeType, description, relationship)` embeds a file and associates it with the document; `document.Attachments` lists them. With `PdfA3b`, this is a Factur-X or ZUGFeRD invoice |
-| Output size | `DrawingDecimals` (decimals kept in drawn numbers) and `CompressionLevel` (Flate level, `Optimal` by default) |
+| Output size | `DrawingDecimals` (decimals kept in drawn numbers), `CompressionLevel` (Flate level, `Optimal` by default), and `PdfSaveOptions.CompressStreams` to compress the streams an opened file stores uncompressed |
 
 Redaction areas use the same coordinates as `PdfSearchHit.Rectangles`, so a search can feed a redaction directly.
 
@@ -325,23 +326,23 @@ and Chromium do.
   filters use; gradients are linear
   and radial shadings painted over the clip, not fill colours, and soft masks are luminosity ones); no text shaping
   (GSUB/GPOS), so Arabic, Indic scripts and OpenType ligatures are not laid out; no kerning; CFF fonts with CIDs are
-  refused, and so are font collections (`.ttc`) in `PdfEmbeddedFont`, though the HTML converter reads them; no
-  automatic pagination in `DrawParagraph` and `DrawTable`.
+  refused; no automatic pagination in `DrawParagraph` and `DrawTable`.
 - Images: JPEG and PNG; PNG gamma, ICC profiles and EXIF orientation are ignored.
-- Forms: one value for multi-select list boxes; no JavaScript actions (formatting, calculation, validation); XFA is
-  ignored and removed when flattening; no push buttons; created fields have no dotted (hierarchical) names.
+- Forms: no JavaScript actions (formatting, calculation, validation); XFA is ignored and removed when flattening; no
+  push buttons.
 - Signatures: no visible appearance, no RFC 3161 time stamp, certificate chain, revocation data (LTV) or
   certification signature; sign before any encryption. RSA-PSS and DSA signatures are reported as unsupported.
 - Redaction: the structure tree, bookmarks, metadata and embedded font programs are left untouched, so a font subset
   can still hold the glyphs of removed text; JPEG and inline images under an area are removed whole.
-- Editing: no linearization; saving does not compress the streams an opened file stores uncompressed; no API to
+- Editing: no linearization; no API to
   add bookmarks, link or markup annotations (highlights, notes), except through `Catalog` and `AddObject`.
 - PDF/A: PDF/A-2b and 3b only (not 2u, 2a, 3u, 3a or 1); an existing PDF is not converted, and the conformance of an
   opened file is not read; CMYK colours and images are refused, as the output intent is sRGB. A PDF/A-2b document
   refuses attachments (its embedded files must be PDF/A themselves): use PDF/A-3b. The Factur-X XMP extension schema
   is not written for you: give it with `SetXmpMetadata`.
-- HTML: no floats, positioning, flexbox or grid layout, `min-`/`max-` sizes, pseudo-classes, attribute selectors,
-  `var()` or WebP images; colours with alpha are painted opaque; no tagged PDF (structure tree) for accessibility.
+- HTML: no floats, positioning, flexbox or grid layout, `min-`/`max-` sizes, pseudo-classes other than `:root`,
+  attribute selectors or WebP images; a `var()` that refers to nothing drops its declaration instead of unsetting the
+  property; colours with alpha are painted opaque; no tagged PDF (structure tree) for accessibility.
   Vertical writing: a vertical box is not broken across pages (a whole vertical document is one page high), the links,
   anchors and headings inside it are lost, a horizontal box inside it is laid out vertically, and no vertical glyph
   forms (`vert`) are applied, so upright punctuation such as 。 and 、 keeps its horizontal place in its cell and

@@ -577,3 +577,11 @@ Thor.Pdf.Document.PdfAttachmentRelationship.Unspecified = 0 -> Thor.Pdf.Document
 Thor.Pdf.Document.PdfDocument.AddAttachment(string! name, byte[]! data, string? mimeType = null, string? description = null, Thor.Pdf.Document.PdfAttachmentRelationship relationship = Thor.Pdf.Document.PdfAttachmentRelationship.Unspecified) -> Thor.Pdf.Document.PdfAttachment!
 Thor.Pdf.Document.PdfDocument.Attachments.get -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Document.PdfAttachment!>!
 Thor.Pdf.PdfConformance.PdfA3b = 2 -> Thor.Pdf.PdfConformance
+Thor.Pdf.PdfSaveOptions.CompressStreams.get -> bool
+Thor.Pdf.PdfSaveOptions.CompressStreams.init -> void
+static Thor.Pdf.Drawing.PdfEmbeddedFont.FromBytes(System.ReadOnlySpan<byte> data, int collectionIndex) -> Thor.Pdf.Drawing.PdfEmbeddedFont!
+static Thor.Pdf.Drawing.PdfEmbeddedFont.FromFile(string! path, int collectionIndex) -> Thor.Pdf.Drawing.PdfEmbeddedFont!
+Thor.Pdf.Forms.PdfForm.AddListBox(int pageIndex, string! name, Thor.Pdf.Geometry.PdfRectangle rectangle, System.Collections.Generic.IReadOnlyList<string!>! options, System.Collections.Generic.IReadOnlyList<string!>! values, Thor.Pdf.Drawing.PdfDrawingFont? font = null) -> Thor.Pdf.Forms.PdfFormField!
+Thor.Pdf.Forms.PdfFormField.IsMultiSelect.get -> bool
+Thor.Pdf.Forms.PdfFormField.SetValues(System.Collections.Generic.IReadOnlyList<string!>! values, Thor.Pdf.Drawing.PdfDrawingFont? font = null) -> void
+Thor.Pdf.Forms.PdfFormField.Values.get -> System.Collections.Generic.IReadOnlyList<string!>!

@@ -121,7 +121,9 @@ public sealed class FormCreationTests
         document.Form.AddTextField(0, "nom", Box);
 
         Assert.Throws<ArgumentException>(() => document.Form.AddTextField(0, "nom", Box));
-        Assert.Throws<ArgumentException>(() => document.Form.AddTextField(0, "a.b", Box));
+        Assert.Throws<ArgumentException>(() => document.Form.AddTextField(0, "nom.b", Box));
+        Assert.Throws<ArgumentException>(() => document.Form.AddTextField(0, "a..b", Box));
+        Assert.Throws<ArgumentException>(() => document.Form.AddTextField(0, ".b", Box));
         Assert.Throws<ArgumentException>(() => document.Form.AddTextField(0, "", Box));
         Assert.Throws<ArgumentOutOfRangeException>(() => document.Form.AddTextField(1, "x", Box));
         Assert.Throws<ArgumentException>(() => document.Form.AddTextField(0, "x", new PdfRectangle(10, 10, 10, 20)));
@@ -183,5 +185,50 @@ public sealed class FormCreationTests
         using var reread = SavedAndOpened(document);
         Assert.Equal("Nice", Field(reread, "ville").Value);
         Assert.Contains("Ω 中", reread.Pages[0].ExtractText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void DottedNames_MakeParentFields_SharedByTheirKids()
+    {
+        using var document = NewDocument();
+        document.Form.AddTextField(0, "client.nom", Box, "Durand");
+        document.Form.AddTextField(0, "client.adresse.ville", new PdfRectangle(72, 650, 272, 670), "Lyon");
+        document.Form.AddCheckBox(0, "client.pro", new PdfRectangle(72, 600, 86, 614), isChecked: true);
+        Assert.Throws<ArgumentException>(() => document.Form.AddTextField(0, "client", Box));
+        Assert.Throws<ArgumentException>(() => document.Form.AddTextField(0, "client.nom", Box));
+
+        using var reread = SavedAndOpened(document);
+        Assert.Equal(["client.nom", "client.adresse.ville", "client.pro"], reread.Form.Fields.Select(f => f.Name));
+        Assert.Equal("Durand", Field(reread, "client.nom").Value);
+        Assert.Equal("Lyon", Field(reread, "client.adresse.ville").Value);
+        var fields = (PdfArray)reread.Resolve(((PdfDictionary)reread.Resolve(reread.Catalog["AcroForm"]))["Fields"]);
+        var client = (PdfDictionary)reread.Resolve(Assert.Single(fields));
+        Assert.Equal("client", ((PdfString)client["T"]!).Text);
+        Assert.Equal(3, ((PdfArray)reread.Resolve(client["Kids"])).Count);
+    }
+
+    [Fact]
+    public void AMultiSelectListBox_HoldsSeveralValues()
+    {
+        using var document = NewDocument();
+        var list = document.Form.AddListBox(0, "langues", new PdfRectangle(72, 600, 272, 680), ["Français", "Anglais", "Allemand"], ["Allemand", "Français"]);
+        Assert.True(list.IsMultiSelect);
+        Assert.Throws<ArgumentException>(() => list.SetValues(["Italien"]));
+        var single = document.Form.AddListBox(0, "pays", new PdfRectangle(300, 600, 500, 680), ["France", "Belgique"], "France");
+        Assert.False(single.IsMultiSelect);
+        Assert.Throws<ArgumentException>(() => single.SetValues(["France", "Belgique"]));
+
+        using var reread = SavedAndOpened(document);
+        var field = Field(reread, "langues");
+        Assert.Equal(["Allemand", "Français"], field.Values);
+        Assert.Equal("Allemand", field.Value);
+        var indices = (PdfArray)reread.Resolve(field.Dictionary["I"]);
+        Assert.Equal([0.0, 2.0], indices.Select(i => ((PdfNumber)i).Value));
+        Assert.Equal(["France"], Field(reread, "pays").Values);
+
+        field.SetValues(["Anglais"]);
+        Assert.Equal(["Anglais"], field.Values);
+        field.SetValues([]);
+        Assert.Empty(field.Values);
     }
 }
