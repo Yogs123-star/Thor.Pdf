@@ -1,0 +1,564 @@
+#nullable enable
+abstract Thor.Pdf.Drawing.PdfDrawingFont.Ascent.get -> double
+abstract Thor.Pdf.Drawing.PdfDrawingFont.Descent.get -> double
+abstract Thor.Pdf.Drawing.PdfDrawingFont.MeasureText(string! text, double size) -> double
+abstract Thor.Pdf.Drawing.PdfDrawingFont.Name.get -> string!
+const Thor.Pdf.Search.PdfSearchOptions.MaxQueryLength = 4096 -> int
+override Thor.Pdf.Drawing.PdfColor.GetHashCode() -> int
+override Thor.Pdf.Drawing.PdfEmbeddedFont.Ascent.get -> double
+override Thor.Pdf.Drawing.PdfEmbeddedFont.Descent.get -> double
+override Thor.Pdf.Drawing.PdfEmbeddedFont.MeasureText(string! text, double size) -> double
+override Thor.Pdf.Drawing.PdfEmbeddedFont.Name.get -> string!
+override Thor.Pdf.Drawing.PdfGradientStop.GetHashCode() -> int
+override Thor.Pdf.Drawing.PdfStandardFont.Ascent.get -> double
+override Thor.Pdf.Drawing.PdfStandardFont.Descent.get -> double
+override Thor.Pdf.Drawing.PdfStandardFont.MeasureText(string! text, double size) -> double
+override Thor.Pdf.Drawing.PdfStandardFont.Name.get -> string!
+override Thor.Pdf.Drawing.PdfTextRun.Equals(object? obj) -> bool
+override Thor.Pdf.Drawing.PdfTextRun.GetHashCode() -> int
+override Thor.Pdf.Drawing.PdfTextRun.ToString() -> string!
+override Thor.Pdf.Geometry.PdfPoint.GetHashCode() -> int
+override Thor.Pdf.Geometry.PdfQuad.GetHashCode() -> int
+override Thor.Pdf.Geometry.PdfRectangle.GetHashCode() -> int
+override Thor.Pdf.Model.PdfBoolean.ToString() -> string!
+override Thor.Pdf.Model.PdfName.Equals(object? obj) -> bool
+override Thor.Pdf.Model.PdfName.GetHashCode() -> int
+override Thor.Pdf.Model.PdfName.ToString() -> string!
+override Thor.Pdf.Model.PdfNull.ToString() -> string!
+override Thor.Pdf.Model.PdfNumber.Equals(object? obj) -> bool
+override Thor.Pdf.Model.PdfNumber.GetHashCode() -> int
+override Thor.Pdf.Model.PdfNumber.ToString() -> string!
+override Thor.Pdf.Model.PdfReference.Equals(object? obj) -> bool
+override Thor.Pdf.Model.PdfReference.GetHashCode() -> int
+override Thor.Pdf.Model.PdfReference.ToString() -> string!
+override Thor.Pdf.Model.PdfString.ToString() -> string!
+override Thor.Pdf.Search.PdfPageError.Equals(object? obj) -> bool
+override Thor.Pdf.Search.PdfPageError.GetHashCode() -> int
+override Thor.Pdf.Search.PdfPageError.ToString() -> string!
+static readonly Thor.Pdf.Model.PdfBoolean.False -> Thor.Pdf.Model.PdfBoolean!
+static readonly Thor.Pdf.Model.PdfBoolean.True -> Thor.Pdf.Model.PdfBoolean!
+static readonly Thor.Pdf.Model.PdfNull.Instance -> Thor.Pdf.Model.PdfNull!
+static Thor.Pdf.Document.PdfDocument.Create() -> Thor.Pdf.Document.PdfDocument!
+static Thor.Pdf.Document.PdfDocument.Create(Thor.Pdf.PdfConformance conformance) -> Thor.Pdf.Document.PdfDocument!
+static Thor.Pdf.Document.PdfDocument.Open(string! path, Thor.Pdf.PdfOpenOptions? options = null) -> Thor.Pdf.Document.PdfDocument!
+static Thor.Pdf.Document.PdfDocument.Open(System.IO.Stream! stream, Thor.Pdf.PdfOpenOptions? options = null) -> Thor.Pdf.Document.PdfDocument!
+static Thor.Pdf.Document.PdfDocument.Open(System.ReadOnlyMemory<byte> data, Thor.Pdf.PdfOpenOptions? options = null) -> Thor.Pdf.Document.PdfDocument!
+static Thor.Pdf.Document.PdfDocument.OpenAsync(string! path, Thor.Pdf.PdfOpenOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Thor.Pdf.Document.PdfDocument!>!
+static Thor.Pdf.Document.PdfDocument.OpenAsync(System.IO.Stream! stream, Thor.Pdf.PdfOpenOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Thor.Pdf.Document.PdfDocument!>!
+static Thor.Pdf.Drawing.PdfColor.Cmyk(double cyan, double magenta, double yellow, double black) -> Thor.Pdf.Drawing.PdfColor
+static Thor.Pdf.Drawing.PdfColor.Gray(double gray) -> Thor.Pdf.Drawing.PdfColor
+static Thor.Pdf.Drawing.PdfColor.operator !=(Thor.Pdf.Drawing.PdfColor left, Thor.Pdf.Drawing.PdfColor right) -> bool
+static Thor.Pdf.Drawing.PdfColor.operator ==(Thor.Pdf.Drawing.PdfColor left, Thor.Pdf.Drawing.PdfColor right) -> bool
+static Thor.Pdf.Drawing.PdfColor.Rgb(double red, double green, double blue) -> Thor.Pdf.Drawing.PdfColor
+static Thor.Pdf.Drawing.PdfEmbeddedFont.FromBytes(System.ReadOnlySpan<byte> data) -> Thor.Pdf.Drawing.PdfEmbeddedFont!
+static Thor.Pdf.Drawing.PdfEmbeddedFont.FromFile(string! path) -> Thor.Pdf.Drawing.PdfEmbeddedFont!
+static Thor.Pdf.Drawing.PdfGradientStop.operator !=(Thor.Pdf.Drawing.PdfGradientStop left, Thor.Pdf.Drawing.PdfGradientStop right) -> bool
+static Thor.Pdf.Drawing.PdfGradientStop.operator ==(Thor.Pdf.Drawing.PdfGradientStop left, Thor.Pdf.Drawing.PdfGradientStop right) -> bool
+static Thor.Pdf.Drawing.PdfImage.FromBytes(System.ReadOnlySpan<byte> data) -> Thor.Pdf.Drawing.PdfImage!
+static Thor.Pdf.Drawing.PdfImage.FromFile(string! path) -> Thor.Pdf.Drawing.PdfImage!
+static Thor.Pdf.Drawing.PdfStandardFont.All.get -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Drawing.PdfStandardFont!>!
+static Thor.Pdf.Drawing.PdfStandardFont.Courier.get -> Thor.Pdf.Drawing.PdfStandardFont!
+static Thor.Pdf.Drawing.PdfStandardFont.CourierBold.get -> Thor.Pdf.Drawing.PdfStandardFont!
+static Thor.Pdf.Drawing.PdfStandardFont.CourierBoldOblique.get -> Thor.Pdf.Drawing.PdfStandardFont!
+static Thor.Pdf.Drawing.PdfStandardFont.CourierOblique.get -> Thor.Pdf.Drawing.PdfStandardFont!
+static Thor.Pdf.Drawing.PdfStandardFont.Helvetica.get -> Thor.Pdf.Drawing.PdfStandardFont!
+static Thor.Pdf.Drawing.PdfStandardFont.HelveticaBold.get -> Thor.Pdf.Drawing.PdfStandardFont!
+static Thor.Pdf.Drawing.PdfStandardFont.HelveticaBoldOblique.get -> Thor.Pdf.Drawing.PdfStandardFont!
+static Thor.Pdf.Drawing.PdfStandardFont.HelveticaOblique.get -> Thor.Pdf.Drawing.PdfStandardFont!
+static Thor.Pdf.Drawing.PdfStandardFont.Symbol.get -> Thor.Pdf.Drawing.PdfStandardFont!
+static Thor.Pdf.Drawing.PdfStandardFont.TimesBold.get -> Thor.Pdf.Drawing.PdfStandardFont!
+static Thor.Pdf.Drawing.PdfStandardFont.TimesBoldItalic.get -> Thor.Pdf.Drawing.PdfStandardFont!
+static Thor.Pdf.Drawing.PdfStandardFont.TimesItalic.get -> Thor.Pdf.Drawing.PdfStandardFont!
+static Thor.Pdf.Drawing.PdfStandardFont.TimesRoman.get -> Thor.Pdf.Drawing.PdfStandardFont!
+static Thor.Pdf.Drawing.PdfStandardFont.ZapfDingbats.get -> Thor.Pdf.Drawing.PdfStandardFont!
+static Thor.Pdf.Drawing.PdfTextRun.operator !=(Thor.Pdf.Drawing.PdfTextRun? left, Thor.Pdf.Drawing.PdfTextRun? right) -> bool
+static Thor.Pdf.Drawing.PdfTextRun.operator ==(Thor.Pdf.Drawing.PdfTextRun? left, Thor.Pdf.Drawing.PdfTextRun? right) -> bool
+static Thor.Pdf.Geometry.PdfPoint.operator !=(Thor.Pdf.Geometry.PdfPoint left, Thor.Pdf.Geometry.PdfPoint right) -> bool
+static Thor.Pdf.Geometry.PdfPoint.operator ==(Thor.Pdf.Geometry.PdfPoint left, Thor.Pdf.Geometry.PdfPoint right) -> bool
+static Thor.Pdf.Geometry.PdfQuad.operator !=(Thor.Pdf.Geometry.PdfQuad left, Thor.Pdf.Geometry.PdfQuad right) -> bool
+static Thor.Pdf.Geometry.PdfQuad.operator ==(Thor.Pdf.Geometry.PdfQuad left, Thor.Pdf.Geometry.PdfQuad right) -> bool
+static Thor.Pdf.Geometry.PdfRectangle.FromPoints(System.Collections.Generic.IEnumerable<Thor.Pdf.Geometry.PdfPoint>! points) -> Thor.Pdf.Geometry.PdfRectangle
+static Thor.Pdf.Geometry.PdfRectangle.operator !=(Thor.Pdf.Geometry.PdfRectangle left, Thor.Pdf.Geometry.PdfRectangle right) -> bool
+static Thor.Pdf.Geometry.PdfRectangle.operator ==(Thor.Pdf.Geometry.PdfRectangle left, Thor.Pdf.Geometry.PdfRectangle right) -> bool
+static Thor.Pdf.Html.HtmlConversionOptions.SystemFontDirectories.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Thor.Pdf.Html.HtmlConverter.Convert(string! html, Thor.Pdf.Html.HtmlConversionOptions? options = null) -> Thor.Pdf.Document.PdfDocument!
+static Thor.Pdf.Html.HtmlConverter.ConvertFile(string! path, Thor.Pdf.Html.HtmlConversionOptions? options = null) -> Thor.Pdf.Document.PdfDocument!
+static Thor.Pdf.Model.PdfBoolean.From(bool value) -> Thor.Pdf.Model.PdfBoolean!
+static Thor.Pdf.PdfOpenOptions.Default.get -> Thor.Pdf.PdfOpenOptions!
+static Thor.Pdf.PdfSaveOptions.Default.get -> Thor.Pdf.PdfSaveOptions!
+static Thor.Pdf.Search.PdfPageError.operator !=(Thor.Pdf.Search.PdfPageError? left, Thor.Pdf.Search.PdfPageError? right) -> bool
+static Thor.Pdf.Search.PdfPageError.operator ==(Thor.Pdf.Search.PdfPageError? left, Thor.Pdf.Search.PdfPageError? right) -> bool
+static Thor.Pdf.Search.PdfSearchOptions.Default.get -> Thor.Pdf.Search.PdfSearchOptions!
+static Thor.Pdf.Signatures.PdfSignatureOptions.Default.get -> Thor.Pdf.Signatures.PdfSignatureOptions!
+Thor.Pdf.Document.PdfDocument
+Thor.Pdf.Document.PdfDocument.AddBlankPage(double width, double height) -> int
+Thor.Pdf.Document.PdfDocument.AddObject(Thor.Pdf.Model.PdfObject! value) -> Thor.Pdf.Model.PdfReference!
+Thor.Pdf.Document.PdfDocument.AddPage(Thor.Pdf.Document.PdfPage! page) -> void
+Thor.Pdf.Document.PdfDocument.Catalog.get -> Thor.Pdf.Model.PdfDictionary!
+Thor.Pdf.Document.PdfDocument.CompressionLevel.get -> System.IO.Compression.CompressionLevel
+Thor.Pdf.Document.PdfDocument.CompressionLevel.set -> void
+Thor.Pdf.Document.PdfDocument.Conformance.get -> Thor.Pdf.PdfConformance
+Thor.Pdf.Document.PdfDocument.Dispose() -> void
+Thor.Pdf.Document.PdfDocument.DrawingDecimals.get -> int?
+Thor.Pdf.Document.PdfDocument.DrawingDecimals.set -> void
+Thor.Pdf.Document.PdfDocument.DrawOnPage(int index) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Document.PdfDocument.ExtractText() -> string!
+Thor.Pdf.Document.PdfDocument.Form.get -> Thor.Pdf.Forms.PdfForm!
+Thor.Pdf.Document.PdfDocument.GetObject(Thor.Pdf.Model.PdfReference! reference) -> Thor.Pdf.Model.PdfObject!
+Thor.Pdf.Document.PdfDocument.GetXmpMetadata() -> byte[]?
+Thor.Pdf.Document.PdfDocument.Info.get -> Thor.Pdf.Document.PdfDocumentInfo!
+Thor.Pdf.Document.PdfDocument.InsertPage(int index, Thor.Pdf.Document.PdfPage! page) -> void
+Thor.Pdf.Document.PdfDocument.MovePage(int from, int to) -> void
+Thor.Pdf.Document.PdfDocument.Pages.get -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Document.PdfPage!>!
+Thor.Pdf.Document.PdfDocument.Permissions.get -> Thor.Pdf.PdfPermissions
+Thor.Pdf.Document.PdfDocument.Redact(int index, System.Collections.Generic.IReadOnlyList<Thor.Pdf.Geometry.PdfRectangle>! areas) -> void
+Thor.Pdf.Document.PdfDocument.Redact(int index, System.Collections.Generic.IReadOnlyList<Thor.Pdf.Geometry.PdfRectangle>! areas, Thor.Pdf.Drawing.PdfColor? fill) -> void
+Thor.Pdf.Document.PdfDocument.RemovePage(int index) -> void
+Thor.Pdf.Document.PdfDocument.Resolve(Thor.Pdf.Model.PdfObject? value) -> Thor.Pdf.Model.PdfObject!
+Thor.Pdf.Document.PdfDocument.Save(string! path, Thor.Pdf.PdfSaveOptions? options = null) -> void
+Thor.Pdf.Document.PdfDocument.Save(System.IO.Stream! stream, Thor.Pdf.PdfSaveOptions? options = null) -> void
+Thor.Pdf.Document.PdfDocument.Search(string! query, Thor.Pdf.Search.PdfSearchOptions? options = null) -> System.Collections.Generic.IEnumerable<Thor.Pdf.Search.PdfSearchHit!>!
+Thor.Pdf.Document.PdfDocument.SearchAsync(string! query, Thor.Pdf.Search.PdfSearchOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Thor.Pdf.Search.PdfSearchHit!>!
+Thor.Pdf.Document.PdfDocument.SetObject(Thor.Pdf.Model.PdfReference! reference, Thor.Pdf.Model.PdfObject! value) -> void
+Thor.Pdf.Document.PdfDocument.SetPageRotation(int index, int rotation) -> void
+Thor.Pdf.Document.PdfDocument.SetXmpMetadata(byte[]? packet) -> void
+Thor.Pdf.Document.PdfDocument.Sign(System.IO.Stream! stream, System.Security.Cryptography.X509Certificates.X509Certificate2! certificate, Thor.Pdf.Signatures.PdfSignatureOptions? options = null) -> void
+Thor.Pdf.Document.PdfDocument.Signatures.get -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Signatures.PdfSignature!>!
+Thor.Pdf.Document.PdfDocument.Version.get -> string!
+Thor.Pdf.Document.PdfDocument.WasRepaired.get -> bool
+Thor.Pdf.Document.PdfDocumentInfo
+Thor.Pdf.Document.PdfDocumentInfo.Author.get -> string?
+Thor.Pdf.Document.PdfDocumentInfo.Author.set -> void
+Thor.Pdf.Document.PdfDocumentInfo.CreationDate.get -> System.DateTimeOffset?
+Thor.Pdf.Document.PdfDocumentInfo.CreationDate.set -> void
+Thor.Pdf.Document.PdfDocumentInfo.Creator.get -> string?
+Thor.Pdf.Document.PdfDocumentInfo.Creator.set -> void
+Thor.Pdf.Document.PdfDocumentInfo.Dictionary.get -> Thor.Pdf.Model.PdfDictionary!
+Thor.Pdf.Document.PdfDocumentInfo.Keywords.get -> string?
+Thor.Pdf.Document.PdfDocumentInfo.Keywords.set -> void
+Thor.Pdf.Document.PdfDocumentInfo.ModificationDate.get -> System.DateTimeOffset?
+Thor.Pdf.Document.PdfDocumentInfo.ModificationDate.set -> void
+Thor.Pdf.Document.PdfDocumentInfo.Producer.get -> string?
+Thor.Pdf.Document.PdfDocumentInfo.Producer.set -> void
+Thor.Pdf.Document.PdfDocumentInfo.Subject.get -> string?
+Thor.Pdf.Document.PdfDocumentInfo.Subject.set -> void
+Thor.Pdf.Document.PdfDocumentInfo.Title.get -> string?
+Thor.Pdf.Document.PdfDocumentInfo.Title.set -> void
+Thor.Pdf.Document.PdfPage
+Thor.Pdf.Document.PdfPage.CropBox.get -> Thor.Pdf.Geometry.PdfRectangle
+Thor.Pdf.Document.PdfPage.DisplayHeight.get -> double
+Thor.Pdf.Document.PdfPage.DisplayWidth.get -> double
+Thor.Pdf.Document.PdfPage.ExtractText() -> string!
+Thor.Pdf.Document.PdfPage.GetText() -> Thor.Pdf.Text.PdfPageText!
+Thor.Pdf.Document.PdfPage.MediaBox.get -> Thor.Pdf.Geometry.PdfRectangle
+Thor.Pdf.Document.PdfPage.Number.get -> int
+Thor.Pdf.Document.PdfPage.Rotation.get -> int
+Thor.Pdf.Document.PdfPage.Search(string! query, Thor.Pdf.Search.PdfSearchOptions? options = null) -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Search.PdfSearchHit!>!
+Thor.Pdf.Document.PdfPage.ToDisplayPoint(Thor.Pdf.Geometry.PdfPoint point) -> Thor.Pdf.Geometry.PdfPoint
+Thor.Pdf.Document.PdfPage.ToDisplayRectangle(Thor.Pdf.Geometry.PdfRectangle rectangle) -> Thor.Pdf.Geometry.PdfRectangle
+Thor.Pdf.Drawing.PdfCanvas
+Thor.Pdf.Drawing.PdfCanvas.Clip(bool evenOdd = false) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.ClosePath() -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.CurveTo(double x1, double y1, double x2, double y2, double x3, double y3) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.Dispose() -> void
+Thor.Pdf.Drawing.PdfCanvas.DrawImage(Thor.Pdf.Drawing.PdfImage! image, double x, double y, double width, double height) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.DrawParagraph(string! text, Thor.Pdf.Drawing.PdfDrawingFont! font, double size, double x, double top, double width, Thor.Pdf.Drawing.PdfTextAlignment alignment = Thor.Pdf.Drawing.PdfTextAlignment.Left, double lineSpacing = 1.2) -> double
+Thor.Pdf.Drawing.PdfCanvas.DrawParagraph(System.Collections.Generic.IReadOnlyList<Thor.Pdf.Drawing.PdfTextRun!>! runs, double x, double top, double width, Thor.Pdf.Drawing.PdfTextAlignment alignment = Thor.Pdf.Drawing.PdfTextAlignment.Left, double lineSpacing = 1.2) -> double
+Thor.Pdf.Drawing.PdfCanvas.DrawTable(System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>! rows, System.Collections.Generic.IReadOnlyList<double>! columnWidths, Thor.Pdf.Drawing.PdfDrawingFont! font, double size, double x, double top, double padding = 4, bool borders = true, double lineSpacing = 1.2) -> double
+Thor.Pdf.Drawing.PdfCanvas.DrawText(string! text, Thor.Pdf.Drawing.PdfDrawingFont! font, double size, double x, double y) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.Fill(bool evenOdd = false) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.FillAndStroke(bool evenOdd = false) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.LineTo(double x, double y) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.MoveTo(double x, double y) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.PaintLinearGradient(double x1, double y1, double x2, double y2, System.Collections.Generic.IReadOnlyList<Thor.Pdf.Drawing.PdfGradientStop>! stops) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.PaintRadialGradient(double x1, double y1, double r1, double x2, double y2, double r2, System.Collections.Generic.IReadOnlyList<Thor.Pdf.Drawing.PdfGradientStop>! stops) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.Rectangle(double x, double y, double width, double height) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.RestoreState() -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.Rotate(double degrees) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.SaveState() -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.Scale(double x, double y) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.SetDash(System.ReadOnlySpan<double> pattern, double phase = 0) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.SetFillColor(Thor.Pdf.Drawing.PdfColor color) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.SetFillOpacity(double opacity) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.SetLineCap(Thor.Pdf.Drawing.PdfLineCap cap) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.SetLineJoin(Thor.Pdf.Drawing.PdfLineJoin join) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.SetLineWidth(double width) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.SetMiterLimit(double limit) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.SetSoftMask(double left, double bottom, double right, double top, System.Action<Thor.Pdf.Drawing.PdfCanvas!>! draw) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.SetStrokeColor(Thor.Pdf.Drawing.PdfColor color) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.SetStrokeOpacity(double opacity) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.Stroke() -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.Transform(double a, double b, double c, double d, double e, double f) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfCanvas.Translate(double x, double y) -> Thor.Pdf.Drawing.PdfCanvas!
+Thor.Pdf.Drawing.PdfColor
+Thor.Pdf.Drawing.PdfColor.Components.get -> System.Collections.Generic.IReadOnlyList<double>!
+Thor.Pdf.Drawing.PdfColor.Equals(Thor.Pdf.Drawing.PdfColor other) -> bool
+Thor.Pdf.Drawing.PdfColor.PdfColor() -> void
+Thor.Pdf.Drawing.PdfColor.Space.get -> Thor.Pdf.Drawing.PdfColorSpace
+Thor.Pdf.Drawing.PdfColorSpace
+Thor.Pdf.Drawing.PdfColorSpace.Cmyk = 2 -> Thor.Pdf.Drawing.PdfColorSpace
+Thor.Pdf.Drawing.PdfColorSpace.Gray = 0 -> Thor.Pdf.Drawing.PdfColorSpace
+Thor.Pdf.Drawing.PdfColorSpace.Rgb = 1 -> Thor.Pdf.Drawing.PdfColorSpace
+Thor.Pdf.Drawing.PdfDrawingFont
+Thor.Pdf.Drawing.PdfDrawingFont.BreakLines(string! text, double size, double width) -> System.Collections.Generic.IReadOnlyList<string!>!
+Thor.Pdf.Drawing.PdfEmbeddedFont
+Thor.Pdf.Drawing.PdfGradientStop
+Thor.Pdf.Drawing.PdfGradientStop.Color.get -> Thor.Pdf.Drawing.PdfColor
+Thor.Pdf.Drawing.PdfGradientStop.Color.init -> void
+Thor.Pdf.Drawing.PdfGradientStop.Deconstruct(out double Offset, out Thor.Pdf.Drawing.PdfColor Color) -> void
+Thor.Pdf.Drawing.PdfGradientStop.Equals(Thor.Pdf.Drawing.PdfGradientStop other) -> bool
+Thor.Pdf.Drawing.PdfGradientStop.Offset.get -> double
+Thor.Pdf.Drawing.PdfGradientStop.Offset.init -> void
+Thor.Pdf.Drawing.PdfGradientStop.PdfGradientStop() -> void
+Thor.Pdf.Drawing.PdfGradientStop.PdfGradientStop(double Offset, Thor.Pdf.Drawing.PdfColor Color) -> void
+Thor.Pdf.Drawing.PdfImage
+Thor.Pdf.Drawing.PdfImage.Height.get -> int
+Thor.Pdf.Drawing.PdfImage.Width.get -> int
+Thor.Pdf.Drawing.PdfLineCap
+Thor.Pdf.Drawing.PdfLineCap.Butt = 0 -> Thor.Pdf.Drawing.PdfLineCap
+Thor.Pdf.Drawing.PdfLineCap.Round = 1 -> Thor.Pdf.Drawing.PdfLineCap
+Thor.Pdf.Drawing.PdfLineCap.Square = 2 -> Thor.Pdf.Drawing.PdfLineCap
+Thor.Pdf.Drawing.PdfLineJoin
+Thor.Pdf.Drawing.PdfLineJoin.Bevel = 2 -> Thor.Pdf.Drawing.PdfLineJoin
+Thor.Pdf.Drawing.PdfLineJoin.Miter = 0 -> Thor.Pdf.Drawing.PdfLineJoin
+Thor.Pdf.Drawing.PdfLineJoin.Round = 1 -> Thor.Pdf.Drawing.PdfLineJoin
+Thor.Pdf.Drawing.PdfStandardFont
+Thor.Pdf.Drawing.PdfTextAlignment
+Thor.Pdf.Drawing.PdfTextAlignment.Center = 1 -> Thor.Pdf.Drawing.PdfTextAlignment
+Thor.Pdf.Drawing.PdfTextAlignment.Justify = 3 -> Thor.Pdf.Drawing.PdfTextAlignment
+Thor.Pdf.Drawing.PdfTextAlignment.Left = 0 -> Thor.Pdf.Drawing.PdfTextAlignment
+Thor.Pdf.Drawing.PdfTextAlignment.Right = 2 -> Thor.Pdf.Drawing.PdfTextAlignment
+Thor.Pdf.Drawing.PdfTextRun
+Thor.Pdf.Drawing.PdfTextRun.<Clone>$() -> Thor.Pdf.Drawing.PdfTextRun!
+Thor.Pdf.Drawing.PdfTextRun.Color.get -> Thor.Pdf.Drawing.PdfColor?
+Thor.Pdf.Drawing.PdfTextRun.Color.init -> void
+Thor.Pdf.Drawing.PdfTextRun.Deconstruct(out string! Text, out Thor.Pdf.Drawing.PdfDrawingFont! Font, out double Size) -> void
+Thor.Pdf.Drawing.PdfTextRun.Equals(Thor.Pdf.Drawing.PdfTextRun? other) -> bool
+Thor.Pdf.Drawing.PdfTextRun.Font.get -> Thor.Pdf.Drawing.PdfDrawingFont!
+Thor.Pdf.Drawing.PdfTextRun.Font.init -> void
+Thor.Pdf.Drawing.PdfTextRun.LetterSpacing.get -> double
+Thor.Pdf.Drawing.PdfTextRun.LetterSpacing.init -> void
+Thor.Pdf.Drawing.PdfTextRun.PdfTextRun(string! Text, Thor.Pdf.Drawing.PdfDrawingFont! Font, double Size) -> void
+Thor.Pdf.Drawing.PdfTextRun.Size.get -> double
+Thor.Pdf.Drawing.PdfTextRun.Size.init -> void
+Thor.Pdf.Drawing.PdfTextRun.Strikethrough.get -> bool
+Thor.Pdf.Drawing.PdfTextRun.Strikethrough.init -> void
+Thor.Pdf.Drawing.PdfTextRun.Text.get -> string!
+Thor.Pdf.Drawing.PdfTextRun.Text.init -> void
+Thor.Pdf.Drawing.PdfTextRun.Underline.get -> bool
+Thor.Pdf.Drawing.PdfTextRun.Underline.init -> void
+Thor.Pdf.Forms.PdfFieldKind
+Thor.Pdf.Forms.PdfFieldKind.CheckBox = 2 -> Thor.Pdf.Forms.PdfFieldKind
+Thor.Pdf.Forms.PdfFieldKind.ComboBox = 5 -> Thor.Pdf.Forms.PdfFieldKind
+Thor.Pdf.Forms.PdfFieldKind.ListBox = 6 -> Thor.Pdf.Forms.PdfFieldKind
+Thor.Pdf.Forms.PdfFieldKind.PushButton = 4 -> Thor.Pdf.Forms.PdfFieldKind
+Thor.Pdf.Forms.PdfFieldKind.RadioButton = 3 -> Thor.Pdf.Forms.PdfFieldKind
+Thor.Pdf.Forms.PdfFieldKind.Signature = 7 -> Thor.Pdf.Forms.PdfFieldKind
+Thor.Pdf.Forms.PdfFieldKind.Text = 1 -> Thor.Pdf.Forms.PdfFieldKind
+Thor.Pdf.Forms.PdfFieldKind.Unknown = 0 -> Thor.Pdf.Forms.PdfFieldKind
+Thor.Pdf.Forms.PdfForm
+Thor.Pdf.Forms.PdfForm.AddCheckBox(int pageIndex, string! name, Thor.Pdf.Geometry.PdfRectangle rectangle, bool isChecked = false) -> Thor.Pdf.Forms.PdfFormField!
+Thor.Pdf.Forms.PdfForm.AddComboBox(int pageIndex, string! name, Thor.Pdf.Geometry.PdfRectangle rectangle, System.Collections.Generic.IReadOnlyList<string!>! options, string? value = null, bool editable = false, Thor.Pdf.Drawing.PdfDrawingFont? font = null) -> Thor.Pdf.Forms.PdfFormField!
+Thor.Pdf.Forms.PdfForm.AddListBox(int pageIndex, string! name, Thor.Pdf.Geometry.PdfRectangle rectangle, System.Collections.Generic.IReadOnlyList<string!>! options, string? value = null, Thor.Pdf.Drawing.PdfDrawingFont? font = null) -> Thor.Pdf.Forms.PdfFormField!
+Thor.Pdf.Forms.PdfForm.AddRadioGroup(int pageIndex, string! name, System.Collections.Generic.IReadOnlyList<(string! Value, Thor.Pdf.Geometry.PdfRectangle Rectangle)>! buttons, string? selected = null) -> Thor.Pdf.Forms.PdfFormField!
+Thor.Pdf.Forms.PdfForm.AddSignatureField(int pageIndex, string! name, Thor.Pdf.Geometry.PdfRectangle rectangle) -> Thor.Pdf.Forms.PdfFormField!
+Thor.Pdf.Forms.PdfForm.AddTextField(int pageIndex, string! name, Thor.Pdf.Geometry.PdfRectangle rectangle, string? value = null, bool multiline = false, int? maxLength = null, Thor.Pdf.Drawing.PdfDrawingFont? font = null) -> Thor.Pdf.Forms.PdfFormField!
+Thor.Pdf.Forms.PdfForm.Fields.get -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Forms.PdfFormField!>!
+Thor.Pdf.Forms.PdfForm.Find(string! name) -> Thor.Pdf.Forms.PdfFormField?
+Thor.Pdf.Forms.PdfForm.Flatten() -> void
+Thor.Pdf.Forms.PdfFormField
+Thor.Pdf.Forms.PdfFormField.IsMultiline.get -> bool
+Thor.Pdf.Forms.PdfFormField.IsReadOnly.get -> bool
+Thor.Pdf.Forms.PdfFormField.IsRequired.get -> bool
+Thor.Pdf.Forms.PdfFormField.Kind.get -> Thor.Pdf.Forms.PdfFieldKind
+Thor.Pdf.Forms.PdfFormField.MaxLength.get -> int?
+Thor.Pdf.Forms.PdfFormField.Name.get -> string!
+Thor.Pdf.Forms.PdfFormField.Options.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Thor.Pdf.Forms.PdfFormField.SetChecked(bool value) -> void
+Thor.Pdf.Forms.PdfFormField.SetValue(string! value, Thor.Pdf.Drawing.PdfDrawingFont? font = null) -> void
+Thor.Pdf.Forms.PdfFormField.Value.get -> string?
+Thor.Pdf.Forms.PdfFormField.Widgets.get -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Model.PdfReference!>!
+Thor.Pdf.Geometry.PdfPoint
+Thor.Pdf.Geometry.PdfPoint.Deconstruct(out double X, out double Y) -> void
+Thor.Pdf.Geometry.PdfPoint.Equals(Thor.Pdf.Geometry.PdfPoint other) -> bool
+Thor.Pdf.Geometry.PdfPoint.PdfPoint() -> void
+Thor.Pdf.Geometry.PdfPoint.PdfPoint(double X, double Y) -> void
+Thor.Pdf.Geometry.PdfPoint.X.get -> double
+Thor.Pdf.Geometry.PdfPoint.X.init -> void
+Thor.Pdf.Geometry.PdfPoint.Y.get -> double
+Thor.Pdf.Geometry.PdfPoint.Y.init -> void
+Thor.Pdf.Geometry.PdfQuad
+Thor.Pdf.Geometry.PdfQuad.BottomLeft.get -> Thor.Pdf.Geometry.PdfPoint
+Thor.Pdf.Geometry.PdfQuad.BottomLeft.init -> void
+Thor.Pdf.Geometry.PdfQuad.BottomRight.get -> Thor.Pdf.Geometry.PdfPoint
+Thor.Pdf.Geometry.PdfQuad.BottomRight.init -> void
+Thor.Pdf.Geometry.PdfQuad.BoundingBox.get -> Thor.Pdf.Geometry.PdfRectangle
+Thor.Pdf.Geometry.PdfQuad.Deconstruct(out Thor.Pdf.Geometry.PdfPoint BottomLeft, out Thor.Pdf.Geometry.PdfPoint BottomRight, out Thor.Pdf.Geometry.PdfPoint TopRight, out Thor.Pdf.Geometry.PdfPoint TopLeft) -> void
+Thor.Pdf.Geometry.PdfQuad.Equals(Thor.Pdf.Geometry.PdfQuad other) -> bool
+Thor.Pdf.Geometry.PdfQuad.PdfQuad() -> void
+Thor.Pdf.Geometry.PdfQuad.PdfQuad(Thor.Pdf.Geometry.PdfPoint BottomLeft, Thor.Pdf.Geometry.PdfPoint BottomRight, Thor.Pdf.Geometry.PdfPoint TopRight, Thor.Pdf.Geometry.PdfPoint TopLeft) -> void
+Thor.Pdf.Geometry.PdfQuad.TopLeft.get -> Thor.Pdf.Geometry.PdfPoint
+Thor.Pdf.Geometry.PdfQuad.TopLeft.init -> void
+Thor.Pdf.Geometry.PdfQuad.TopRight.get -> Thor.Pdf.Geometry.PdfPoint
+Thor.Pdf.Geometry.PdfQuad.TopRight.init -> void
+Thor.Pdf.Geometry.PdfRectangle
+Thor.Pdf.Geometry.PdfRectangle.Bottom.get -> double
+Thor.Pdf.Geometry.PdfRectangle.Bottom.init -> void
+Thor.Pdf.Geometry.PdfRectangle.Contains(Thor.Pdf.Geometry.PdfPoint point) -> bool
+Thor.Pdf.Geometry.PdfRectangle.Deconstruct(out double Left, out double Bottom, out double Right, out double Top) -> void
+Thor.Pdf.Geometry.PdfRectangle.Equals(Thor.Pdf.Geometry.PdfRectangle other) -> bool
+Thor.Pdf.Geometry.PdfRectangle.Height.get -> double
+Thor.Pdf.Geometry.PdfRectangle.IntersectsWith(Thor.Pdf.Geometry.PdfRectangle other) -> bool
+Thor.Pdf.Geometry.PdfRectangle.Left.get -> double
+Thor.Pdf.Geometry.PdfRectangle.Left.init -> void
+Thor.Pdf.Geometry.PdfRectangle.PdfRectangle() -> void
+Thor.Pdf.Geometry.PdfRectangle.PdfRectangle(double Left, double Bottom, double Right, double Top) -> void
+Thor.Pdf.Geometry.PdfRectangle.Right.get -> double
+Thor.Pdf.Geometry.PdfRectangle.Right.init -> void
+Thor.Pdf.Geometry.PdfRectangle.Top.get -> double
+Thor.Pdf.Geometry.PdfRectangle.Top.init -> void
+Thor.Pdf.Geometry.PdfRectangle.Union(Thor.Pdf.Geometry.PdfRectangle other) -> Thor.Pdf.Geometry.PdfRectangle
+Thor.Pdf.Geometry.PdfRectangle.Width.get -> double
+Thor.Pdf.Html.HtmlConversionOptions
+Thor.Pdf.Html.HtmlConversionOptions.BaseDirectory.get -> string?
+Thor.Pdf.Html.HtmlConversionOptions.BaseDirectory.init -> void
+Thor.Pdf.Html.HtmlConversionOptions.CompressionLevel.get -> System.IO.Compression.CompressionLevel
+Thor.Pdf.Html.HtmlConversionOptions.CompressionLevel.init -> void
+Thor.Pdf.Html.HtmlConversionOptions.Conformance.get -> Thor.Pdf.PdfConformance
+Thor.Pdf.Html.HtmlConversionOptions.Conformance.init -> void
+Thor.Pdf.Html.HtmlConversionOptions.DrawingDecimals.get -> int?
+Thor.Pdf.Html.HtmlConversionOptions.DrawingDecimals.init -> void
+Thor.Pdf.Html.HtmlConversionOptions.FontDirectories.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Thor.Pdf.Html.HtmlConversionOptions.FontDirectories.init -> void
+Thor.Pdf.Html.HtmlConversionOptions.HtmlConversionOptions() -> void
+Thor.Pdf.Html.HtmlConverter
+Thor.Pdf.Model.PdfArray
+Thor.Pdf.Model.PdfArray.Add(Thor.Pdf.Model.PdfObject! item) -> void
+Thor.Pdf.Model.PdfArray.Clear() -> void
+Thor.Pdf.Model.PdfArray.Contains(Thor.Pdf.Model.PdfObject! item) -> bool
+Thor.Pdf.Model.PdfArray.CopyTo(Thor.Pdf.Model.PdfObject![]! array, int arrayIndex) -> void
+Thor.Pdf.Model.PdfArray.Count.get -> int
+Thor.Pdf.Model.PdfArray.GetEnumerator() -> System.Collections.Generic.IEnumerator<Thor.Pdf.Model.PdfObject!>!
+Thor.Pdf.Model.PdfArray.IndexOf(Thor.Pdf.Model.PdfObject! item) -> int
+Thor.Pdf.Model.PdfArray.Insert(int index, Thor.Pdf.Model.PdfObject! item) -> void
+Thor.Pdf.Model.PdfArray.PdfArray() -> void
+Thor.Pdf.Model.PdfArray.PdfArray(System.Collections.Generic.IEnumerable<Thor.Pdf.Model.PdfObject!>! items) -> void
+Thor.Pdf.Model.PdfArray.Remove(Thor.Pdf.Model.PdfObject! item) -> bool
+Thor.Pdf.Model.PdfArray.RemoveAt(int index) -> void
+Thor.Pdf.Model.PdfArray.this[int index].get -> Thor.Pdf.Model.PdfObject!
+Thor.Pdf.Model.PdfArray.this[int index].set -> void
+Thor.Pdf.Model.PdfBoolean
+Thor.Pdf.Model.PdfBoolean.Value.get -> bool
+Thor.Pdf.Model.PdfDictionary
+Thor.Pdf.Model.PdfDictionary.Add(string! key, Thor.Pdf.Model.PdfObject! value) -> void
+Thor.Pdf.Model.PdfDictionary.ContainsKey(string! key) -> bool
+Thor.Pdf.Model.PdfDictionary.Count.get -> int
+Thor.Pdf.Model.PdfDictionary.GetEnumerator() -> System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<string!, Thor.Pdf.Model.PdfObject!>>!
+Thor.Pdf.Model.PdfDictionary.Keys.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Thor.Pdf.Model.PdfDictionary.PdfDictionary() -> void
+Thor.Pdf.Model.PdfDictionary.Remove(string! key) -> bool
+Thor.Pdf.Model.PdfDictionary.this[string! key].get -> Thor.Pdf.Model.PdfObject?
+Thor.Pdf.Model.PdfDictionary.this[string! key].set -> void
+Thor.Pdf.Model.PdfName
+Thor.Pdf.Model.PdfName.Equals(Thor.Pdf.Model.PdfName? other) -> bool
+Thor.Pdf.Model.PdfName.PdfName(string! value) -> void
+Thor.Pdf.Model.PdfName.Value.get -> string!
+Thor.Pdf.Model.PdfNull
+Thor.Pdf.Model.PdfNumber
+Thor.Pdf.Model.PdfNumber.Equals(Thor.Pdf.Model.PdfNumber? other) -> bool
+Thor.Pdf.Model.PdfNumber.IsInteger.get -> bool
+Thor.Pdf.Model.PdfNumber.PdfNumber(double value) -> void
+Thor.Pdf.Model.PdfNumber.PdfNumber(long value) -> void
+Thor.Pdf.Model.PdfNumber.Value.get -> double
+Thor.Pdf.Model.PdfObject
+Thor.Pdf.Model.PdfReference
+Thor.Pdf.Model.PdfReference.Equals(Thor.Pdf.Model.PdfReference? other) -> bool
+Thor.Pdf.Model.PdfReference.Generation.get -> int
+Thor.Pdf.Model.PdfReference.Number.get -> int
+Thor.Pdf.Model.PdfReference.PdfReference(int number, int generation) -> void
+Thor.Pdf.Model.PdfStream
+Thor.Pdf.Model.PdfStream.Dictionary.get -> Thor.Pdf.Model.PdfDictionary!
+Thor.Pdf.Model.PdfStream.GetData() -> byte[]!
+Thor.Pdf.Model.PdfStream.PdfStream() -> void
+Thor.Pdf.Model.PdfStream.RawData.get -> System.ReadOnlyMemory<byte>
+Thor.Pdf.Model.PdfStream.SetData(System.ReadOnlySpan<byte> data, bool compress = true) -> void
+Thor.Pdf.Model.PdfStream.SetRawData(System.ReadOnlySpan<byte> rawData) -> void
+Thor.Pdf.Model.PdfString
+Thor.Pdf.Model.PdfString.Bytes.get -> System.ReadOnlySpan<byte>
+Thor.Pdf.Model.PdfString.IsHex.get -> bool
+Thor.Pdf.Model.PdfString.PdfString(string! text) -> void
+Thor.Pdf.Model.PdfString.PdfString(System.ReadOnlySpan<byte> bytes, bool isHex = false) -> void
+Thor.Pdf.Model.PdfString.Text.get -> string!
+Thor.Pdf.PdfConformance
+Thor.Pdf.PdfConformance.None = 0 -> Thor.Pdf.PdfConformance
+Thor.Pdf.PdfConformance.PdfA2b = 1 -> Thor.Pdf.PdfConformance
+Thor.Pdf.PdfEncryptedDocumentException
+Thor.Pdf.PdfEncryptedDocumentException.PdfEncryptedDocumentException() -> void
+Thor.Pdf.PdfEncryptedDocumentException.PdfEncryptedDocumentException(string! message) -> void
+Thor.Pdf.PdfEncryptedDocumentException.PdfEncryptedDocumentException(string! message, System.Exception! innerException) -> void
+Thor.Pdf.PdfEncryption
+Thor.Pdf.PdfEncryption.OwnerPassword.get -> string!
+Thor.Pdf.PdfEncryption.PdfEncryption(string! userPassword, string! ownerPassword, Thor.Pdf.PdfPermissions permissions = Thor.Pdf.PdfPermissions.All) -> void
+Thor.Pdf.PdfEncryption.Permissions.get -> Thor.Pdf.PdfPermissions
+Thor.Pdf.PdfEncryption.UserPassword.get -> string!
+Thor.Pdf.PdfException
+Thor.Pdf.PdfException.PdfException() -> void
+Thor.Pdf.PdfException.PdfException(string! message) -> void
+Thor.Pdf.PdfException.PdfException(string! message, System.Exception! innerException) -> void
+Thor.Pdf.PdfLimitExceededException
+Thor.Pdf.PdfLimitExceededException.PdfLimitExceededException() -> void
+Thor.Pdf.PdfLimitExceededException.PdfLimitExceededException(string! message) -> void
+Thor.Pdf.PdfLimitExceededException.PdfLimitExceededException(string! message, System.Exception! innerException) -> void
+Thor.Pdf.PdfObjectStreams
+Thor.Pdf.PdfObjectStreams.Always = 1 -> Thor.Pdf.PdfObjectStreams
+Thor.Pdf.PdfObjectStreams.AsOpened = 0 -> Thor.Pdf.PdfObjectStreams
+Thor.Pdf.PdfObjectStreams.Never = 2 -> Thor.Pdf.PdfObjectStreams
+Thor.Pdf.PdfOpenOptions
+Thor.Pdf.PdfOpenOptions.CachePageText.get -> bool
+Thor.Pdf.PdfOpenOptions.CachePageText.init -> void
+Thor.Pdf.PdfOpenOptions.MaxDecodedStreamBytes.get -> long
+Thor.Pdf.PdfOpenOptions.MaxDecodedStreamBytes.init -> void
+Thor.Pdf.PdfOpenOptions.MaxFormXObjectDepth.get -> int
+Thor.Pdf.PdfOpenOptions.MaxFormXObjectDepth.init -> void
+Thor.Pdf.PdfOpenOptions.MaxGlyphsPerPage.get -> int
+Thor.Pdf.PdfOpenOptions.MaxGlyphsPerPage.init -> void
+Thor.Pdf.PdfOpenOptions.MaxOperationsPerPage.get -> int
+Thor.Pdf.PdfOpenOptions.MaxOperationsPerPage.init -> void
+Thor.Pdf.PdfOpenOptions.MaxPageContentBytes.get -> long
+Thor.Pdf.PdfOpenOptions.MaxPageContentBytes.init -> void
+Thor.Pdf.PdfOpenOptions.Password.get -> string?
+Thor.Pdf.PdfOpenOptions.Password.init -> void
+Thor.Pdf.PdfOpenOptions.PdfOpenOptions() -> void
+Thor.Pdf.PdfParseException
+Thor.Pdf.PdfParseException.PdfParseException() -> void
+Thor.Pdf.PdfParseException.PdfParseException(string! message) -> void
+Thor.Pdf.PdfParseException.PdfParseException(string! message, System.Exception! innerException) -> void
+Thor.Pdf.PdfPermissions
+Thor.Pdf.PdfPermissions.All = Thor.Pdf.PdfPermissions.Print | Thor.Pdf.PdfPermissions.Modify | Thor.Pdf.PdfPermissions.CopyContent | Thor.Pdf.PdfPermissions.Annotate | Thor.Pdf.PdfPermissions.FillForms | Thor.Pdf.PdfPermissions.ExtractForAccessibility | Thor.Pdf.PdfPermissions.Assemble | Thor.Pdf.PdfPermissions.PrintHighQuality -> Thor.Pdf.PdfPermissions
+Thor.Pdf.PdfPermissions.Annotate = 32 -> Thor.Pdf.PdfPermissions
+Thor.Pdf.PdfPermissions.Assemble = 1024 -> Thor.Pdf.PdfPermissions
+Thor.Pdf.PdfPermissions.CopyContent = 16 -> Thor.Pdf.PdfPermissions
+Thor.Pdf.PdfPermissions.ExtractForAccessibility = 512 -> Thor.Pdf.PdfPermissions
+Thor.Pdf.PdfPermissions.FillForms = 256 -> Thor.Pdf.PdfPermissions
+Thor.Pdf.PdfPermissions.Modify = 8 -> Thor.Pdf.PdfPermissions
+Thor.Pdf.PdfPermissions.None = 0 -> Thor.Pdf.PdfPermissions
+Thor.Pdf.PdfPermissions.Print = 4 -> Thor.Pdf.PdfPermissions
+Thor.Pdf.PdfPermissions.PrintHighQuality = 2048 -> Thor.Pdf.PdfPermissions
+Thor.Pdf.PdfSaveOptions
+Thor.Pdf.PdfSaveOptions.Encryption.get -> Thor.Pdf.PdfEncryption?
+Thor.Pdf.PdfSaveOptions.Encryption.init -> void
+Thor.Pdf.PdfSaveOptions.Incremental.get -> bool
+Thor.Pdf.PdfSaveOptions.Incremental.init -> void
+Thor.Pdf.PdfSaveOptions.ObjectStreams.get -> Thor.Pdf.PdfObjectStreams
+Thor.Pdf.PdfSaveOptions.ObjectStreams.init -> void
+Thor.Pdf.PdfSaveOptions.PdfSaveOptions() -> void
+Thor.Pdf.PdfSaveOptions.RemoveEncryption.get -> bool
+Thor.Pdf.PdfSaveOptions.RemoveEncryption.init -> void
+Thor.Pdf.PdfUnsupportedFeatureException
+Thor.Pdf.PdfUnsupportedFeatureException.PdfUnsupportedFeatureException() -> void
+Thor.Pdf.PdfUnsupportedFeatureException.PdfUnsupportedFeatureException(string! message) -> void
+Thor.Pdf.PdfUnsupportedFeatureException.PdfUnsupportedFeatureException(string! message, System.Exception! innerException) -> void
+Thor.Pdf.Search.PdfPageError
+Thor.Pdf.Search.PdfPageError.<Clone>$() -> Thor.Pdf.Search.PdfPageError!
+Thor.Pdf.Search.PdfPageError.Deconstruct(out int PageNumber, out Thor.Pdf.PdfException! Exception) -> void
+Thor.Pdf.Search.PdfPageError.Equals(Thor.Pdf.Search.PdfPageError? other) -> bool
+Thor.Pdf.Search.PdfPageError.Exception.get -> Thor.Pdf.PdfException!
+Thor.Pdf.Search.PdfPageError.Exception.init -> void
+Thor.Pdf.Search.PdfPageError.PageNumber.get -> int
+Thor.Pdf.Search.PdfPageError.PageNumber.init -> void
+Thor.Pdf.Search.PdfPageError.PdfPageError(int PageNumber, Thor.Pdf.PdfException! Exception) -> void
+Thor.Pdf.Search.PdfSearchHit
+Thor.Pdf.Search.PdfSearchHit.Context.get -> string!
+Thor.Pdf.Search.PdfSearchHit.Length.get -> int
+Thor.Pdf.Search.PdfSearchHit.PageNumber.get -> int
+Thor.Pdf.Search.PdfSearchHit.Quads.get -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Geometry.PdfQuad>!
+Thor.Pdf.Search.PdfSearchHit.Rectangles.get -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Geometry.PdfRectangle>!
+Thor.Pdf.Search.PdfSearchHit.StartIndex.get -> int
+Thor.Pdf.Search.PdfSearchHit.Text.get -> string!
+Thor.Pdf.Search.PdfSearchOptions
+Thor.Pdf.Search.PdfSearchOptions.CaseSensitive.get -> bool
+Thor.Pdf.Search.PdfSearchOptions.CaseSensitive.init -> void
+Thor.Pdf.Search.PdfSearchOptions.ContextLength.get -> int
+Thor.Pdf.Search.PdfSearchOptions.ContextLength.init -> void
+Thor.Pdf.Search.PdfSearchOptions.IgnoreDiacritics.get -> bool
+Thor.Pdf.Search.PdfSearchOptions.IgnoreDiacritics.init -> void
+Thor.Pdf.Search.PdfSearchOptions.JoinHyphenatedWords.get -> bool
+Thor.Pdf.Search.PdfSearchOptions.JoinHyphenatedWords.init -> void
+Thor.Pdf.Search.PdfSearchOptions.MatchAcrossLines.get -> bool
+Thor.Pdf.Search.PdfSearchOptions.MatchAcrossLines.init -> void
+Thor.Pdf.Search.PdfSearchOptions.MaxHits.get -> int?
+Thor.Pdf.Search.PdfSearchOptions.MaxHits.init -> void
+Thor.Pdf.Search.PdfSearchOptions.OnPageError.get -> System.Action<Thor.Pdf.Search.PdfPageError!>?
+Thor.Pdf.Search.PdfSearchOptions.OnPageError.init -> void
+Thor.Pdf.Search.PdfSearchOptions.PageNumbers.get -> System.Collections.Generic.IReadOnlyCollection<int>?
+Thor.Pdf.Search.PdfSearchOptions.PageNumbers.init -> void
+Thor.Pdf.Search.PdfSearchOptions.PdfSearchOptions() -> void
+Thor.Pdf.Search.PdfSearchOptions.RegexTimeout.get -> System.TimeSpan
+Thor.Pdf.Search.PdfSearchOptions.RegexTimeout.init -> void
+Thor.Pdf.Search.PdfSearchOptions.UseRegex.get -> bool
+Thor.Pdf.Search.PdfSearchOptions.UseRegex.init -> void
+Thor.Pdf.Search.PdfSearchOptions.WholeWord.get -> bool
+Thor.Pdf.Search.PdfSearchOptions.WholeWord.init -> void
+Thor.Pdf.Signatures.PdfSignature
+Thor.Pdf.Signatures.PdfSignature.Certificate.get -> System.Security.Cryptography.X509Certificates.X509Certificate2?
+Thor.Pdf.Signatures.PdfSignature.CoversWholeDocument.get -> bool
+Thor.Pdf.Signatures.PdfSignature.FieldName.get -> string!
+Thor.Pdf.Signatures.PdfSignature.Location.get -> string?
+Thor.Pdf.Signatures.PdfSignature.Location.init -> void
+Thor.Pdf.Signatures.PdfSignature.Name.get -> string?
+Thor.Pdf.Signatures.PdfSignature.Name.init -> void
+Thor.Pdf.Signatures.PdfSignature.Reason.get -> string?
+Thor.Pdf.Signatures.PdfSignature.Reason.init -> void
+Thor.Pdf.Signatures.PdfSignature.SigningTime.get -> System.DateTimeOffset?
+Thor.Pdf.Signatures.PdfSignature.SigningTime.init -> void
+Thor.Pdf.Signatures.PdfSignature.Status.get -> Thor.Pdf.Signatures.PdfSignatureStatus
+Thor.Pdf.Signatures.PdfSignature.SubFilter.get -> string?
+Thor.Pdf.Signatures.PdfSignature.SubFilter.init -> void
+Thor.Pdf.Signatures.PdfSignatureOptions
+Thor.Pdf.Signatures.PdfSignatureOptions.ContactInfo.get -> string?
+Thor.Pdf.Signatures.PdfSignatureOptions.ContactInfo.init -> void
+Thor.Pdf.Signatures.PdfSignatureOptions.FieldName.get -> string?
+Thor.Pdf.Signatures.PdfSignatureOptions.FieldName.init -> void
+Thor.Pdf.Signatures.PdfSignatureOptions.Location.get -> string?
+Thor.Pdf.Signatures.PdfSignatureOptions.Location.init -> void
+Thor.Pdf.Signatures.PdfSignatureOptions.Name.get -> string?
+Thor.Pdf.Signatures.PdfSignatureOptions.Name.init -> void
+Thor.Pdf.Signatures.PdfSignatureOptions.PdfSignatureOptions() -> void
+Thor.Pdf.Signatures.PdfSignatureOptions.Reason.get -> string?
+Thor.Pdf.Signatures.PdfSignatureOptions.Reason.init -> void
+Thor.Pdf.Signatures.PdfSignatureOptions.SigningTime.get -> System.DateTimeOffset?
+Thor.Pdf.Signatures.PdfSignatureOptions.SigningTime.init -> void
+Thor.Pdf.Signatures.PdfSignatureStatus
+Thor.Pdf.Signatures.PdfSignatureStatus.InvalidSignature = 2 -> Thor.Pdf.Signatures.PdfSignatureStatus
+Thor.Pdf.Signatures.PdfSignatureStatus.Malformed = 4 -> Thor.Pdf.Signatures.PdfSignatureStatus
+Thor.Pdf.Signatures.PdfSignatureStatus.Modified = 1 -> Thor.Pdf.Signatures.PdfSignatureStatus
+Thor.Pdf.Signatures.PdfSignatureStatus.Unsupported = 3 -> Thor.Pdf.Signatures.PdfSignatureStatus
+Thor.Pdf.Signatures.PdfSignatureStatus.Valid = 0 -> Thor.Pdf.Signatures.PdfSignatureStatus
+Thor.Pdf.Text.PdfPageText
+Thor.Pdf.Text.PdfPageText.Glyphs.get -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Text.PdfTextGlyph!>!
+Thor.Pdf.Text.PdfPageText.Lines.get -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Text.PdfTextLine!>!
+Thor.Pdf.Text.PdfPageText.PageNumber.get -> int
+Thor.Pdf.Text.PdfPageText.Text.get -> string!
+Thor.Pdf.Text.PdfPageText.Warnings.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Thor.Pdf.Text.PdfTextGlyph
+Thor.Pdf.Text.PdfTextGlyph.Bounds.get -> Thor.Pdf.Geometry.PdfRectangle
+Thor.Pdf.Text.PdfTextGlyph.FontName.get -> string!
+Thor.Pdf.Text.PdfTextGlyph.FontSize.get -> double
+Thor.Pdf.Text.PdfTextGlyph.IsWhitespace.get -> bool
+Thor.Pdf.Text.PdfTextGlyph.Quad.get -> Thor.Pdf.Geometry.PdfQuad
+Thor.Pdf.Text.PdfTextGlyph.Text.get -> string!
+Thor.Pdf.Text.PdfTextLine
+Thor.Pdf.Text.PdfTextLine.Bounds.get -> Thor.Pdf.Geometry.PdfRectangle
+Thor.Pdf.Text.PdfTextLine.Glyphs.get -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Text.PdfTextGlyph!>!
+Thor.Pdf.Text.PdfTextLine.StartIndex.get -> int
+Thor.Pdf.Text.PdfTextLine.Text.get -> string!
+~override Thor.Pdf.Drawing.PdfColor.Equals(object obj) -> bool
+~override Thor.Pdf.Drawing.PdfColor.ToString() -> string
+~override Thor.Pdf.Drawing.PdfGradientStop.Equals(object obj) -> bool
+~override Thor.Pdf.Drawing.PdfGradientStop.ToString() -> string
+~override Thor.Pdf.Geometry.PdfPoint.Equals(object obj) -> bool
+~override Thor.Pdf.Geometry.PdfPoint.ToString() -> string
+~override Thor.Pdf.Geometry.PdfQuad.Equals(object obj) -> bool
+~override Thor.Pdf.Geometry.PdfQuad.ToString() -> string
+~override Thor.Pdf.Geometry.PdfRectangle.Equals(object obj) -> bool
+~override Thor.Pdf.Geometry.PdfRectangle.ToString() -> string
