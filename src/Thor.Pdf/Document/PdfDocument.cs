@@ -497,7 +497,10 @@ public sealed partial class PdfDocument : IDisposable
     /// Inserts <paramref name="page"/> before the page at <paramref name="index"/>. A page of another document is copied
     /// in, with the attributes it inherits, its resources and annotations, and every object they reach, each copied once
     /// however many pages share it; links to pages of that document that are not added are written as null, links to
-    /// pages added later follow them. A page of this document that is already in it is copied as a second page.
+    /// pages added later follow them. The form fields of its widgets join this document's form, a root field whose name
+    /// is taken renamed with <c>_2</c>, <c>_3</c>…; when the document is saved, the bookmarks of that document that point
+    /// to pages added here (or hold such bookmarks) are appended after this document's own, named destinations made
+    /// explicit. A page of this document that is already in it is copied as a second page.
     /// <see cref="Pages"/> shows the change at once; each page is read from the document it comes from, which must stay
     /// open while its pages are read here.
     /// </summary>

@@ -3,7 +3,7 @@
 This page answers one question: which everyday PDF jobs Thor.Pdf can do, and which other tools do that it does not.
 It measures coverage, not speed; speed is in the [README](../README.md#performance).
 
-Of 73 jobs, Thor.Pdf does 45: 2 that no other tool here does, 43 that others do too. 26 are done by another tool and
+Of 73 jobs, Thor.Pdf does 47: 2 that no other tool here does, 45 that others do too. 24 are done by another tool and
 not by Thor.Pdf; they are the work list at the end. 2 are done by none of them.
 
 ## How it was measured
@@ -75,8 +75,8 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | Edit a signed PDF without breaking the signature | ✅ | ✅ | ➖ |  | ❌ |  |  | Thor.Pdf and others |
 | **Pages and assembly** | | | | | | | | |
 | Merge three PDFs | ✅ | ✅ | ✅ | ✅ | ✅ |  |  | Thor.Pdf and others |
-| Merge and keep the form fields | ❌ | ✅ | ✅ | ❌ | ❌ |  |  | **others only** |
-| Merge and keep the bookmarks | ❌ | ✅ | ❌ | ❌ | ❌ |  |  | **others only** |
+| Merge and keep the form fields | ✅ | ✅ | ✅ | ❌ | ❌ |  |  | Thor.Pdf and others |
+| Merge and keep the bookmarks | ✅ | ✅ | ❌ | ❌ | ❌ |  |  | Thor.Pdf and others |
 | Extract two pages to a new file | ✅ | ✅ | ✅ | ✅ | ✅ |  |  | Thor.Pdf and others |
 | Rotate and reorder pages | ✅ | ✅ | ✅ |  | ✅ |  |  | Thor.Pdf and others |
 | Watermark every page of an existing PDF | ✅ | ✅ | ✅ | ✅ | ✅ |  |  | Thor.Pdf and others |
@@ -126,8 +126,7 @@ Each line is a job another tool here does. They are the work list for coming rel
 - **PDF/A**: a CMYK output intent for print, so CMYK images.
 - **Signatures**: a visible appearance; signing an encrypted document. The signature that iText writes into an
   AES-256 document is reported `Malformed` by `document.Signatures`, while its CMS verifies.
-- **Assembly**: pages copied into another document lose the form fields and the bookmarks; no linearization; saving
-  does not compress the streams an opened file stores uncompressed.
+- **Assembly**: no linearization; saving does not compress the streams an opened file stores uncompressed.
 - **Annotations**: no API to add or read bookmarks, links or highlights (they can be reached through `Catalog`,
   `GetObject` and `AddObject`).
 - **Reading**: no API to extract images.

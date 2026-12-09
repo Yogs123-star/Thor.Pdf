@@ -12,6 +12,9 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
   the `/EmbeddedFiles` name tree and associates it with the document (`/AF`, `/AFRelationship`);
   `PdfDocument.Attachments` lists the embedded files of any document, with their name, MIME type, description,
   relationship and data. A PDF/A-2b document refuses attachments.
+- Merging: a page copied from another document (`AddPage`, `InsertPage`) brings its form fields into this document's
+  form (a root field whose name is taken becomes `name_2`), and on save the bookmarks of that document pointing to the
+  pages added are appended after this document's own, named destinations included.
 
 ## 0.1.0-preview.3 (December 2026)
 
