@@ -1,0 +1,50 @@
+# Changelog
+
+All notable changes to Thor.Pdf. The API can still change between preview versions; breaking changes are marked.
+
+## 0.1.0-preview.2 (unreleased)
+
+### HTML to PDF
+
+- **SVG drawings**, in the page or read as images: shapes, paths, groups, `use` and `symbol`, transforms, `viewBox`,
+  fill and stroke, drawn as vector paths.
+- SVG gradients drawn as native PDF shadings, for fills and strokes, with `spreadMethod` and `stop-opacity`.
+- SVG `text`, `tspan` and `textPath` in the page's fonts: `x`, `y`, `dx`, `dy` and `rotate` lists, `textLength`,
+  `text-anchor`, `letter-spacing`, a missing bold or italic imitated.
+- SVG `clipPath` and `mask` as clips and soft masks; `feDropShadow` and blurs, approached by a few faint copies.
+- `letter-spacing` in HTML text.
+- Fonts: WOFF2 fonts, font collections (`.ttc`), and bold and italic imitated when a family lacks them.
+- System fonts are indexed once per process and fonts are shared across conversions, so converting many documents
+  is faster.
+- Tables: a row is kept whole across pages, in nested tables too; header (`thead`) and footer (`tfoot`) rows repeat
+  on each page; a heading just before a table stays with its first rows.
+- Text in `white-space: nowrap` that overflows its line is broken instead of running off the page.
+
+### Writing
+
+- **AES-256 encryption on save** (revision 6): `PdfSaveOptions.Encryption`. `RemoveEncryption = true` saves an
+  encrypted document in clear.
+- Object streams are kept on save when the opened file had some. **Breaking:** `PdfSaveOptions.UseObjectStreams` is
+  now a `bool?`; `null` (the default) keeps what the file had.
+- Canvas API: linear and radial gradients (`PaintLinearGradient`, `PaintRadialGradient`) and luminosity soft masks
+  (`SetSoftMask`).
+- `PdfTextRun.LetterSpacing` for `DrawParagraph`.
+
+### Reading
+
+- `PdfDocument.ExtractText` no longer fills the page cache, so extracting a whole document once uses less memory.
+
+### Performance
+
+- One AES instance per thread for object encryption: AES-256 about 40 % faster.
+- Fewer allocations per element in HTML conversion and per `PdfOutput`.
+
+### Project
+
+- Samples in `samples/`: HTML invoice, form filling, merging, text extraction. CI builds and runs them.
+- Issue templates, `CONTRIBUTING.md`, and a publishing workflow with NuGet Trusted Publishing.
+
+## 0.1.0-preview.1 (3 December 2026)
+
+First preview: reading, text extraction and search, document creation and editing, forms, signatures, redaction,
+PDF/A-2b, and HTML to PDF.
