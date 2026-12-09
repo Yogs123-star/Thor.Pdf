@@ -86,6 +86,21 @@ public sealed class FormCreationTests
     }
 
     [Fact]
+    public void FlattenedButtons_ExtractAsTheirMarksOnlyWhenOn()
+    {
+        using var document = NewDocument();
+        document.Form.AddCheckBox(0, "oui", new PdfRectangle(72, 560, 86, 574), isChecked: true);
+        document.Form.AddCheckBox(0, "non", new PdfRectangle(72, 530, 86, 544));
+        document.Form.AddRadioGroup(0, "taille", [("S", new PdfRectangle(72, 500, 86, 514)), ("M", new PdfRectangle(100, 500, 114, 514))], "M");
+        document.Form.Flatten();
+
+        using var flat = SavedAndOpened(document);
+        var text = flat.Pages[0].ExtractText();
+        Assert.Equal(1, text.Count(c => c == '✔'));
+        Assert.Equal(1, text.Count(c => c == '●'));
+    }
+
+    [Fact]
     public void AFieldIsAddedToAFormAlreadyThere()
     {
         using var document = PdfDocument.Open(Path.Combine(AppContext.BaseDirectory, "Fixtures", "latex-form.pdf"));
