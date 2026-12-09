@@ -73,7 +73,8 @@ Encrypting costs Thor.Pdf about 0.7 ms more than iText because it writes revisio
 algorithm 2.B) is slow on purpose; iText 9 writes revision 5, deprecated by PDF 2.0 for its single SHA-256. These
 numbers measure speed only, not rendering fidelity: Chromium applies all of CSS, Thor.Pdf and pdfHTML a subset.
 The library's own benchmarks are in [benchmarks/Thor.Pdf.Benchmarks](benchmarks/Thor.Pdf.Benchmarks). The comparison
-project is kept outside the repository, because iText is licensed under the AGPL.
+project is kept outside the repository, because iText is licensed under the AGPL. Which jobs these tools do and
+Thor.Pdf does not, job by job, is in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ## Installation
 
@@ -305,6 +306,8 @@ every page, even when the page tree declares a wrong count: size anything by the
   standard, and Type 0 fonts whose embedded font has no Unicode cmap or is a CFF font.
 - Annotations without an appearance stream are not read, nor fields whose viewer must build it (`/NeedAppearances`);
   annotation metadata (`/Contents`, field names and values) has no API of its own.
+- No API to extract images, or to read bookmarks, link annotations and embedded files (they can be reached through
+  `Catalog` and `GetObject`); no rendering of pages to images.
 - Columns that a file draws in another order than column by column, or whose lines never share a baseline across
   the gutter, are read line by line across; at most 16 gutters are split per page and writing direction. A table drawn
   column by column whose cells average 15 characters or more is read column by column, and right-to-left columns are
@@ -312,11 +315,15 @@ every page, even when the page tree declares a wrong count: size anything by the
 
 ## Known limits of writing
 
+[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) sets these limits against what iText, qpdf, PdfPig, PDFsharp, QuestPDF
+and Chromium do.
+
 - Drawing: the canvas API has Device colour spaces only (no ICC, tiling patterns or blend modes, which only SVG
   filters use; gradients are linear
   and radial shadings painted over the clip, not fill colours, and soft masks are luminosity ones); no text shaping
   (GSUB/GPOS), so Arabic, Indic scripts and OpenType ligatures are not laid out; no kerning; CFF fonts with CIDs are
-  refused; no automatic pagination in `DrawParagraph` and `DrawTable`.
+  refused, and so are font collections (`.ttc`) in `PdfEmbeddedFont`, though the HTML converter reads them; no
+  automatic pagination in `DrawParagraph` and `DrawTable`.
 - Images: JPEG and PNG; PNG gamma, ICC profiles and EXIF orientation are ignored.
 - Forms: one value for multi-select list boxes; no JavaScript actions (formatting, calculation, validation); XFA is
   ignored and removed when flattening; no push buttons; created fields have no dotted (hierarchical) names.
@@ -324,10 +331,14 @@ every page, even when the page tree declares a wrong count: size anything by the
   certification signature; sign before any encryption. RSA-PSS and DSA signatures are reported as unsupported.
 - Redaction: the structure tree, bookmarks, metadata and embedded font programs are left untouched, so a font subset
   can still hold the glyphs of removed text; JPEG and inline images under an area are removed whole.
-- PDF/A: PDF/A-2b only (not 2u, 2a, 1 or 3); an existing PDF is not converted, and the conformance of an opened file
+- Editing: pages copied into another document (`AddPage`, `InsertPage`) leave the form fields and bookmarks of their
+  file behind; no linearization; saving does not compress the streams an opened file stores uncompressed; no API to
+  add bookmarks, link or markup annotations (highlights, notes) or embedded files, except through `Catalog` and
+  `AddObject`.
+- PDF/A: PDF/A-2b only (not 2u, 2a, 1 or 3, so no embedded files such as Factur-X invoices); an existing PDF is not converted, and the conformance of an opened file
   is not read; CMYK colours and images are refused, as the output intent is sRGB.
-- HTML: no floats, positioning, `min-`/`max-` sizes, pseudo-classes, attribute selectors, `var()` or WebP images;
-  colours with alpha are painted opaque. Vertical writing: a vertical box is not broken across pages (a whole
+- HTML: no floats, positioning, flexbox or grid layout, `min-`/`max-` sizes, pseudo-classes, attribute selectors,
+  `var()` or WebP images; colours with alpha are painted opaque; no tagged PDF (structure tree) for accessibility. Vertical writing: a vertical box is not broken across pages (a whole
   vertical document is one page high), the links, anchors and headings inside it are lost, a horizontal box inside it
   is laid out vertically, and no vertical glyph forms (`vert`) are applied, so upright punctuation such as 。 and 、
   keeps its horizontal place in its cell and brackets are turned rather than swapped; fonts without `vmtx` advance one
