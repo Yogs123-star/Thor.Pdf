@@ -2,7 +2,16 @@
 
 All notable changes to Thor.Pdf. The API can still change between preview versions; breaking changes are marked.
 
-## Unreleased
+## 0.1.0-preview.3 (December 2026)
+
+**This preview breaks code written for preview.2.** The public API is now frozen for 1.0: names will not change again
+before then. Three changes to make when you upgrade:
+
+| preview.2 | preview.3 |
+|---|---|
+| `UseObjectStreams = null` / `true` / `false` | `ObjectStreams = PdfObjectStreams.AsOpened` / `Always` / `Never` |
+| `document.Add(obj)` | `document.AddObject(obj)` |
+| `form.AddTextField(page: 0, ...)` (named argument) | `form.AddTextField(pageIndex: 0, ...)` |
 
 ### Changed (API frozen for 1.0)
 
