@@ -3,7 +3,7 @@
 This page answers one question: which everyday PDF jobs Thor.Pdf can do, and which other tools do that it does not.
 It measures coverage, not speed; speed is in the [README](../README.md#performance).
 
-Of 73 jobs, Thor.Pdf does 52: 2 that no other tool here does, 50 that others do too. 19 are done by another tool and
+Of 73 jobs, Thor.Pdf does 58: 2 that no other tool here does, 56 that others do too. 13 are done by another tool and
 not by Thor.Pdf; they are the work list at the end. 2 are done by none of them.
 
 ## How it was measured
@@ -83,9 +83,9 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | Compress a file stored uncompressed | ✅ | ✅ | ✅ |  | ❌ |  |  | Thor.Pdf and others |
 | Linearize (fast web view) | ➖ | ➖ | ✅ |  | ➖ |  |  | **others only** |
 | Attach a file to an existing PDF | ✅ | ✅ | ✅ | ➖ | ✅ |  |  | Thor.Pdf and others |
-| Add bookmarks to an existing PDF | ➖ | ✅ | ➖ | ✅ | ✅ |  |  | **others only** |
-| Add a web link to an existing page | ➖ | ✅ |  |  | ✅ |  |  | **others only** |
-| Highlight a found word (review annotation) | ➖ | ✅ |  |  | ➖ |  |  | **others only** |
+| Add bookmarks to an existing PDF | ✅ | ✅ | ➖ | ✅ | ✅ |  |  | Thor.Pdf and others |
+| Add a web link to an existing page | ✅ | ✅ |  |  | ✅ |  |  | Thor.Pdf and others |
+| Highlight a found word (review annotation) | ✅ | ✅ |  |  | ➖ |  |  | Thor.Pdf and others |
 | Change title and author | ✅ | ✅ | ➖ |  | ✅ |  |  | Thor.Pdf and others |
 | **Reading** | | | | | | | | |
 | French text with ligatures | ✅ | ✅ |  | ✅ | ➖ |  |  | Thor.Pdf and others |
@@ -94,9 +94,9 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | Text rotated 30° | ✅ | ✅ |  | ✅ | ➖ |  |  | Thor.Pdf and others |
 | Japanese (CID font from Chromium) | ✅ | ✅ |  | ✅ | ➖ |  |  | Thor.Pdf and others |
 | Arabic in logical order | ❌ | ❌ |  | ❌ | ➖ |  |  | none |
-| Extract the images of a page | ➖ | ✅ | ➖ | ✅ | ➖ |  |  | **others only** |
-| Read the links of a page | ➖ | ✅ | ✅ | ✅ | ✅ |  |  | **others only** |
-| Read the bookmarks | ➖ | ✅ | ✅ | ✅ | ✅ |  |  | **others only** |
+| Extract the images of a page | ✅ | ✅ | ➖ | ✅ | ➖ |  |  | Thor.Pdf and others |
+| Read the links of a page | ✅ | ✅ | ✅ | ✅ | ✅ |  |  | Thor.Pdf and others |
+| Read the bookmarks | ✅ | ✅ | ✅ | ✅ | ✅ |  |  | Thor.Pdf and others |
 | Read an attached file | ✅ | ✅ | ✅ | ✅ | ➖ |  |  | Thor.Pdf and others |
 | Read title, author and XMP | ✅ | ✅ |  | ✅ | ❌ |  |  | Thor.Pdf and others |
 | Search a word and get its rectangle | ✅ | ❌ |  |  |  |  |  | Thor.Pdf only |
@@ -122,9 +122,6 @@ Each line is a job another tool here does. They are the work list for coming rel
 - **Signatures**: a visible appearance; signing an encrypted document. The signature that iText writes into an
   AES-256 document is reported `Malformed` by `document.Signatures`, while its CMS verifies.
 - **Assembly**: no linearization.
-- **Annotations**: no API to add or read bookmarks, links or highlights (they can be reached through `Catalog`,
-  `GetObject` and `AddObject`).
-- **Reading**: no API to extract images.
 - **Redaction**: an image under the area is removed whole, where pdfSweep removes only the covered part.
 
 Done by none of the tools tested: extracting Arabic in logical order from Chromium's PDF (all three readers return the

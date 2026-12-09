@@ -229,6 +229,9 @@ canvas.SaveState()
 | Check signatures | `document.Signatures`: status, certificate, whether each covers the whole file |
 | Redact | `document.Redact(pageIndex, areas)`: the content under the areas is removed from the file, not just covered |
 | PDF/A-2b and 3b | `PdfDocument.Create(PdfConformance.PdfA2b)` or `PdfA3b`: XMP identification, sRGB output intent, embedded fonts enforced |
+| Bookmarks | `document.Outline` reads them (named destinations followed); `AddOutlineItem(title, pageIndex, parent)` adds one |
+| Links and highlights | `page.Links` reads the links; `AddLink(pageIndex, area, uri)` or `AddLink(pageIndex, area, targetPageIndex)` adds one; `AddHighlight(pageIndex, hit.Quads, color, note)` highlights what a search found |
+| Images | `page.GetImages()`: size, colour space, filter and placement of each image drawn; `ToFile()` gives JPEG as stored, or a PNG |
 | Attachments | `document.AddAttachment(name, data, mimeType, description, relationship)` embeds a file and associates it with the document; `document.Attachments` lists them. With `PdfA3b`, this is a Factur-X or ZUGFeRD invoice |
 | Output size | `DrawingDecimals` (decimals kept in drawn numbers), `CompressionLevel` (Flate level, `Optimal` by default), and `PdfSaveOptions.CompressStreams` to compress the streams an opened file stores uncompressed |
 
@@ -310,8 +313,8 @@ every page, even when the page tree declares a wrong count: size anything by the
   standard, and Type 0 fonts whose embedded font has no Unicode cmap or is a CFF font.
 - Annotations without an appearance stream are not read, nor fields whose viewer must build it (`/NeedAppearances`);
   annotation metadata (`/Contents`, field names and values) has no API of its own.
-- No API to extract images, or to read bookmarks and link annotations (they can be reached through `Catalog` and
-  `GetObject`); no rendering of pages to images.
+- Inline images (`BI` … `EI`) are not listed by `GetImages`; CMYK, Lab, CCITT and JBIG2 images give their samples,
+  not a file; soft masks and `/Decode` arrays are not applied to the PNG written. No rendering of pages to images.
 - Columns that a file draws in another order than column by column, or whose lines never share a baseline across
   the gutter, are read line by line across; at most 16 gutters are split per page and writing direction. A table drawn
   column by column whose cells average 15 characters or more is read column by column, and right-to-left columns are
@@ -334,8 +337,8 @@ and Chromium do.
   certification signature; sign before any encryption. RSA-PSS and DSA signatures are reported as unsupported.
 - Redaction: the structure tree, bookmarks, metadata and embedded font programs are left untouched, so a font subset
   can still hold the glyphs of removed text; JPEG and inline images under an area are removed whole.
-- Editing: no linearization; no API to
-  add bookmarks, link or markup annotations (highlights, notes), except through `Catalog` and `AddObject`.
+- Editing: no linearization; markup annotations other than highlights (notes, underlines, ink) are added through
+  `GetObject` and `AddObject` only.
 - PDF/A: PDF/A-2b and 3b only (not 2u, 2a, 3u, 3a or 1); an existing PDF is not converted, and the conformance of an
   opened file is not read; CMYK colours and images are refused, as the output intent is sRGB. A PDF/A-2b document
   refuses attachments (its embedded files must be PDF/A themselves): use PDF/A-3b. The Factur-X XMP extension schema
