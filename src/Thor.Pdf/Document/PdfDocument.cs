@@ -111,8 +111,11 @@ public sealed partial class PdfDocument : IDisposable
     /// <summary>The objects of each embedded font drawn in this document. Under the edit lock.</summary>
     private readonly Dictionary<Drawing.PdfEmbeddedFont, Drawing.EmbeddedFontObjects> _embeddedFonts = [];
 
-    /// <summary>The Type 0 font of <paramref name="font"/> in this document, noting the glyphs of <paramref name="text"/> as drawn with it.</summary>
-    internal Model.PdfReference EmbeddedFontObject(Drawing.PdfEmbeddedFont font, string text)
+    /// <summary>
+    /// The Type 0 font of <paramref name="font"/> in this document, its <c>Identity-V</c> one when <paramref name="vertical"/>,
+    /// noting the glyphs of <paramref name="text"/> as drawn with it.
+    /// </summary>
+    internal Model.PdfReference EmbeddedFontObject(Drawing.PdfEmbeddedFont font, string text, bool vertical = false)
     {
         lock (_editsSync)
         {
@@ -122,8 +125,8 @@ public sealed partial class PdfDocument : IDisposable
                 _embeddedFonts[font] = objects;
             }
 
-            objects.Use(text);
-            return objects.Reference;
+            objects.Use(text, vertical);
+            return vertical ? objects.VerticalReference(this) : objects.Reference;
         }
     }
 

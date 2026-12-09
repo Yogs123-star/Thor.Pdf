@@ -49,6 +49,8 @@ internal enum CssProperty
     BorderCollapse,
     BorderSpacing,
     VerticalAlign,
+    WritingMode,
+    TextOrientation,
 }
 
 /// <summary>The CSS-wide keywords, valid for every property.</summary>
@@ -67,7 +69,7 @@ internal enum CssWideKeyword
 /// </summary>
 internal static class CssProperties
 {
-    public const int Count = (int)CssProperty.VerticalAlign + 1;
+    public const int Count = (int)CssProperty.TextOrientation + 1;
 
     private static readonly string[] BorderStyles =
         ["none", "hidden", "dotted", "dashed", "solid", "double", "groove", "ridge", "inset", "outset"];
@@ -110,6 +112,9 @@ internal static class CssProperties
         [CssProperty.BorderCollapse] = Keyword("separate", "collapse"),
         [CssProperty.BorderSpacing] = BorderSpacing,
         [CssProperty.VerticalAlign] = Keyword("baseline", "sub", "super", "text-top", "text-bottom", "middle", "top", "bottom"),
+        // The SVG 1.1 values too, which CSS Writing Modes 3 keeps as aliases.
+        [CssProperty.WritingMode] = Keyword("horizontal-tb", "vertical-rl", "vertical-lr", "sideways-rl", "sideways-lr", "lr", "lr-tb", "rl", "rl-tb", "tb", "tb-rl"),
+        [CssProperty.TextOrientation] = Keyword("mixed", "upright", "sideways", "sideways-right"),
     };
 
     private static readonly Dictionary<string, CssProperty[]> Shorthands = new(StringComparer.Ordinal)
@@ -569,7 +574,7 @@ internal static class CssProperties
         foreach (var property in (CssProperty[])[CssProperty.Color, CssProperty.FontFamily, CssProperty.FontSize,
             CssProperty.FontWeight, CssProperty.FontStyle, CssProperty.LineHeight, CssProperty.TextAlign,
             CssProperty.TextIndent, CssProperty.LetterSpacing, CssProperty.WhiteSpace, CssProperty.ListStyleType, CssProperty.BorderCollapse,
-            CssProperty.BorderSpacing])
+            CssProperty.BorderSpacing, CssProperty.WritingMode, CssProperty.TextOrientation])
         {
             inherited[(int)property] = true;
         }
@@ -613,6 +618,8 @@ internal static class CssProperties
         initial[(int)CssProperty.BorderCollapse] = "separate";
         initial[(int)CssProperty.BorderSpacing] = (CssLength[])[CssLength.Points(0), CssLength.Points(0)];
         initial[(int)CssProperty.VerticalAlign] = "baseline";
+        initial[(int)CssProperty.WritingMode] = "horizontal-tb";
+        initial[(int)CssProperty.TextOrientation] = "mixed";
         return initial;
     }
 }

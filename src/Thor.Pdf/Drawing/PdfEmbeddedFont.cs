@@ -25,6 +25,8 @@ public sealed class PdfEmbeddedFont : PdfDrawingFont
     private readonly byte[] _data;
     private readonly Dictionary<int, int> _glyphs;
     private readonly double[] _widths;
+    private readonly double[]? _heights;
+    private PdfVerticalFont? _vertical;
 
     private PdfEmbeddedFont(byte[] data)
     {
@@ -77,6 +79,19 @@ public sealed class PdfEmbeddedFont : PdfDrawingFont
         for (var i = 0; i < GlyphCount; i++)
         {
             _widths[i] = Math.Round(U16(hmtx, 4 * Math.Min(i, metrics - 1)) * 1000.0 / UnitsPerEm, 4); // As /W writes them.
+        }
+
+        // Vertical advances (vhea, vmtx), for upright characters in vertical lines; a font without them takes one em.
+        var vhea = FindTable(font, "vhea"u8);
+        var vmtx = FindTable(font, "vmtx"u8);
+        var verticalMetrics = vhea.Length >= 36 ? U16(vhea, 34) : 0;
+        if (verticalMetrics > 0 && vmtx.Length >= 4 * Math.Min(verticalMetrics, GlyphCount))
+        {
+            _heights = new double[GlyphCount];
+            for (var i = 0; i < GlyphCount; i++)
+            {
+                _heights[i] = Math.Round(U16(vmtx, 4 * Math.Min(i, verticalMetrics - 1)) * 1000.0 / UnitsPerEm, 4);
+            }
         }
 
         _glyphs = ReadCharacterGlyphs(font, GlyphCount);
@@ -179,6 +194,19 @@ public sealed class PdfEmbeddedFont : PdfDrawingFont
     // A font without a no-break space draws it with its space, as browsers do.
     private int? Glyph(int codePoint) =>
         _glyphs.TryGetValue(codePoint, out var glyph) || (codePoint == 0xA0 && _glyphs.TryGetValue(0x20, out glyph)) ? glyph : null;
+
+    /// <summary>The same font drawn upright in vertical lines (Identity-V), each glyph advancing down by its <c>vmtx</c> height.</summary>
+    internal PdfDrawingFont Vertical => _vertical ??= new PdfVerticalFont(this);
+
+    /// <summary>The vertical advance of glyph <paramref name="glyph"/>, in thousandths of the font size: its <c>vmtx</c> height, else one em.</summary>
+    internal double Height(int glyph) => _heights?[glyph] ?? 1000;
+
+    /// <summary>
+    /// How far above the baseline the vertical origin of glyph <paramref name="glyph"/> is, in thousandths of the font
+    /// size: its height centred on the middle of the ascent and descent, as the ideographic em box is.
+    /// </summary>
+    // shortcut: no VORG or glyph tops (tsb), which place the origin exactly; upgrade if upright glyphs sit off centre.
+    internal double VerticalOrigin(int glyph) => Math.Round(((Ascent + Descent) / 2) + (Height(glyph) / 2), 4);
 
     /// <summary>The width of glyph <paramref name="glyph"/>, in thousandths of the font size.</summary>
     internal double Width(int glyph) => _widths[glyph];

@@ -106,7 +106,7 @@ internal sealed partial class HtmlLayout
         PlacePending(_y, 0);
 
         // A fixed height can leave text below the box's end: the last page is the lowest of everything drawn.
-        var end = Math.Max(_y, Math.Max(_boxes.Count > 0 ? _boxes.Max(box => box.Bottom) : 0, _texts.Count > 0 ? _texts.Max(text => text.Top + text.Line.Height) : 0));
+        var end = ColumnEnd();
         var pages = Math.Max(1, (int)Math.Min(MaxPages + 1, Math.Floor((end - Epsilon) / _contentHeight) + 1));
         if (pages > MaxPages)
         {
@@ -115,6 +115,7 @@ internal sealed partial class HtmlLayout
 
         var texts = _texts.ToLookup(text => PageOf(text.Top));
         var markers = _markers.ToLookup(marker => PageOf(marker.Top));
+        var flows = _flows.ToLookup(flow => PageOf(flow.Top));
         var links = new List<LinkArea>();
         var boxes = new List<Box>?[pages];
         foreach (var box in _boxes)
@@ -148,6 +149,11 @@ internal sealed partial class HtmlLayout
             {
                 var groups = canvas.DrawTextLines(text.Runs, [(text.Line, PdfY(page, text.Top))], text.X, text.Width, text.Alignment, text.Indent);
                 AddLinkAreas(page, text.Runs, groups, links);
+            }
+
+            foreach (var flow in flows[page])
+            {
+                DrawFlow(canvas, page, flow);
             }
         }
 
@@ -303,6 +309,10 @@ internal sealed partial class HtmlLayout
         var (marginLeft, marginRight) = (Resolve(margin.Left, containingWidth), Resolve(margin.Right, containingWidth));
         // shortcut: a table without rows (cells of display: table-cell straight in it, say) is laid out as a block.
         var grid = style.Display is "table" or "inline-table" && BuildGrid(element) is { Rows.Count: > 0 } built ? built : null;
+        // A vertical box in horizontal lines: its content laid out on its own, turned; as wide as its lines take.
+        var flow = !_vertical && style.IsVertical && grid is null && cellWidth is null
+            ? LayoutFlow(element, style, lines | (TextLines)(int)style.TextDecoration, link, border.Top + paddingTop + border.Bottom + paddingBottom)
+            : default((HtmlLayout Content, double Length)?);
         double width;
         if (cellWidth is { } outer)
         {
@@ -310,7 +320,7 @@ internal sealed partial class HtmlLayout
         }
         else if (style.Width.Unit == CssUnit.Auto && grid is null)
         {
-            width = containingWidth - marginLeft - marginRight - horizontal;
+            width = flow is { } laid ? laid.Content.ColumnEnd() : containingWidth - marginLeft - marginRight - horizontal;
         }
         else
         {
@@ -352,7 +362,13 @@ internal sealed partial class HtmlLayout
         var contentLeft = box.Left + border.Left + Resolve(padding.Left, containingWidth);
         var marker = style.Display == "list-item" ? AddMarker(element, style, contentLeft) : null;
         var contentTop = _y;
-        if (grid is not null)
+        if (flow is { } turned)
+        {
+            ResolveMargins(turned.Length);
+            _flows.Add(new(turned.Content, contentLeft, _y, width, turned.Length, style.WritingMode));
+            _y += turned.Length;
+        }
+        else if (grid is not null)
         {
             LayoutTable(grid, contentLeft, width, lines | (TextLines)(int)style.TextDecoration, link, keptBefore);
         }
@@ -407,7 +423,7 @@ internal sealed partial class HtmlLayout
 
     private void LayoutChildren(HtmlElement element, CssComputedStyle style, double left, double width, TextLines lines, string? link)
     {
-        var inline = new InlineContent();
+        var inline = new InlineContent(_vertical);
         var first = true;
         void Flush()
         {
@@ -417,7 +433,7 @@ internal sealed partial class HtmlLayout
                 first = false;
             }
 
-            inline = new InlineContent();
+            inline = new InlineContent(_vertical);
         }
 
         void Block(HtmlElement child, CssComputedStyle childStyle, InlineContext context)
@@ -643,8 +659,9 @@ internal sealed partial class HtmlLayout
     /// <summary>
     /// The runs of a block's inline content, its white space processed as <c>white-space</c> says (CSS Text 3, 4):
     /// collapsed to one space, line breaks kept, or all kept, a kept space being a no-break one where lines may not wrap.
+    /// In a vertical flow (<paramref name="vertical"/>), the characters that stand upright take their font's vertical form.
     /// </summary>
-    private sealed class InlineContent
+    private sealed class InlineContent(bool vertical)
     {
         private bool _afterSpace = true;
         private int _column;
@@ -713,7 +730,8 @@ internal sealed partial class HtmlLayout
 
             if (output.Length > 0)
             {
-                Runs.AddRange(HtmlFonts.Split(output.ToString(), fonts).Select(piece => run with { Text = piece.Text, Font = piece.Font, Synthetic = piece.Synthetic }));
+                var pieces = HtmlFonts.Split(output.ToString(), fonts).Select(piece => run with { Text = piece.Text, Font = piece.Font, Synthetic = piece.Synthetic });
+                Runs.AddRange(vertical ? pieces.SelectMany(piece => Upright(piece, style)) : pieces);
             }
         }
     }

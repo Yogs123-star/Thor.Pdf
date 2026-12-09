@@ -586,6 +586,21 @@ public sealed partial class PdfCanvas : IDisposable
         return this;
     }
 
+    /// <summary>Sets the blend mode (<c>/BM</c>, ISO 32000-1, 11.3.5), one of its PDF names such as <c>Multiply</c>.</summary>
+    internal PdfCanvas SetBlendMode(string mode)
+    {
+        RequireNoPath();
+        if (!_states.TryGetValue(("BM " + mode, 0), out var name))
+        {
+            var state = new PdfDictionary { ["Type"] = new PdfName("ExtGState"), ["BM"] = new PdfName(mode) };
+            name = AddResource("ExtGState", "GS", state);
+            _states[("BM " + mode, 0)] = name;
+        }
+
+        _content.Append('/').Append(name).Append(" gs\n");
+        return this;
+    }
+
     private PdfCanvas Opacity(string key, double opacity)
     {
         RequireNoPath();

@@ -230,10 +230,14 @@ public sealed partial class PdfCanvas
                 content.AppendNumber(run.LetterSpacing, Decimals).Append(" Tc\n");
             }
 
+            // Upright glyphs of a vertical line, which is drawn turned a quarter clockwise: turned back, their vertical
+            // origins on the middle of the line's ascent and descent, each advancing along the line. A synthetic italic
+            // slants by a quarter of the height, about 14 degrees, as Chrome and Edge do.
+            var (matrix, y) = run.Font is PdfVerticalFont ? ("0 1 -1 0 ", group.Baseline + ((run.Ascent - run.Descent) / 2))
+                : (italic ? "1 0 0.25 1 " : "1 0 0 1 ", group.Baseline);
             for (var i = 0; i < shown.Count; i++)
             {
-                // A synthetic italic slants by a quarter of the height, about 14 degrees, as Chrome and Edge do.
-                content.Append(italic ? "1 0 0.25 1 " : "1 0 0 1 ").AppendNumber(shown[i].Left, Decimals).Append(' ').AppendNumber(group.Baseline, Decimals).Append(" Tm\n")
+                content.Append(matrix).AppendNumber(shown[i].Left, Decimals).Append(' ').AppendNumber(y, Decimals).Append(" Tm\n")
                     .Append('<').Append(codes[i].Codes).Append("> Tj\n");
             }
 
