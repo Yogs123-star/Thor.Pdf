@@ -16,12 +16,12 @@ public sealed partial class PdfForm
     /// a signature. See <see cref="AddTextField"/> for the form and the checks.
     /// </summary>
     /// <param name="pageIndex">The page's place, from 0.</param>
-    /// <param name="name">The field's name, without dots, that no field of the form has.</param>
+    /// <param name="name">The field's full name, that no field of the form has; a dotted name such as <c>client.nom</c> puts the field under its parent fields, made when the form has none.</param>
     /// <param name="rectangle">Where the field is on the page.</param>
     /// <returns>The new field.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="pageIndex"/> is out of range.</exception>
-    /// <exception cref="ArgumentException">The name is empty, has a dot or is taken; or the rectangle is empty or not finite.</exception>
+    /// <exception cref="ArgumentException">The name or one of its dotted parts is empty, or the name is taken (by a field, its parent or its kid); or the rectangle is empty or not finite.</exception>
     public PdfFormField AddSignatureField(int pageIndex, string name, PdfRectangle rectangle) =>
         Create(pageIndex, name, Field("Sig", 0, TextAppearance), [rectangle], created => created.DrawEmpty(null));
 

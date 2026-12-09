@@ -17,8 +17,8 @@ namespace Thor.Pdf.Drawing;
 /// <remarks>
 /// A font with TrueType outlines is embedded as a subset holding only the glyphs drawn (and those composite glyphs
 /// use), when its document is saved. A font with CFF outlines is embedded whole. Fonts whose <c>OS/2</c> embedding
-/// permissions forbid embedding are refused; those that forbid subsetting are embedded whole. Font collections
-/// (<c>.ttc</c>) and <c>CFF2</c> outlines are not supported. One instance can be drawn in any number of documents.
+/// permissions forbid embedding are refused; those that forbid subsetting are embedded whole. From a font collection
+/// (<c>.ttc</c>), one font is read: the first, or the one given by its index. <c>CFF2</c> outlines are not supported. One instance can be drawn in any number of documents.
 /// </remarks>
 public sealed class PdfEmbeddedFont : PdfDrawingFont
 {
@@ -32,9 +32,9 @@ public sealed class PdfEmbeddedFont : PdfDrawingFont
     {
         _data = data;
         ReadOnlySpan<byte> font = data;
-        if (data.Length < 12 || U32(font, 0) == 0x74746366)
+        if (data.Length < 12)
         {
-            throw Unreadable(data.Length < 12 ? "it is too short" : "font collections (.ttc) are not supported");
+            throw Unreadable("it is too short");
         }
 
         var head = FindTable(font, "head"u8);
@@ -142,23 +142,60 @@ public sealed class PdfEmbeddedFont : PdfDrawingFont
     /// <summary>SHA-256 of the font file, which tells fonts of the same name apart in subset tags.</summary>
     internal byte[] Hash { get; }
 
-    /// <summary>Reads a font file.</summary>
-    /// <param name="path">Path of a .ttf or .otf file.</param>
+    /// <summary>Reads a font file; from a collection (<c>.ttc</c>), its first font.</summary>
+    /// <param name="path">Path of a .ttf, .otf or .ttc file.</param>
     /// <returns>The font.</returns>
     /// <exception cref="IOException">The file cannot be read.</exception>
     /// <exception cref="UnauthorizedAccessException">The file cannot be opened.</exception>
     /// <exception cref="ArgumentException">The file is not a supported font, or its permissions forbid embedding.</exception>
-    public static PdfEmbeddedFont FromFile(string path)
+    public static PdfEmbeddedFont FromFile(string path) => FromFile(path, 0);
+
+    /// <summary>Reads font <paramref name="collectionIndex"/> of a collection file (<c>.ttc</c>), or a single font file when it is 0.</summary>
+    /// <param name="path">Path of a .ttc, .ttf or .otf file.</param>
+    /// <param name="collectionIndex">The font's place in the collection, from 0.</param>
+    /// <returns>The font.</returns>
+    /// <exception cref="IOException">The file cannot be read.</exception>
+    /// <exception cref="UnauthorizedAccessException">The file cannot be opened.</exception>
+    /// <exception cref="ArgumentException">The file is not a supported font, has no such font, or its permissions forbid embedding.</exception>
+    public static PdfEmbeddedFont FromFile(string path, int collectionIndex)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
-        return new(File.ReadAllBytes(path));
+        return FromBytes(File.ReadAllBytes(path), collectionIndex);
     }
 
-    /// <summary>Reads a font from its bytes, which are copied.</summary>
-    /// <param name="data">The bytes of a .ttf or .otf file.</param>
+    /// <summary>Reads a font from its bytes, which are copied; from a collection (<c>.ttc</c>), its first font.</summary>
+    /// <param name="data">The bytes of a .ttf, .otf or .ttc file.</param>
     /// <returns>The font.</returns>
     /// <exception cref="ArgumentException">The bytes are not a supported font, or its permissions forbid embedding.</exception>
-    public static PdfEmbeddedFont FromBytes(ReadOnlySpan<byte> data) => new(data.ToArray());
+    public static PdfEmbeddedFont FromBytes(ReadOnlySpan<byte> data) => FromBytes(data, 0);
+
+    /// <summary>Reads font <paramref name="collectionIndex"/> of a collection (<c>.ttc</c>), or a single font when it is 0, from bytes that are copied.</summary>
+    /// <param name="data">The bytes of a .ttc, .ttf or .otf file.</param>
+    /// <param name="collectionIndex">The font's place in the collection, from 0.</param>
+    /// <returns>The font.</returns>
+    /// <exception cref="ArgumentException">The bytes are not a supported font, have no such font, or its permissions forbid embedding.</exception>
+    public static PdfEmbeddedFont FromBytes(ReadOnlySpan<byte> data, int collectionIndex)
+    {
+        if (!Html.FontCollection.IsCollection(data))
+        {
+            return collectionIndex == 0
+                ? new(data.ToArray())
+                : throw new ArgumentOutOfRangeException(nameof(collectionIndex), collectionIndex, "A single font file holds font 0 only.");
+        }
+
+        var count = Html.FontCollection.Offsets(data).Length;
+        if (count == 0)
+        {
+            throw Unreadable("the font collection holds no font, or is cut");
+        }
+
+        if ((uint)collectionIndex >= (uint)count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(collectionIndex), collectionIndex, "The collection has no such font.");
+        }
+
+        return new(Html.FontCollection.Extract(data, collectionIndex) ?? throw Unreadable("the font collection is cut"));
+    }
 
     /// <inheritdoc/>
     public override double MeasureText(string text, double size)

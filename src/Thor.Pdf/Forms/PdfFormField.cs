@@ -22,6 +22,7 @@ public sealed class PdfFormField
     private const int PushButtonFlag = 1 << 16;
     private const int ComboFlag = 1 << 17;
     private const int EditFlag = 1 << 18;
+    private const int MultiSelectFlag = 1 << 21;
 
     private readonly PdfDocument _document;
     private readonly PdfDictionary _acroForm;
@@ -64,6 +65,19 @@ public sealed class PdfFormField
         PdfArray { Count: > 0 } values => _document.Resolve(values[0]) is PdfString first ? first.Text : null,
         _ => null,
     };
+
+    /// <summary>
+    /// Every value: those of a list box with several selected, in their order; else <see cref="Value"/> alone, or
+    /// nothing when it is null.
+    /// </summary>
+    public IReadOnlyList<string> Values => Inherited("V") switch
+    {
+        PdfArray values => [.. values.Select(v => _document.Resolve(v)).OfType<PdfString>().Select(s => s.Text)],
+        _ => Value is { } one ? [one] : [],
+    };
+
+    /// <summary>Whether a list box lets several options be selected (<c>/Ff</c> bit 22).</summary>
+    public bool IsMultiSelect => Kind == PdfFieldKind.ListBox && (Flags & MultiSelectFlag) != 0;
 
     /// <summary>
     /// The values the field can take: the export values of a choice field's options (<c>/Opt</c>), the on states of a
@@ -143,7 +157,7 @@ public sealed class PdfFormField
                     throw new ArgumentException($"\"{value}\" is not one of the options of {Name}.", nameof(value));
                 }
 
-                Fill(new PdfString(value), value, index, font);
+                Fill(new PdfString(value), value, [index], font);
                 break;
             case PdfFieldKind.CheckBox or PdfFieldKind.RadioButton:
                 SetState(value);
@@ -151,6 +165,54 @@ public sealed class PdfFormField
             default:
                 throw new InvalidOperationException($"A field of kind {Kind} has no value to set.");
         }
+    }
+
+    /// <summary>
+    /// Selects <paramref name="values"/> in a list box, several only when it <see cref="IsMultiSelect"/>; none clears it.
+    /// Its appearance highlights them; see <see cref="SetValue"/> for the font.
+    /// </summary>
+    /// <param name="values">Options of the list box, each once.</param>
+    /// <param name="font">The font the appearance is drawn with; see <see cref="SetValue"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="values"/> is null.</exception>
+    /// <exception cref="ArgumentException">A value is not an option or is given twice, or several are given to a list that takes one.</exception>
+    /// <exception cref="InvalidOperationException">The field is not a list box.</exception>
+    public void SetValues(IReadOnlyList<string> values, PdfDrawingFont? font = null)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        if (Kind != PdfFieldKind.ListBox)
+        {
+            throw new InvalidOperationException($"{Name} is not a list box.");
+        }
+
+        if (values.Count > 1 && !IsMultiSelect)
+        {
+            throw new ArgumentException($"{Name} takes one value: it is not a multi-select list.", nameof(values));
+        }
+
+        var options = ChoiceOptions();
+        var indices = new List<int>();
+        foreach (var value in values)
+        {
+            var index = value is null ? -1 : options.FindIndex(option => option.Export == value);
+            if (index < 0 || indices.Contains(index))
+            {
+                throw new ArgumentException($"\"{value}\" is not one of the options of {Name}, or is given twice.", nameof(values));
+            }
+
+            indices.Add(index);
+        }
+
+        indices.Sort();
+        PdfObject stored = values.Count == 1 ? new PdfString(values[0]) : new PdfArray(values.Select(v => (PdfObject)new PdfString(v)));
+        if (values.Count == 0)
+        {
+            Draw(string.Empty, null, font);
+            _chain[0].Remove("V");
+            _chain[0].Remove("I");
+            return;
+        }
+
+        Fill(stored, values[0], indices, font);
     }
 
     /// <summary>Checks or unchecks a check box: sets it to its first on state, or to <c>Off</c>.</summary>
@@ -266,8 +328,9 @@ public sealed class PdfFormField
                 Draw(match < 0 ? value : options[match].Label, null, null);
                 break;
             case PdfFieldKind.ListBox:
-                var index = ChoiceOptions().FindIndex(option => option.Export == value);
-                Draw(value, index < 0 ? null : index, null);
+                var listed = ChoiceOptions();
+                var indices = Values.Select(v => listed.FindIndex(option => option.Export == v)).Where(i => i >= 0).Order().ToList();
+                Draw(value, indices.Count == 0 ? null : indices, null);
                 break;
         }
     }
@@ -276,13 +339,13 @@ public sealed class PdfFormField
     internal void DrawEmpty(PdfDrawingFont? font) => Draw(string.Empty, null, font);
 
     /// <summary>Draws every widget's appearance showing <paramref name="shown"/>, then sets the value: nothing changes if drawing fails.</summary>
-    private void Fill(PdfString value, string shown, int? selected, PdfDrawingFont? font)
+    private void Fill(PdfObject value, string shown, IReadOnlyList<int>? selected, PdfDrawingFont? font)
     {
         Draw(shown, selected, font);
         _chain[0]["V"] = value;
-        if (selected is { } index)
+        if (selected is { Count: > 0 })
         {
-            _chain[0]["I"] = new PdfArray([new PdfNumber(index)]);
+            _chain[0]["I"] = new PdfArray(selected.Select(index => (PdfObject)new PdfNumber(index)));
         }
         else
         {
@@ -291,7 +354,7 @@ public sealed class PdfFormField
     }
 
     /// <summary>Draws every widget's appearance first, then sets them all, so that a failure changes nothing.</summary>
-    private void Draw(string shown, int? selected, PdfDrawingFont? font)
+    private void Draw(string shown, IReadOnlyList<int>? selected, PdfDrawingFont? font)
     {
         var appearance = new FieldAppearance(_document, _acroForm, this, font);
         var drawn = Widgets

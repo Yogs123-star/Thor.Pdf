@@ -7,11 +7,12 @@ namespace Thor.Pdf.Html;
 /// <param name="Type">The element name in ASCII lower case, or null for any element.</param>
 /// <param name="Ids">The ids, matched case-sensitively.</param>
 /// <param name="Classes">The classes, matched case-sensitively.</param>
-internal sealed record CssCompound(string? Type, string[] Ids, string[] Classes)
+/// <param name="IsRoot">Whether it holds <c>:root</c>, the one pseudo-class read: the document's root element.</param>
+internal sealed record CssCompound(string? Type, string[] Ids, string[] Classes, bool IsRoot = false)
 {
     public bool Matches(HtmlElement element)
     {
-        if (Type is not null && Type != element.Name)
+        if ((Type is not null && Type != element.Name) || (IsRoot && element.Parent is not null))
         {
             return false;
         }
@@ -75,7 +76,7 @@ internal sealed record CssCompound(string? Type, string[] Ids, string[] Classes)
 
 /// <summary>
 /// A complex selector (Selectors 4): compounds joined by the descendant combinator (white space) or the child
-/// combinator (<c>&gt;</c>). Pseudo-classes, attribute selectors, the sibling combinators and escapes are not read:
+/// combinator (<c>&gt;</c>). Pseudo-classes but <c>:root</c>, attribute selectors, the sibling combinators and escapes are not read:
 /// a selector holding one is invalid, and so is the rule holding it, as in a browser that does not know them.
 /// </summary>
 internal sealed class CssSelector
@@ -94,7 +95,7 @@ internal sealed class CssSelector
         foreach (var compound in compounds)
         {
             ids += compound.Ids.Length;
-            classes += compound.Classes.Length;
+            classes += compound.Classes.Length + (compound.IsRoot ? 1 : 0);
             types += compound.Type is null ? 0 : 1;
         }
 
@@ -256,8 +257,22 @@ internal sealed class CssSelector
 
         var ids = new List<string>();
         var classes = new List<string>();
-        while (i < text.Length && text[i] is '#' or '.')
+        var root = false;
+        while (i < text.Length && text[i] is '#' or '.' or ':')
         {
+            if (text[i] == ':')
+            {
+                var at = i + 1;
+                if (ReadIdent(text, ref at) is not { } pseudo || !string.Equals(pseudo, "root", StringComparison.OrdinalIgnoreCase))
+                {
+                    return null;
+                }
+
+                root = true;
+                i = at;
+                continue;
+            }
+
             var list = text[i] == '#' ? ids : classes;
             i++;
             if (ReadIdent(text, ref i) is not { } value)
@@ -268,9 +283,9 @@ internal sealed class CssSelector
             list.Add(value);
         }
 
-        return type is null && !any && ids.Count == 0 && classes.Count == 0
+        return type is null && !any && !root && ids.Count == 0 && classes.Count == 0
             ? null
-            : new CssCompound(type, [.. ids], [.. classes]);
+            : new CssCompound(type, [.. ids], [.. classes], root);
     }
 
     // An identifier without escapes (CSS Syntax 3, 4.3.9).

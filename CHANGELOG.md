@@ -6,6 +6,13 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
 
 ### Added
 
+- Fonts: `PdfEmbeddedFont.FromFile(path, collectionIndex)` and `FromBytes(data, collectionIndex)` read a font of a
+  collection (`.ttc`); the one-argument forms take its first font instead of refusing the file.
+- `PdfSaveOptions.CompressStreams` Flate-compresses the streams an opened file stores without a filter (XMP aside).
+- HTML: CSS custom properties and `var()` (with fallbacks, inherited, in shorthands too), and the `:root` selector.
+- Forms: multi-select list boxes (`AddListBox(..., options, values)`, `PdfFormField.SetValues`, `Values`,
+  `IsMultiSelect`); dotted names such as `client.nom` create the field under its parents instead of being refused.
+
 - PDF/A-3b: `PdfConformance.PdfA3b`, for `PdfDocument.Create` and `HtmlConversionOptions.Conformance`. It draws as
   PDF/A-2b does and also allows embedded files of any type, which is what Factur-X and ZUGFeRD invoices need.
 - Attachments: `PdfDocument.AddAttachment(name, data, mimeType, description, relationship)` embeds a file, lists it in

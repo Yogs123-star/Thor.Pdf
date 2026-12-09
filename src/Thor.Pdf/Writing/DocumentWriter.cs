@@ -26,9 +26,10 @@ internal static class DocumentWriter
     /// is the catalog's number when edits gave it one; null to take the trailer's /Root. <paramref name="infoNumber"/> is
     /// the same for /Info. <paramref name="objectStreams"/> puts every object but streams and the encryption dictionary
     /// in object streams, and the cross-reference in a stream. <paramref name="encryption"/>, when given, replaces the
-    /// encryption read: a new one, written as a direct dictionary in the trailer, or none.
+    /// encryption read: a new one, written as a direct dictionary in the trailer, or none. <paramref name="compressStreams"/>
+    /// Flate-compresses the streams stored without a filter, XMP metadata aside.
     /// </summary>
-    public static void Write(PdfFileReader reader, Func<int, PdfObject?>? edited, int? rootNumber, int? infoNumber, Stream stream, bool objectStreams, CompressionLevel level = CompressionLevel.Optimal, Security.NewEncryption? encryption = null)
+    public static void Write(PdfFileReader reader, Func<int, PdfObject?>? edited, int? rootNumber, int? infoNumber, Stream stream, bool objectStreams, CompressionLevel level = CompressionLevel.Optimal, Security.NewEncryption? encryption = null, bool compressStreams = false)
     {
         var trailer = reader.Trailer;
         var numbering = new Numbering(reader, edited);
@@ -49,6 +50,10 @@ internal static class DocumentWriter
         }
 
         var trailerEntries = new TrailerEntries(root, info, encrypt, encryptor is null, firstId, numbering.Map);
+        if (compressStreams)
+        {
+            CompressPlainStreams(numbering.Objects, level);
+        }
 
         using var output = new PdfOutput(stream, hashed: true);
         var version = reader.Version.Length > 0 ? reader.Version : "1.7";
@@ -178,6 +183,31 @@ internal static class DocumentWriter
         output.Write(">>\nstream\n"u8);
         output.Write(data);
         output.Write(string.Create(CultureInfo.InvariantCulture, $"\nendstream\nendobj\nstartxref\n{xref}\n%%EOF\n"));
+    }
+
+    /// <summary>Replaces each stream without a filter by its Flate-compressed copy, when that is smaller. XMP metadata stays readable as text.</summary>
+    private static void CompressPlainStreams(List<PdfObject> objects, CompressionLevel level)
+    {
+        for (var i = 0; i < objects.Count; i++)
+        {
+            if (objects[i] is not PdfStream stream || stream.Dictionary.ContainsKey("Filter") || stream.Dictionary.Get("Type") is PdfName { Value: "Metadata" })
+            {
+                continue;
+            }
+
+            var compressed = Deflate(stream.RawData.Span, level);
+            if (compressed.Length >= stream.RawData.Length)
+            {
+                continue;
+            }
+
+            var entries = new Dictionary<string, PdfObject>(stream.Dictionary.Entries, StringComparer.Ordinal)
+            {
+                ["Filter"] = new PdfName("FlateDecode"),
+            };
+            entries.Remove("DecodeParms");
+            objects[i] = new PdfStream(new PdfDictionary(entries), compressed);
+        }
     }
 
     /// <summary>An object stream (7.5.7) holding <paramref name="members"/>, given by their index in the numbering.</summary>

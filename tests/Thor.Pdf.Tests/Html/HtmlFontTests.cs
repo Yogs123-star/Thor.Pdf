@@ -399,7 +399,7 @@ public sealed class HtmlFontTests : IDisposable
     }
 
     // A collection of fonts, their tables copied after the header and table directories, offsets from its start.
-    private static byte[] Collection(params byte[][] fonts)
+    internal static byte[] Collection(params byte[][] fonts)
     {
         var output = new MemoryStream();
         var header = new byte[12 + (4 * fonts.Length)];
