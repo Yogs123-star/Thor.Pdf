@@ -3,7 +3,7 @@
 This page answers one question: which everyday PDF jobs Thor.Pdf can do, and which other tools do that it does not.
 It measures coverage, not speed; speed is in the [README](../README.md#performance).
 
-Of 73 jobs, Thor.Pdf does 63: 2 that no other tool here does, 61 that others do too. 8 are done by another tool and
+Of 73 jobs, Thor.Pdf does 67: 2 that no other tool here does, 65 that others do too. 4 are done by another tool and
 not by Thor.Pdf; they are the work list at the end. 2 are done by none of them.
 
 ## How it was measured
@@ -32,10 +32,10 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | 250-row report, header repeated on each page | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
 | PNG, JPEG and inline SVG | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
 | WebP image | ❌ | ❌ |  |  |  |  | ✅ | **others only** |
-| `float: right` box beside the text | ❌ | ✅ |  |  |  |  | ✅ | **others only** |
-| Two columns with `display: flex` | ❌ | ✅ |  |  |  |  | ✅ | **others only** |
-| Three columns with `display: grid` | ❌ | ✅ |  |  |  |  | ✅ | **others only** |
-| Stamp with `position: absolute` | ❌ | ✅ |  |  |  |  | ✅ | **others only** |
+| `float: right` box beside the text | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
+| Two columns with `display: flex` | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
+| Three columns with `display: grid` | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
+| Stamp with `position: absolute` | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
 | CSS custom properties (`var()`) | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
 | Arabic shaping (lam-alef ligature) | ❌ | ❌ |  |  |  |  | ✅ | **others only** |
 | Japanese with a system `.ttc` font | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
@@ -116,7 +116,7 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 
 Each line is a job another tool here does. They are the work list for coming releases.
 
-- **HTML layout**: `float`, `display: flex`, `display: grid`, `position: absolute`, WebP images, Arabic shaping (and the shaping of other complex scripts), tagged PDF for accessibility.
+- **HTML**: WebP images, Arabic shaping (and the shaping of other complex scripts), tagged PDF for accessibility.
 - **Assembly**: no linearization.
 
 Done by none of the tools tested: extracting Arabic in logical order from Chromium's PDF (all three readers return the

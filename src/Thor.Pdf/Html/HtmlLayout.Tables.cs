@@ -39,17 +39,21 @@ internal sealed partial class HtmlLayout
         public (int Texts, int Boxes, int Markers) Start { get; set; }
 
         public (int Texts, int Boxes, int Markers) End { get; set; }
+
+        /// <summary>For a flex or grid item: where it sits in its row, from <c>align-items</c>, in place of <c>vertical-align</c>.</summary>
+        public string? Alignment { get; init; }
     }
 
     /// <summary>
     /// The grid of a table: its captions, rows (the first <paramref name="HeaderRows"/> those of its header groups, the
     /// last <paramref name="FooterRows"/> those of its footer groups) and
     /// cells, and how far the boxes on each side of each column and row line reach into it: minus the spacing between
-    /// separated borders, or the width of the border collapsed there.
+    /// separated borders, or the width of the border collapsed there. For a flex line or a CSS grid, <c>Widths</c> are
+    /// the columns' widths, already decided, and its rows have no style of their own.
     /// </summary>
     private sealed record TableGrid(
         List<HtmlElement> Captions, List<HtmlElement> Rows, List<TableCell> Cells, int ColumnCount,
-        double[] ColumnOverlaps, double[] RowOverlaps, int HeaderRows, int FooterRows);
+        double[] ColumnOverlaps, double[] RowOverlaps, int HeaderRows, int FooterRows, double[]? Widths = null);
 
     private TableGrid BuildGrid(HtmlElement table)
     {
@@ -286,7 +290,7 @@ internal sealed partial class HtmlLayout
             return;
         }
 
-        var widths = ColumnWidths(grid, width);
+        var widths = grid.Widths ?? ColumnWidths(grid, width);
         var x = new double[grid.ColumnCount + 1];
         x[0] = left - grid.ColumnOverlaps[0];
         for (var c = 0; c < grid.ColumnCount; c++)
@@ -402,14 +406,14 @@ internal sealed partial class HtmlLayout
     private double LayoutRow(TableRows table, int r, double rowTop, (int From, int To)? copy = null)
     {
         var (grid, x) = (table.Grid, table.X);
-        var rowStyle = _styles[grid.Rows[r]];
-        var rowBox = rowStyle.BackgroundColor is { } background ? new Box(rowStyle, x[0], x[^1] + grid.ColumnOverlaps[^1] - x[0], background) : null;
+        var rowStyle = grid.Widths is null ? _styles[grid.Rows[r]] : null;
+        var rowBox = rowStyle?.BackgroundColor is { } background ? new Box(rowStyle, x[0], x[^1] + grid.ColumnOverlaps[^1] - x[0], background) : null;
         if (rowBox is not null)
         {
             _boxes.Add(rowBox);
         }
 
-        var bottom = rowTop + (rowStyle.Height.Unit == CssUnit.Point ? rowStyle.Height.Value : 0);
+        var bottom = rowTop + (rowStyle?.Height.Unit == CssUnit.Point ? rowStyle.Height.Value : 0);
         // A copy of the header or footer leaves out its cells that reach into the body.
         bool InCopy(TableCell cell) => copy is not { } rows || (cell.Row >= rows.From && cell.LastRow < rows.To);
         foreach (var cell in table.ByRow[r].Where(InCopy))
@@ -483,10 +487,10 @@ internal sealed partial class HtmlLayout
     private void Align(TableCell cell, double bottom)
     {
         var box = cell.Box!;
-        var share = cell.Style.VerticalAlign switch
+        var share = (cell.Alignment ?? cell.Style.VerticalAlign) switch
         {
-            "middle" => 0.5,
-            "bottom" => 1.0,
+            "middle" or "center" => 0.5,
+            "bottom" or "flex-end" or "end" or "self-end" => 1.0,
             _ => 0.0,
         };
         var offset = (bottom - box.Bottom) * share;
@@ -541,6 +545,20 @@ internal sealed partial class HtmlLayout
 
     /// <summary>How narrow and how wide the content of a block can be, measured once.</summary>
     private (double Min, double Max) Measure(HtmlElement element, CssComputedStyle style)
+    {
+        var measuring = _measuring;
+        _measuring = true;
+        try
+        {
+            return MeasureCore(element, style);
+        }
+        finally
+        {
+            _measuring = measuring;
+        }
+    }
+
+    private (double Min, double Max) MeasureCore(HtmlElement element, CssComputedStyle style)
     {
         if (_measures.TryGetValue(element, out var known))
         {

@@ -113,6 +113,42 @@ internal sealed class CssComputedStyle
     /// <summary>The vertical alignment: <c>baseline</c>, <c>middle</c>, <c>top</c>, <c>bottom</c>…</summary>
     public string VerticalAlign => Get<string>(CssProperty.VerticalAlign);
 
+    /// <summary><c>float</c>: <c>none</c>, <c>left</c> or <c>right</c>.</summary>
+    public string Float => Get<string>(CssProperty.Float);
+
+    /// <summary><c>clear</c>: <c>none</c>, <c>left</c>, <c>right</c> or <c>both</c>.</summary>
+    public string Clear => Get<string>(CssProperty.Clear) switch { "inline-start" => "left", "inline-end" => "right", var v => v };
+
+    /// <summary><c>position</c>: <c>static</c>, <c>relative</c>, <c>absolute</c>, <c>fixed</c> or <c>sticky</c>.</summary>
+    public string Position => Get<string>(CssProperty.Position);
+
+    /// <summary>The <c>top</c>, <c>right</c>, <c>bottom</c> and <c>left</c> offsets.</summary>
+    public CssSides<CssLength> Inset => Sides<CssLength>(CssProperty.Top);
+
+    public string FlexDirection => Get<string>(CssProperty.FlexDirection);
+
+    public string FlexWrap => Get<string>(CssProperty.FlexWrap);
+
+    public double FlexGrow => Get<CssLength>(CssProperty.FlexGrow).Value;
+
+    public double FlexShrink => Get<CssLength>(CssProperty.FlexShrink).Value;
+
+    public CssLength FlexBasis => Get<CssLength>(CssProperty.FlexBasis);
+
+    public string JustifyContent => Get<string>(CssProperty.JustifyContent);
+
+    public string AlignItems => Get<string>(CssProperty.AlignItems);
+
+    public CssLength RowGap => Get<CssLength>(CssProperty.RowGap);
+
+    public CssLength ColumnGap => Get<CssLength>(CssProperty.ColumnGap);
+
+    /// <summary>The column tracks of a grid: lengths, percentages, <c>auto</c>, and fractions as <see cref="CssUnit.Number"/>.</summary>
+    public IReadOnlyList<CssLength> GridTemplateColumns => Get<CssLength[]>(CssProperty.GridTemplateColumns);
+
+    /// <summary>How many grid columns the element spans.</summary>
+    public int GridColumnSpan => (int)Get<CssLength>(CssProperty.GridColumn).Value;
+
     internal object? this[CssProperty property] => _values[(int)property];
 
     private T Get<T>(CssProperty property) => (T)_values[(int)property]!;

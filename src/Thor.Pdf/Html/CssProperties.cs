@@ -51,6 +51,24 @@ internal enum CssProperty
     VerticalAlign,
     WritingMode,
     TextOrientation,
+    Float,
+    Clear,
+    Position,
+    Top,
+    Right,
+    Bottom,
+    Left,
+    FlexDirection,
+    FlexWrap,
+    FlexGrow,
+    FlexShrink,
+    FlexBasis,
+    JustifyContent,
+    AlignItems,
+    RowGap,
+    ColumnGap,
+    GridTemplateColumns,
+    GridColumn,
 }
 
 /// <summary>The CSS-wide keywords, valid for every property.</summary>
@@ -69,7 +87,7 @@ internal enum CssWideKeyword
 /// </summary>
 internal static class CssProperties
 {
-    public const int Count = (int)CssProperty.TextOrientation + 1;
+    public const int Count = (int)CssProperty.GridColumn + 1;
 
     private static readonly string[] BorderStyles =
         ["none", "hidden", "dotted", "dashed", "solid", "double", "groove", "ridge", "inset", "outset"];
@@ -91,7 +109,7 @@ internal static class CssProperties
         [CssProperty.Display] = Keyword(
             "inline", "block", "inline-block", "list-item", "none", "contents", "table", "inline-table",
             "table-row-group", "table-header-group", "table-footer-group", "table-row", "table-column-group",
-            "table-column", "table-cell", "table-caption"),
+            "table-column", "table-cell", "table-caption", "flex", "inline-flex", "grid", "inline-grid", "flow-root"),
         [CssProperty.Color] = t => One(t) is { } c && CssValues.ParseColor(c) is { } color and not CssValues.Transparent ? color : null,
         [CssProperty.BackgroundColor] = Color,
         [CssProperty.FontFamily] = FontFamily,
@@ -115,7 +133,154 @@ internal static class CssProperties
         // The SVG 1.1 values too, which CSS Writing Modes 3 keeps as aliases.
         [CssProperty.WritingMode] = Keyword("horizontal-tb", "vertical-rl", "vertical-lr", "sideways-rl", "sideways-lr", "lr", "lr-tb", "rl", "rl-tb", "tb", "tb-rl"),
         [CssProperty.TextOrientation] = Keyword("mixed", "upright", "sideways", "sideways-right"),
+        [CssProperty.Float] = t => Keyword("none", "left", "right", "inline-start", "inline-end")(t) switch
+        {
+            "inline-start" => "left",
+            "inline-end" => "right",
+            var other => other,
+        },
+        [CssProperty.Clear] = Keyword("none", "left", "right", "both", "inline-start", "inline-end"),
+        [CssProperty.Position] = Keyword("static", "relative", "absolute", "fixed", "sticky"),
+        [CssProperty.Top] = t => Length(t, percent: true, negative: true, auto: true),
+        [CssProperty.Right] = t => Length(t, percent: true, negative: true, auto: true),
+        [CssProperty.Bottom] = t => Length(t, percent: true, negative: true, auto: true),
+        [CssProperty.Left] = t => Length(t, percent: true, negative: true, auto: true),
+        [CssProperty.FlexDirection] = Keyword("row", "row-reverse", "column", "column-reverse"),
+        [CssProperty.FlexWrap] = Keyword("nowrap", "wrap", "wrap-reverse"),
+        [CssProperty.FlexGrow] = t => Factor(t),
+        [CssProperty.FlexShrink] = t => Factor(t),
+        [CssProperty.FlexBasis] = t => One(t) is { } b && CssValues.Lower(b) == "content" ? CssLength.Auto : Length(t, percent: true, negative: false, auto: true),
+        [CssProperty.JustifyContent] = Keyword("normal", "flex-start", "flex-end", "start", "end", "left", "right", "center", "space-between", "space-around", "space-evenly", "stretch"),
+        [CssProperty.AlignItems] = Keyword("normal", "stretch", "flex-start", "flex-end", "start", "end", "self-start", "self-end", "center", "baseline"),
+        [CssProperty.RowGap] = Gap,
+        [CssProperty.ColumnGap] = Gap,
+        [CssProperty.GridTemplateColumns] = t => Tracks(t),
+        [CssProperty.GridColumn] = t => GridSpan(t),
     };
+
+    /// <summary>A flex factor: a number of 0 or more, kept as a <see cref="CssUnit.Number"/> length.</summary>
+    private static CssLength? Factor(List<string> tokens) =>
+        One(tokens) is { } token && CssValues.TryNumber(token, out var n) && n >= 0 ? new CssLength(n, CssUnit.Number) : null;
+
+    private static object? Gap(List<string> tokens) =>
+        One(tokens) is { } token && CssValues.Lower(token) == "normal" ? CssLength.Points(0) : Length(tokens, percent: true, negative: false, auto: false);
+
+    /// <summary>
+    /// The column tracks of <c>grid-template-columns</c>: lengths, percentages, <c>auto</c>, and fractions as
+    /// <see cref="CssUnit.Number"/> lengths; <c>repeat(n, …)</c> expanded, <c>minmax(a, b)</c> taken as b, <c>none</c> empty.
+    /// </summary>
+    // shortcut: repeat(auto-fill/auto-fit, …), line names and fit-content() are not read: the declaration is dropped.
+    private static CssLength[]? Tracks(List<string> tokens)
+    {
+        var text = string.Join(' ', tokens);
+        if (CssValues.Lower(text.Trim()) == "none")
+        {
+            return Array.Empty<CssLength>();
+        }
+
+        var tracks = new List<CssLength>();
+        return ReadTracks(text, tracks, 0) && tracks.Count is > 0 and <= 1000 ? tracks.ToArray() : null;
+    }
+
+    private static bool ReadTracks(string text, List<CssLength> tracks, int depth)
+    {
+        var i = 0;
+        while (i < text.Length)
+        {
+            if (char.IsWhiteSpace(text[i]))
+            {
+                i++;
+                continue;
+            }
+
+            var start = i;
+            var depthHere = 0;
+            while (i < text.Length && (depthHere > 0 || !char.IsWhiteSpace(text[i])))
+            {
+                depthHere += text[i] == '(' ? 1 : text[i] == ')' ? -1 : 0;
+                i++;
+            }
+
+            var token = text[start..i];
+            var lower = CssValues.Lower(token);
+            if (lower.StartsWith("repeat(", StringComparison.Ordinal) && lower.EndsWith(')') && depth == 0)
+            {
+                var inside = token[7..^1];
+                var comma = inside.IndexOf(',', StringComparison.Ordinal);
+                if (comma < 0 || !int.TryParse(inside[..comma].Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var count) || count is < 1 or > 1000)
+                {
+                    return false;
+                }
+
+                var unit = new List<CssLength>();
+                if (!ReadTracks(inside[(comma + 1)..], unit, depth + 1))
+                {
+                    return false;
+                }
+
+                for (var n = 0; n < count && tracks.Count <= 1000; n++)
+                {
+                    tracks.AddRange(unit);
+                }
+
+                continue;
+            }
+
+            if (lower.StartsWith("minmax(", StringComparison.Ordinal) && lower.EndsWith(')'))
+            {
+                var inside = token[7..^1];
+                var comma = inside.LastIndexOf(',');
+                token = comma < 0 ? inside : inside[(comma + 1)..].Trim();
+                lower = CssValues.Lower(token);
+            }
+
+            if (lower.EndsWith("fr", StringComparison.Ordinal) && CssValues.TryNumber(token[..^2], out var fraction) && fraction >= 0)
+            {
+                tracks.Add(new CssLength(fraction, CssUnit.Number));
+            }
+            else if (lower is "auto" or "min-content" or "max-content")
+            {
+                tracks.Add(CssLength.Auto);
+            }
+            else if (CssValues.TryLength(token, true, out var length) && length.Value >= 0)
+            {
+                tracks.Add(length);
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>How many columns an item spans: <c>span n</c>, <c>a / b</c> (b − a), <c>a / span n</c>; 1 for <c>auto</c> or a single line.</summary>
+    private static CssLength? GridSpan(List<string> tokens)
+    {
+        var text = CssValues.Lower(string.Join(' ', tokens));
+        var parts = text.Split('/', StringSplitOptions.TrimEntries);
+        static int? Span(string part) => part.StartsWith("span ", StringComparison.Ordinal) && int.TryParse(part[5..].Trim(), out var n) && n is >= 1 and <= 1000 ? n : null;
+        if (parts.Length == 1)
+        {
+            return parts[0] == "auto" || int.TryParse(parts[0], out _) ? new CssLength(1, CssUnit.Number)
+                : Span(parts[0]) is { } span ? new CssLength(span, CssUnit.Number) : null;
+        }
+
+        if (parts.Length != 2)
+        {
+            return null;
+        }
+
+        if (Span(parts[1]) is { } after)
+        {
+            return new CssLength(after, CssUnit.Number);
+        }
+
+        return int.TryParse(parts[0], out var from) && int.TryParse(parts[1], out var to) && to > from
+            ? new CssLength(Math.Min(to - from, 1000), CssUnit.Number)
+            : new CssLength(1, CssUnit.Number);
+    }
 
     private static readonly Dictionary<string, CssProperty[]> Shorthands = new(StringComparer.Ordinal)
     {
@@ -135,6 +300,13 @@ internal static class CssProperties
         ["page-break-before"] = [CssProperty.BreakBefore],
         ["page-break-after"] = [CssProperty.BreakAfter],
         ["list-style"] = [CssProperty.ListStyleType],
+        ["flex"] = [CssProperty.FlexGrow, CssProperty.FlexShrink, CssProperty.FlexBasis],
+        ["flex-flow"] = [CssProperty.FlexDirection, CssProperty.FlexWrap],
+        ["gap"] = [CssProperty.RowGap, CssProperty.ColumnGap],
+        ["grid-gap"] = [CssProperty.RowGap, CssProperty.ColumnGap],
+        ["grid-row-gap"] = [CssProperty.RowGap],
+        ["grid-column-gap"] = [CssProperty.ColumnGap],
+        ["inset"] = [CssProperty.Top, CssProperty.Right, CssProperty.Bottom, CssProperty.Left],
     };
 
     private static readonly Dictionary<string, CssProperty> Names = ReadNames();
@@ -193,6 +365,12 @@ internal static class CssProperties
             "background" => Background(tokens),
             "page-break-before" or "page-break-after" => PageBreak(properties[0], tokens),
             "list-style" => ListStyle(tokens),
+            "flex" => Flex(tokens),
+            "flex-flow" => FlexFlow(tokens),
+            "gap" or "grid-gap" => Gap(tokens.Take(1).ToList()) is { } row && Gap(tokens.Count > 1 ? tokens.Skip(1).Take(1).ToList() : tokens.Take(1).ToList()) is { } column && tokens.Count <= 2
+                ? [(CssProperty.RowGap, row), (CssProperty.ColumnGap, column)] : null,
+            "grid-row-gap" or "grid-column-gap" => Gap(tokens) is { } one ? [(properties[0], one)] : null,
+            "inset" => Box(properties, tokens),
             _ => TextDecoration(tokens) is { } line ? [(CssProperty.TextDecorationLine, line)] : null,
         };
     }
@@ -503,6 +681,61 @@ internal static class CssProperties
         return [(CssProperty.BackgroundColor, color)];
     }
 
+    /// <summary><c>flex</c>: <c>none</c>, <c>auto</c>, or grow, shrink and basis in any of their usual forms (CSS Flexbox 1, 7.2).</summary>
+    private static List<(CssProperty, object)>? Flex(List<string> tokens)
+    {
+        static (CssProperty, object)[] Of(double grow, double shrink, CssLength basis) =>
+            [(CssProperty.FlexGrow, new CssLength(grow, CssUnit.Number)), (CssProperty.FlexShrink, new CssLength(shrink, CssUnit.Number)), (CssProperty.FlexBasis, basis)];
+        if (tokens.Count == 1 && CssValues.Lower(tokens[0]) is "none" or "auto")
+        {
+            return [.. Of(CssValues.Lower(tokens[0]) == "auto" ? 1 : 0, CssValues.Lower(tokens[0]) == "auto" ? 1 : 0, CssLength.Auto)];
+        }
+
+        var numbers = new List<double>();
+        CssLength? basis = null;
+        foreach (var token in tokens)
+        {
+            if (CssValues.TryNumber(token, out var n) && n >= 0 && numbers.Count < 2 && basis is null)
+            {
+                numbers.Add(n);
+            }
+            else if (basis is null && (Length([token], percent: true, negative: false, auto: true) is { } b))
+            {
+                basis = b;
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        // flex: 1 means 1 1 0%; a basis alone means 1 1 basis.
+        return numbers.Count == 0 ? [.. Of(1, 1, basis ?? CssLength.Auto)]
+            : [.. Of(numbers[0], numbers.Count > 1 ? numbers[1] : 1, basis ?? new CssLength(0, CssUnit.Percent))];
+    }
+
+    private static List<(CssProperty, object)>? FlexFlow(List<string> tokens)
+    {
+        object? direction = null, wrap = null;
+        foreach (var token in tokens)
+        {
+            if (direction is null && Keyword("row", "row-reverse", "column", "column-reverse")([token]) is { } d)
+            {
+                direction = d;
+            }
+            else if (wrap is null && Keyword("nowrap", "wrap", "wrap-reverse")([token]) is { } w)
+            {
+                wrap = w;
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        return [(CssProperty.FlexDirection, direction ?? "row"), (CssProperty.FlexWrap, wrap ?? "nowrap")];
+    }
+
     // shortcut: list-style keeps its type; the position and image are read and dropped.
     private static List<(CssProperty, object)>? ListStyle(List<string> tokens)
     {
@@ -620,6 +853,25 @@ internal static class CssProperties
         initial[(int)CssProperty.VerticalAlign] = "baseline";
         initial[(int)CssProperty.WritingMode] = "horizontal-tb";
         initial[(int)CssProperty.TextOrientation] = "mixed";
+        initial[(int)CssProperty.Float] = "none";
+        initial[(int)CssProperty.Clear] = "none";
+        initial[(int)CssProperty.Position] = "static";
+        for (var p = CssProperty.Top; p <= CssProperty.Left; p++)
+        {
+            initial[(int)p] = CssLength.Auto;
+        }
+
+        initial[(int)CssProperty.FlexDirection] = "row";
+        initial[(int)CssProperty.FlexWrap] = "nowrap";
+        initial[(int)CssProperty.FlexGrow] = new CssLength(0, CssUnit.Number);
+        initial[(int)CssProperty.FlexShrink] = new CssLength(1, CssUnit.Number);
+        initial[(int)CssProperty.FlexBasis] = CssLength.Auto;
+        initial[(int)CssProperty.JustifyContent] = "normal";
+        initial[(int)CssProperty.AlignItems] = "normal";
+        initial[(int)CssProperty.RowGap] = CssLength.Points(0);
+        initial[(int)CssProperty.ColumnGap] = CssLength.Points(0);
+        initial[(int)CssProperty.GridTemplateColumns] = Array.Empty<CssLength>();
+        initial[(int)CssProperty.GridColumn] = new CssLength(1, CssUnit.Number);
         return initial;
     }
 }
