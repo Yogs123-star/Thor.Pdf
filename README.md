@@ -1,4 +1,8 @@
-<img src="https://raw.githubusercontent.com/Yogs123-star/Thor.Pdf/main/icon.png" alt="Thor.Pdf logo" width="96" align="right">
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Yogs123-star/Thor.Pdf/main/icon.png" alt="Thor.Pdf logo" width="160">
+</p>
+
+<p align="center"><em>HTML to PDF, extraction and editing for .NET. No browser, no dependency beyond .NET.</em></p>
 
 # Thor.Pdf
 
