@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Thor.Pdf contributors
 // Licensed under the MIT License. See LICENSE in the repository root.
 
+using System.Globalization;
 using Thor.Pdf.Document;
 using Thor.Pdf.Drawing;
 using Thor.Pdf.Model;
@@ -10,7 +11,9 @@ namespace Thor.Pdf.Forms;
 /// <summary>
 /// The normal appearances of a created check box's or radio button's widget (ISO 32000-1, 12.7.4.2.3): a white box
 /// with a black border, square for a check box and round for a radio button, with a check mark or a dot in the on
-/// state. They are drawn with paths, so that they need no font.
+/// state. They are drawn with paths, so that they need no font; the on state also shows its ZapfDingbats mark (✔ or ●)
+/// as invisible text (render mode 3), so that the mark is read back once the field is flattened. PDF/A does not ask
+/// that a font used only in mode 3 be embedded (ISO 19005-2, 6.2.11.4.1).
 /// </summary>
 internal static class ButtonAppearance
 {
@@ -35,6 +38,17 @@ internal static class ButtonAppearance
         stream.Dictionary["Type"] = new PdfName("XObject");
         stream.Dictionary["Subtype"] = new PdfName("Form");
         stream.Dictionary["BBox"] = new PdfArray([new PdfNumber(0), new PdfNumber(0), new PdfNumber(w), new PdfNumber(h)]);
+        if (on)
+        {
+            stream.Dictionary["Resources"] = new PdfDictionary
+            {
+                ["Font"] = new PdfDictionary
+                {
+                    ["ZaDb"] = new PdfDictionary { ["Type"] = new PdfName("Font"), ["Subtype"] = new PdfName("Type1"), ["BaseFont"] = new PdfName("ZapfDingbats") },
+                },
+            };
+        }
+
         using (var canvas = new PdfCanvas(document, stream))
         {
             canvas.SetFillColor(PdfColor.Gray(1)).SetStrokeColor(PdfColor.Gray(0)).SetLineWidth(1);
@@ -55,6 +69,13 @@ internal static class ButtonAppearance
                     canvas.SetLineWidth(Math.Max(1, r / 5)).SetLineCap(PdfLineCap.Round).SetLineJoin(PdfLineJoin.Round)
                         .MoveTo(cx - (r * 0.55), cy).LineTo(cx - (r * 0.15), cy - (r * 0.45)).LineTo(cx + (r * 0.6), cy + (r * 0.5)).Stroke();
                 }
+            }
+
+            if (on)
+            {
+                // ZapfDingbats codes: 4 is a20 (U+2714), l is a71 (U+25CF), the marks readers draw for these buttons.
+                var size = Math.Max(1, r).ToString("0.##", CultureInfo.InvariantCulture);
+                canvas.WriteOperators($"BT 3 Tr /ZaDb {size} Tf {(cx - (r / 2)).ToString("0.##", CultureInfo.InvariantCulture)} {(cy - (r / 3)).ToString("0.##", CultureInfo.InvariantCulture)} Td ({(round ? "l" : "4")}) Tj ET");
             }
         }
 

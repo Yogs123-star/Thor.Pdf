@@ -2,6 +2,13 @@
 
 All notable changes to Thor.Pdf. The API can still change between preview versions; breaking changes are marked.
 
+## Unreleased
+
+### Fixed
+
+- A check box or radio button created with `AddCheckBox` or `AddRadioGroup` and then flattened now reads back as ✔
+  or ● in `ExtractText`: its on-state appearance also carries the ZapfDingbats mark as invisible text.
+
 ## 0.1.0-preview.2 (December 2026)
 
 ### HTML to PDF
