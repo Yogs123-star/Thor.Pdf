@@ -29,12 +29,13 @@ internal enum TextSynthesis
 /// (<paramref name="LineHeight"/>, in user space units) and the background HTML gives inline elements. A run with an
 /// <paramref name="Image"/> is that image instead of text: one object character, <paramref name="ImageWidth"/> wide and
 /// as high as its line height, standing on the baseline; so is a run with a <paramref name="Picture"/>, drawn by it.
-/// <paramref name="Link"/> is what the run links to, for the caller; <paramref name="Synthetic"/> the styles its font lacks.
+/// <paramref name="Link"/> is what the run links to, for the caller; <paramref name="Synthetic"/> the styles its font lacks;
+/// <paramref name="LetterSpacing"/> the space added after each character (the <c>Tc</c> operator).
 /// </summary>
 internal sealed record TextRun(
     string Text, PdfDrawingFont Font, double Size, double LineHeight, PdfColor? Color,
     TextLines Lines = TextLines.None, PdfColor? Background = null, PdfImage? Image = null, double ImageWidth = 0,
-    string? Link = null, TextSynthesis Synthetic = TextSynthesis.None, PdfPicture? Picture = null)
+    string? Link = null, TextSynthesis Synthetic = TextSynthesis.None, PdfPicture? Picture = null, double LetterSpacing = 0)
 {
     /// <summary>The text of an image run.</summary>
     public const string ObjectText = "\uFFFC";
@@ -146,7 +147,11 @@ internal static class RichTextLayout
             return _lines;
         }
 
-        private double Measure(int run, string text) => runs[run].IsObject ? runs[run].ImageWidth : runs[run].Font.MeasureText(text, runs[run].Size);
+        private double Measure(int run, string text) => runs[run] switch
+        {
+            { IsObject: true } r => r.ImageWidth,
+            var r => r.Font.MeasureText(text, r.Size) + (r.LetterSpacing == 0 ? 0 : r.LetterSpacing * text.EnumerateRunes().Count()),
+        };
 
         private void FlushWord()
         {

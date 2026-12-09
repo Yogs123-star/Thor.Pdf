@@ -23,4 +23,10 @@ public sealed record PdfTextRun(string Text, PdfDrawingFont Font, double Size)
 
     /// <summary>Whether a line is drawn through the text.</summary>
     public bool Strikethrough { get; init; }
+
+    /// <summary>
+    /// The space added after each character, in user space units (the <c>Tc</c> operator, CSS <c>letter-spacing</c>);
+    /// negative to tighten. 0 by default.
+    /// </summary>
+    public double LetterSpacing { get; init; }
 }

@@ -129,8 +129,8 @@ internal sealed partial class SvgPicture
             return shading;
         }
 
-        var opacity = list.Any(stop => stop.Alpha < 1) ? Shading("DeviceGray", Function([.. list.Select(stop => (stop.Offset, new[] { stop.Alpha }))])) : null;
-        return new SvgGradient(matrix, Shading("DeviceRGB", Function([.. list.Select(stop => (stop.Offset, stop.Rgb))])), opacity, space);
+        var opacity = list.Any(stop => stop.Alpha < 1) ? Shading("DeviceGray", PdfCanvas.GradientFunction([.. list.Select(stop => (stop.Offset, new[] { stop.Alpha }))])) : null;
+        return new SvgGradient(matrix, Shading("DeviceRGB", PdfCanvas.GradientFunction([.. list.Select(stop => (stop.Offset, stop.Rgb))])), opacity, space);
     }
 
     /// <summary>
@@ -268,49 +268,6 @@ internal sealed partial class SvgPicture
         PdfColorSpace.Rgb => [.. color.Components],
         _ => [.. color.Components.Take(3).Select(c => (1 - c) * (1 - color.Components[3]))],
     };
-
-    /// <summary>
-    /// The colour from 0 to 1: one exponential function from each stop to the next, stitched at their offsets; two stops at
-    /// the same offset make a sharp edge there, with no function between them.
-    /// </summary>
-    private static PdfDictionary Function(List<(double Offset, double[] Values)> stops)
-    {
-        var parts = new List<PdfDictionary>();
-        var bounds = new List<double>();
-        for (var i = 0; i + 1 < stops.Count; i++)
-        {
-            if (stops[i + 1].Offset > stops[i].Offset)
-            {
-                if (parts.Count > 0)
-                {
-                    bounds.Add(stops[i].Offset);
-                }
-
-                parts.Add(new PdfDictionary
-                {
-                    ["FunctionType"] = new PdfNumber(2),
-                    ["Domain"] = Numbers([0, 1]),
-                    ["C0"] = Numbers(stops[i].Values),
-                    ["C1"] = Numbers(stops[i + 1].Values),
-                    ["N"] = new PdfNumber(1),
-                });
-            }
-        }
-
-        if (parts.Count == 1)
-        {
-            return parts[0];
-        }
-
-        return new PdfDictionary
-        {
-            ["FunctionType"] = new PdfNumber(3),
-            ["Domain"] = Numbers([0, 1]),
-            ["Functions"] = new PdfArray(parts),
-            ["Bounds"] = Numbers([.. bounds]),
-            ["Encode"] = Numbers([.. parts.SelectMany(_ => new double[] { 0, 1 })]),
-        };
-    }
 
     private static PdfArray Numbers(double[] values) =>
         new(values.Select(value => new PdfNumber(Math.Round(value, 6, MidpointRounding.AwayFromZero))));

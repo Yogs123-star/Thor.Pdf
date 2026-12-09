@@ -121,10 +121,24 @@ public sealed partial class PdfCanvas : IDisposable
     /// <summary>
     /// Sets as soft mask (ISO 32000-1, 11.6.5.2) the luminosity of what <paramref name="draw"/> draws on a transparency
     /// group, in the current user space and inside the box from (<paramref name="left"/>, <paramref name="bottom"/>) to
-    /// (<paramref name="right"/>, <paramref name="top"/>): what it leaves black, or does not draw, is masked out.
+    /// (<paramref name="right"/>, <paramref name="top"/>): what it draws white shows what is drawn next, grey shows it
+    /// partly, and what it leaves black, or does not draw, is masked out. A grey gradient
+    /// (<see cref="PaintLinearGradient"/>) makes a fade. The mask holds until <see cref="RestoreState"/>: set it
+    /// after <see cref="SaveState"/>.
     /// </summary>
-    internal PdfCanvas SetSoftMask(double left, double bottom, double right, double top, Action<PdfCanvas> draw)
+    /// <param name="left">Horizontal coordinate of one side of the mask's box.</param>
+    /// <param name="bottom">Vertical coordinate of one side of the mask's box.</param>
+    /// <param name="right">Horizontal coordinate of the other side.</param>
+    /// <param name="top">Vertical coordinate of the other side.</param>
+    /// <param name="draw">Draws the mask on the canvas it is given, which is disposed after it returns.</param>
+    /// <returns>This canvas.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="draw"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A coordinate is not finite.</exception>
+    /// <exception cref="InvalidOperationException">A path is under way.</exception>
+    /// <exception cref="ObjectDisposedException">The canvas was disposed.</exception>
+    public PdfCanvas SetSoftMask(double left, double bottom, double right, double top, Action<PdfCanvas> draw)
     {
+        ArgumentNullException.ThrowIfNull(draw);
         RequireNoPath();
         var group = new PdfStream();
         group.Dictionary["Type"] = new PdfName("XObject");
@@ -149,16 +163,23 @@ public sealed partial class PdfCanvas : IDisposable
 
     /// <summary>
     /// Shows <paramref name="runs"/> in one text object in render <paramref name="mode"/> (0 fill, 1 stroke, 2 both, 7
-    /// clip to the glyphs), each placed by its text matrix (<c>Tm</c>).
+    /// clip to the glyphs), each placed by its text matrix (<c>Tm</c>) and its characters spaced by its <c>Tc</c>.
     /// </summary>
-    internal PdfCanvas ShowText(int mode, IReadOnlyList<(string Text, PdfDrawingFont Font, double Size, double[] Matrix)> runs)
+    internal PdfCanvas ShowText(int mode, IReadOnlyList<(string Text, PdfDrawingFont Font, double Size, double[] Matrix, double Spacing)> runs)
     {
         RequireNoPath();
         var content = new StringBuilder("BT\n").Append((char)('0' + Math.Clamp(mode, 0, 7))).Append(" Tr\n");
-        foreach (var (text, font, size, matrix) in runs)
+        var spacing = 0.0;
+        foreach (var (text, font, size, matrix, runSpacing) in runs)
         {
             var (codes, reference) = font.Show(text, _document);
             content.Append(FontOperator(font, reference, Finite(size)));
+            if (runSpacing != spacing)
+            {
+                spacing = Finite(runSpacing);
+                content.AppendNumber(spacing, Decimals).Append(" Tc\n");
+            }
+
             foreach (var value in matrix)
             {
                 content.AppendNumber(Finite(value), Decimals).Append(' ');
@@ -167,7 +188,8 @@ public sealed partial class PdfCanvas : IDisposable
             content.Append("Tm\n<").Append(codes).Append("> Tj\n");
         }
 
-        _content.Append(content.Append("ET\n"));
+        // The text state outlives the text object: the canvas's other text expects no spacing.
+        _content.Append(content.Append(spacing != 0 ? "0 Tc\nET\n" : "ET\n"));
         return this;
     }
 

@@ -66,7 +66,7 @@ public sealed partial class PdfCanvas
             CheckLayout(run.Size, lineSpacing);
             var text = run.Text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
             var lines = (run.Underline ? TextLines.Underline : 0) | (run.Strikethrough ? TextLines.LineThrough : 0);
-            textRuns.Add(new(text, run.Font, run.Size, Finite(lineSpacing * run.Size), run.Color, lines));
+            textRuns.Add(new(text, run.Font, run.Size, Finite(lineSpacing * run.Size), run.Color, lines, LetterSpacing: Finite(run.LetterSpacing, nameof(runs))));
         }
 
         var broken = RichTextLayout.Break(textRuns, width);
@@ -225,6 +225,11 @@ public sealed partial class PdfCanvas
         {
             var codes = shown.Select(item => run.Font.Show(item.Text, _document)).ToList();
             var content = new StringBuilder("BT\n").Append(FontOperator(run.Font, codes[0].Font, run.Size)).Append(bold ? "2 Tr\n" : string.Empty);
+            if (run.LetterSpacing != 0)
+            {
+                content.AppendNumber(run.LetterSpacing, Decimals).Append(" Tc\n");
+            }
+
             for (var i = 0; i < shown.Count; i++)
             {
                 // A synthetic italic slants by a quarter of the height, about 14 degrees, as Chrome and Edge do.
@@ -232,7 +237,8 @@ public sealed partial class PdfCanvas
                     .Append('<').Append(codes[i].Codes).Append("> Tj\n");
             }
 
-            _content.Append(content.Append("ET\n"));
+            // The text state outlives the text object: the canvas's other text expects no spacing.
+            _content.Append(content.Append(run.LetterSpacing != 0 ? "0 Tc\nET\n" : "ET\n"));
         }
 
         foreach (var (flag, position) in (ReadOnlySpan<(TextLines, double)>)[

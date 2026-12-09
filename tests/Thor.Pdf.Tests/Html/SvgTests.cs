@@ -549,5 +549,23 @@ public sealed class SvgTests : IDisposable
             && black < Content(document).IndexOf("0 1 0 rg", StringComparison.Ordinal)); // The merged shadow, black, under the lime square.
         Assert.Equal(9, Count(Content(document), "1 0 0 rg")); // A blur of the element: eight faint copies around it, then it.
     }
-}
 
+    [Theory]
+    [InlineData("10")]
+    [InlineData(".5em")]
+    public void LetterSpacing_SpacesTheGlyphs_ThroughTc(string spacing)
+    {
+        using var plain = Converted("<svg width=300 height=100><text x=10 y=50 font-size=20>abc</text></svg>");
+        using var spaced = Converted($"<svg width=300 height=100><text x=10 y=50 font-size=20 letter-spacing={spacing}>abc</text></svg>");
+
+        double Span(PdfDocument document)
+        {
+            var glyphs = document.Pages[0].GetText().Glyphs;
+            return glyphs.First(g => g.Text == "c").Bounds.Left - glyphs.First(g => g.Text == "a").Bounds.Left;
+        }
+
+        Assert.Equal(Span(plain) + 15, Span(spaced), 6); // Two gaps of 10 pixels: 15 points.
+        Assert.Contains("0 Tc\nET", Content(spaced), StringComparison.Ordinal);
+        Assert.DoesNotContain(" Tc", Content(plain), StringComparison.Ordinal);
+    }
+}
