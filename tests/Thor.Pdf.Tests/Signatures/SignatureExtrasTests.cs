@@ -146,7 +146,8 @@ public sealed class SignatureExtrasTests
     [Fact]
     public void ATimestamp_IsAddedAndRead_AndDotNetChecksItAgainstTheSignature()
     {
-        var time = new DateTimeOffset(2026, 12, 10, 14, 30, 0, TimeSpan.Zero);
+        // Now, to the second: the authority's certificate, made for this run, must be valid then.
+        var time = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
         var signed = Sign(Unsigned(), Signer, new PdfSignatureOptions { TimestampTransport = Tsa(time) });
 
         using var document = PdfDocument.Open(signed);
