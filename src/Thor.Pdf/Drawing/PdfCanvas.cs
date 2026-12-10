@@ -500,7 +500,7 @@ public sealed partial class PdfCanvas : IDisposable
     {
         ArgumentNullException.ThrowIfNull(image);
         RequireNoPath();
-        ReadOnlySpan<double> matrix = [Finite(width), 0, 0, Finite(height), Finite(x), Finite(y)];
+        ReadOnlySpan<double> matrix = image.Placement(Finite(x), Finite(y), Finite(width), Finite(height));
         if (!_names.TryGetValue(image, out var name))
         {
             name = AddResource("XObject", "Im", _document.ImageObject(image));
