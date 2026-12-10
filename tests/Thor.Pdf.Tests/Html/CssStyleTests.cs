@@ -27,6 +27,22 @@ public sealed class CssStyleTests
         Style($"<style>{css}</style>{body}", id);
 
     [Fact]
+    public void FloatPositionFlexAndGrid_ComputeWhetherSetOrLeftInitial()
+    {
+        var plain = Styled("div { position: absolute }", "<div><p id=x>a");
+        Assert.Equal("static", plain.Position);
+        Assert.Equal("none", plain.Float);
+        Assert.Equal(CssUnit.Auto, plain.FlexBasis.Unit);
+
+        var set = Styled("p { position: absolute; top: 2em; font-size: 10pt; float: initial }", "<div><p id=x>a");
+        Assert.Equal("absolute", set.Position);
+        Assert.Equal(20, set.Inset.Top.Value, 6);
+        Assert.Equal("none", set.Float);
+
+        Assert.Equal("absolute", Styled("div { position: absolute } p { position: inherit }", "<div><p id=x>a").Position);
+    }
+
+    [Fact]
     public void TypeClassAndIdSelectors_Match()
     {
         Assert.Equal(Red, Styled("p { color: red }", "<p id=x>a").Color);

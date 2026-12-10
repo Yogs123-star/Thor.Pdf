@@ -28,6 +28,7 @@ public class WritingBenchmarks
     private PdfImage _image = null!;
     private byte[] _read = [];
     private string _html = "";
+    private string _svgHtml = "";
 
     [GlobalSetup]
     public void Setup()
@@ -49,6 +50,7 @@ public class WritingBenchmarks
         }
 
         _html = html.Append("</body></html>").ToString();
+        _svgHtml = SvgCharts(200);
         Console.WriteLine($"// Saved sizes: {DrawStandard()} bytes, {DrawStandardTwoDecimals()} with 2 decimals, {DrawStandardFastest()} Fastest, {DrawStandardSmallest()} SmallestSize.");
     }
 
@@ -71,6 +73,13 @@ public class WritingBenchmarks
     public long ConvertHtml()
     {
         using var document = HtmlConverter.Convert(_html);
+        return Save(document);
+    }
+
+    [Benchmark(Description = "Convert an HTML page of 200 inline SVG charts, save")]
+    public long ConvertSvgHtml()
+    {
+        using var document = HtmlConverter.Convert(_svgHtml);
         return Save(document);
     }
 
@@ -118,5 +127,23 @@ public class WritingBenchmarks
         _output.SetLength(0);
         document.Save(_output);
         return _output.Length;
+    }
+
+    private static string SvgCharts(int charts)
+    {
+        var html = new StringBuilder("<html><body>");
+        for (var c = 0; c < charts; c++)
+        {
+            html.Append("<p>Chart ").Append(c).Append(" : <svg width=\"300\" height=\"120\" viewBox=\"0 0 300 120\"><g fill=\"#4a7fc1\">");
+            for (var b = 0; b < 20; b++)
+            {
+                html.Append(CultureInfo.InvariantCulture, $"<rect x=\"{b * 15}\" y=\"{120 - ((b * 37 + c) % 100)}\" width=\"12\" height=\"{(b * 37 + c) % 100}\"/>");
+            }
+
+            html.Append("</g><path d=\"M0 60 C50 0 100 120 150 60 S250 0 300 60\" fill=\"none\" stroke=\"#e67e22\" stroke-width=\"3\"/>")
+                .Append("<circle cx=\"280\" cy=\"20\" r=\"10\" fill=\"#2a2\" opacity=\".7\"/><polyline points=\"0,110 100,90 200,100 300,70\" fill=\"none\" stroke=\"#333\" stroke-dasharray=\"4 2\"/></svg></p>");
+        }
+
+        return html.Append("</body></html>").ToString();
     }
 }

@@ -12,8 +12,15 @@ namespace Thor.Pdf.Html;
 internal sealed class CssComputedStyle
 {
     private readonly object?[] _values;
+    private readonly object?[] _rare;
 
-    internal CssComputedStyle(object?[] values) => _values = values;
+    /// <param name="values">The properties before <see cref="CssProperties.FirstRare"/>.</param>
+    /// <param name="rare">The properties from <see cref="CssProperties.FirstRare"/> on, often a shared array.</param>
+    internal CssComputedStyle(object?[] values, object?[] rare)
+    {
+        _values = values;
+        _rare = rare;
+    }
 
     /// <summary>The <c>display</c> keyword: <c>block</c>, <c>inline</c>, <c>none</c>, <c>table-cell</c>…</summary>
     public string Display => Get<string>(CssProperty.Display);
@@ -149,9 +156,10 @@ internal sealed class CssComputedStyle
     /// <summary>How many grid columns the element spans.</summary>
     public int GridColumnSpan => (int)Get<CssLength>(CssProperty.GridColumn).Value;
 
-    internal object? this[CssProperty property] => _values[(int)property];
+    internal object? this[CssProperty property] =>
+        property < CssProperties.FirstRare ? _values[(int)property] : _rare[property - CssProperties.FirstRare];
 
-    private T Get<T>(CssProperty property) => (T)_values[(int)property]!;
+    private T Get<T>(CssProperty property) => (T)this[property]!;
 
     private CssSides<T> Sides<T>(CssProperty top) => new(Get<T>(top), Get<T>(top + 1), Get<T>(top + 2), Get<T>(top + 3));
 }
