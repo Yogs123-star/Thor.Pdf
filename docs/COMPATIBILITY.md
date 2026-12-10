@@ -3,7 +3,7 @@
 This page answers one question: which everyday PDF jobs Thor.Pdf can do, and which other tools do that it does not.
 It measures coverage, not speed; speed is in the [README](../README.md#performance).
 
-Of 73 jobs, Thor.Pdf does 70: 2 that no other tool here does, 68 that others do too. 1 are done by another tool and
+Of 73 jobs, Thor.Pdf does 71: 2 that no other tool here does, 69 that others do too. 0 are done by another tool and
 not by Thor.Pdf; they are the work list at the end. 2 are done by none of them.
 
 ## How it was measured
@@ -81,7 +81,7 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | Rotate and reorder pages | ✅ | ✅ | ✅ |  | ✅ |  |  | Thor.Pdf and others |
 | Watermark every page of an existing PDF | ✅ | ✅ | ✅ | ✅ | ✅ |  |  | Thor.Pdf and others |
 | Compress a file stored uncompressed | ✅ | ✅ | ✅ |  | ❌ |  |  | Thor.Pdf and others |
-| Linearize (fast web view) | ➖ | ➖ | ✅ |  | ➖ |  |  | **others only** |
+| Linearize (fast web view) | ✅ | ➖ | ✅ |  | ➖ |  |  | Thor.Pdf and others |
 | Attach a file to an existing PDF | ✅ | ✅ | ✅ | ➖ | ✅ |  |  | Thor.Pdf and others |
 | Add bookmarks to an existing PDF | ✅ | ✅ | ➖ | ✅ | ✅ |  |  | Thor.Pdf and others |
 | Add a web link to an existing page | ✅ | ✅ |  |  | ✅ |  |  | Thor.Pdf and others |
@@ -114,9 +114,7 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 
 ## What Thor.Pdf does not do yet
 
-Each line is a job another tool here does. They are the work list for coming releases.
-
-- **Assembly**: no linearization.
+Every job another tool here does, Thor.Pdf does too.
 
 Done by none of the tools tested: extracting Arabic in logical order from Chromium's PDF (all three readers return the
 words in visual order), and rendering a page to an image.

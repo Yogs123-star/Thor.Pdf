@@ -64,4 +64,12 @@ public sealed class PdfSaveOptions
     /// <see cref="Incremental"/> update, which rewrites nothing of the file. False by default: the streams keep their bytes.
     /// </summary>
     public bool CompressStreams { get; init; }
+
+    /// <summary>
+    /// True to write a linearized file (ISO 32000-1, Annex F, "fast web view"): the first page and the hint tables
+    /// come first, so that a viewer reading over the network shows the first page before the rest arrives, and jumps
+    /// to any page. Written without object streams; cannot be combined with <see cref="Incremental"/> or encryption
+    /// (a document opened encrypted needs <see cref="RemoveEncryption"/>).
+    /// </summary>
+    public bool Linearize { get; init; }
 }
