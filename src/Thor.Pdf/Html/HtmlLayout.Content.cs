@@ -217,7 +217,7 @@ internal sealed partial class HtmlLayout
     private void AddImage(HtmlElement element, CssComputedStyle style, InlineContext context, InlineContent inline, double? containingWidth)
     {
         var (image, picture) = element.IsSvg
-            ? (null, SvgPicture.Create(element, id => SvgElement(id), style, _svgBudget, _fonts.Chain))
+            ? (null, SvgPicture.Create(element, id => SvgElement(id), style, _svgBudget, _fonts.Chain, href => LoadImage(href).Image))
             : LoadImage(element.GetAttribute("src"));
         if (image is null && picture is null)
         {
@@ -361,7 +361,7 @@ internal sealed partial class HtmlLayout
             }
             catch (Exception e) when (e is InvalidDataException or PdfUnsupportedFeatureException or PdfLimitExceededException)
             {
-                loaded = (null, SvgPicture.Read(data!, _svgBudget, _fonts.Chain));
+                loaded = (null, SvgPicture.Read(data!, _svgBudget, _fonts.Chain, href => LoadImage(href).Image));
             }
 
             _images[src] = loaded;

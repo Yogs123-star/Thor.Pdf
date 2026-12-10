@@ -303,7 +303,7 @@ internal sealed partial class SvgPicture
                 }
                 else if (child is HtmlElement { IsSvg: true, Name: "tspan" or "a" or "textpath" } span && picture._budget.Take(1))
                 {
-                    var declarations = Declarations(span);
+                    var declarations = picture.Declarations(span);
                     if (declarations.GetValueOrDefault("display") == "none")
                     {
                         continue;
@@ -535,7 +535,7 @@ internal sealed partial class SvgPicture
                 return;
             }
 
-            foreach (var (piece, font, synthetic) in HtmlFonts.Split(text, chain).SelectMany(piece => Upright(piece, style)))
+            foreach (var (piece, font, synthetic) in HtmlFonts.Split(text, chain).SelectMany(piece => Upright(piece, style)).SelectMany(piece => Words(piece, style)))
             {
                 var spacing = style.LetterSpacing;
                 var width = font.MeasureText(piece, style.FontSize) + (spacing == 0 ? 0 : spacing * piece.EnumerateRunes().Count());
@@ -549,7 +549,32 @@ internal sealed partial class SvgPicture
                     Runs.Add(run with { X = _x + (offset * Math.Cos(angle)), Y = _y + (offset * Math.Sin(angle)), Twin = true });
                 }
 
-                _x += width;
+                _x += width + (style.WordSpacing != 0 && piece.EndsWith(' ') ? style.WordSpacing : 0);
+            }
+        }
+
+        /// <summary>A piece cut after each space when the text has a <c>word-spacing</c>, which then widens each space.</summary>
+        private static IEnumerable<(string Text, PdfDrawingFont Font, TextSynthesis Synthetic)> Words((string Text, PdfDrawingFont Font, TextSynthesis Synthetic) piece, SvgStyle style)
+        {
+            if (style.WordSpacing == 0 || !piece.Text.Contains(' ', StringComparison.Ordinal))
+            {
+                yield return piece;
+                yield break;
+            }
+
+            var start = 0;
+            for (var i = 0; i < piece.Text.Length; i++)
+            {
+                if (piece.Text[i] == ' ')
+                {
+                    yield return (piece.Text[start..(i + 1)], piece.Font, piece.Synthetic);
+                    start = i + 1;
+                }
+            }
+
+            if (start < piece.Text.Length)
+            {
+                yield return (piece.Text[start..], piece.Font, piece.Synthetic);
             }
         }
 

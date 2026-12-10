@@ -33,6 +33,10 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
   change:** text drawn with such a font is a little narrower or wider than before. CID-keyed CFF fonts (Source Han
   and the like) are drawn by CID instead of refused. `PdfDocument.DrawParagraph` paginates a paragraph as
   `DrawTable` paginates a table.
+- SVG: `image` elements (JPEG, PNG, WebP, loaded as the page's images are, fitted by `preserveAspectRatio`); style
+  sheets, the drawing's own `style` elements and the page's, over presentation attributes; `mix-blend-mode`;
+  `word-spacing`.
+- Drawing: `PdfCanvas.SetBlendMode(PdfBlendMode)`.
 
 ## 0.1.0-preview.4 (December 2026)
 

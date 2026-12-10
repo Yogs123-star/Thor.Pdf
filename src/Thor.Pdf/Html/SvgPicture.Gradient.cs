@@ -241,7 +241,7 @@ internal sealed partial class SvgPicture
     }
 
     /// <summary>The stops, their offsets clamped to 0 to 1 and never below the one before, from 0 to 1 at least.</summary>
-    private static List<(double Offset, double[] Rgb, double Alpha)> Stops(List<HtmlElement> stops, SvgStyle style)
+    private List<(double Offset, double[] Rgb, double Alpha)> Stops(List<HtmlElement> stops, SvgStyle style)
     {
         var result = new List<(double Offset, double[] Rgb, double Alpha)>();
         foreach (var stop in stops)
