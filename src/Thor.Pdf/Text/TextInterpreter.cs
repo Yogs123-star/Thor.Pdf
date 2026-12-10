@@ -13,6 +13,9 @@ namespace Thor.Pdf.Text;
 /// (ISO 32000-1, 9.4). Graphics that do not affect text are ignored. One instance per page; not thread-safe. Dispose
 /// it once the glyphs are laid out, to give their buffer back to the pool.
 /// </summary>
+/// <summary>An image XObject drawn by a page: its stream, object number (-1 when direct), resource name and matrix.</summary>
+internal readonly record struct PlacedImage(PdfStream Image, int Number, string Name, Matrix Ctm);
+
 internal sealed partial class TextInterpreter : IDisposable
 {
     private const int MaxStateDepth = 1024;
@@ -41,6 +44,9 @@ internal sealed partial class TextInterpreter : IDisposable
     private int _glyphInString;
     private bool _linearReusable;
     private LinearMetrics _linear;
+
+    /// <summary>The image XObjects the content draws, in drawing order, with the matrix each is drawn under.</summary>
+    public List<PlacedImage> Images { get; } = [];
 
     public TextInterpreter(PdfFileReader reader, FontCache fonts, int maxFormDepth, PageBudget budget)
     {

@@ -140,6 +140,46 @@ public sealed class PdfPage
         ToDisplayPoint(new PdfPoint(rectangle.Left, rectangle.Top)),
     ]);
 
+    /// <summary>The page's link annotations, in order, with the web address or page each goes to; those added by
+    /// <see cref="PdfDocument.AddLink(int, PdfRectangle, string)"/> included. Read again on each call.</summary>
+    /// <exception cref="ObjectDisposedException">The document was disposed.</exception>
+    public IReadOnlyList<PdfLink> Links
+    {
+        get
+        {
+            _document.ThrowIfDisposed();
+            return _document.LinksOf(_node.Number);
+        }
+    }
+
+    /// <summary>
+    /// The images the page draws, in drawing order, those in form XObjects included; an image drawn twice is listed
+    /// twice, with each placement. Inline images (<c>BI</c> … <c>EI</c>) are not listed. Read again on each call, from
+    /// the document as opened.
+    /// </summary>
+    /// <returns>The images.</returns>
+    /// <exception cref="PdfException">The page content cannot be read, or exceeds a limit of <see cref="PdfOpenOptions"/>.</exception>
+    public IReadOnlyList<PdfPageImage> GetImages()
+    {
+        _document.ThrowIfDisposed();
+        try
+        {
+            var budget = new PageBudget(_document.Options, CancellationToken.None);
+            using var interpreter = new TextInterpreter(_document.Reader, _document.Fonts, _document.Options.MaxFormXObjectDepth, budget);
+            interpreter.Run(ReadContent([], budget), _node.Resources);
+            return [.. interpreter.Images.Select(placed =>
+            {
+                var m = placed.Ctm;
+                var quad = new PdfQuad(m.Transform(0, 0), m.Transform(1, 0), m.Transform(1, 1), m.Transform(0, 1));
+                return new PdfPageImage(_document.Reader, placed.Image, placed.Name, placed.Number, quad);
+            })];
+        }
+        catch (Exception ex) when (ex is not (PdfException or OperationCanceledException or OutOfMemoryException))
+        {
+            throw new PdfParseException(string.Create(CultureInfo.InvariantCulture, $"Page {Number} could not be read: {ex.Message}"), ex);
+        }
+    }
+
     private PdfPageText ReadText(bool keep, CancellationToken cancellationToken)
     {
         try

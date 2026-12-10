@@ -6,6 +6,14 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
 
 ### Added
 
+- Bookmarks: `PdfDocument.Outline` reads them, named destinations and `GoTo` actions followed to their page;
+  `AddOutlineItem(title, pageIndex, parent)` adds one, nested or not.
+- Links and highlights: `PdfPage.Links` reads link annotations (address or page); `AddLink` adds a link to an address
+  or a page; `AddHighlight(pageIndex, quads, color, note)` adds a highlight with its appearance, fit for
+  `PdfSearchHit.Quads`.
+- Images: `PdfPage.GetImages()` lists the images a page draws (form XObjects included) with their size, colour space,
+  filter and placement; `PdfPageImage.ToFile()` gives JPEG and JPEG 2000 data as stored, and gray, RGB and indexed
+  images as PNG.
 - Fonts: `PdfEmbeddedFont.FromFile(path, collectionIndex)` and `FromBytes(data, collectionIndex)` read a font of a
   collection (`.ttc`); the one-argument forms take its first font instead of refusing the file.
 - `PdfSaveOptions.CompressStreams` Flate-compresses the streams an opened file stores without a filter (XMP aside).

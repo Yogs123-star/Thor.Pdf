@@ -105,16 +105,17 @@ public sealed partial class PdfDocument
     /// <summary>The entries of the <c>/EmbeddedFiles</c> name tree, kids flattened, in tree order. Under the edit lock.</summary>
     private List<(string Name, PdfObject Value, PdfDictionary Specification)> EmbeddedFileEntries()
     {
-        var entries = new List<(string, PdfObject, PdfDictionary)>();
+        var entries = new List<(string Name, PdfObject Value)>();
         if (Resolve(Catalog["Names"]) is PdfDictionary names)
         {
             CollectNames(Resolve(names["EmbeddedFiles"]), entries, 0);
         }
 
-        return entries;
+        return [.. entries.Where(e => Resolve(e.Value) is PdfDictionary).Select(e => (e.Name, e.Value, (PdfDictionary)Resolve(e.Value)))];
     }
 
-    private void CollectNames(PdfObject node, List<(string, PdfObject, PdfDictionary)> entries, int depth)
+    /// <summary>The pairs of a name tree, kids flattened, in tree order. Under the edit lock.</summary>
+    private void CollectNames(PdfObject node, List<(string Name, PdfObject Value)> entries, int depth)
     {
         if (node is not PdfDictionary dictionary || depth > MaxNameTreeDepth)
         {
@@ -125,9 +126,9 @@ public sealed partial class PdfDocument
         {
             for (int i = 0; i + 1 < pairs.Count; i += 2)
             {
-                if (Resolve(pairs[i]) is PdfString key && Resolve(pairs[i + 1]) is PdfDictionary specification)
+                if (Resolve(pairs[i]) is PdfString key)
                 {
-                    entries.Add((key.Text, pairs[i + 1], specification));
+                    entries.Add((key.Text, pairs[i + 1]));
                 }
             }
         }

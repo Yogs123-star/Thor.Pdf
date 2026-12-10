@@ -1,0 +1,152 @@
+// Copyright (c) 2026 Thor.Pdf contributors
+// Licensed under the MIT License. See LICENSE in the repository root.
+
+using Thor.Pdf.Document;
+using Thor.Pdf.Drawing;
+using Thor.Pdf.Geometry;
+using Thor.Pdf.Model;
+
+namespace Thor.Pdf.Tests.Writing;
+
+/// <summary>Bookmarks, links and highlights added and read back; images listed and written as files.</summary>
+public sealed class AnnotationTests
+{
+    private static string Fixture(params string[] parts) => Path.Combine([AppContext.BaseDirectory, "Fixtures", .. parts]);
+
+    private static PdfDocument Reread(PdfDocument document)
+    {
+        using var output = new MemoryStream();
+        document.Save(output);
+        return PdfDocument.Open(output.ToArray());
+    }
+
+    private static PdfDocument ThreePages()
+    {
+        var document = PdfDocument.Create();
+        for (var i = 0; i < 3; i++)
+        {
+            document.AddBlankPage(595, 842);
+            using var canvas = document.DrawOnPage(i);
+            canvas.DrawText($"Chapitre {i + 1}", PdfStandardFont.Helvetica, 14, 72, 760);
+        }
+
+        return document;
+    }
+
+    [Fact]
+    public void Bookmarks_AreAddedAndReadBack_NestedUnderTheirParent()
+    {
+        using var document = ThreePages();
+        var first = document.AddOutlineItem("Un", 0);
+        document.AddOutlineItem("Un, section", 1, first);
+        document.AddOutlineItem("Deux", 2);
+
+        using var reread = Reread(document);
+        var outline = reread.Outline;
+        Assert.Equal(["Un", "Deux"], outline.Select(i => i.Title));
+        Assert.Equal(0, outline[0].PageIndex);
+        Assert.Equal(2, outline[1].PageIndex);
+        var child = Assert.Single(outline[0].Children);
+        Assert.Equal(("Un, section", 1), (child.Title, child.PageIndex.GetValueOrDefault()));
+        var root = Assert.IsType<PdfDictionary>(reread.Resolve(reread.Catalog["Outlines"]));
+        Assert.Equal(3, Assert.IsType<PdfNumber>(root["Count"]).Value);
+
+        reread.AddOutlineItem("Trois", 2, reread.Outline[1]);
+        using var again = Reread(reread);
+        Assert.Equal("Trois", Assert.Single(again.Outline[1].Children).Title);
+    }
+
+    [Fact]
+    public void Bookmarks_FollowNamedDestinations_AndGoToActions()
+    {
+        using var document = ThreePages();
+        var pages = document.PageObjectNumbers().Select(n => (PdfObject)new PdfReference(n, 0)).ToList();
+        var root = new PdfDictionary { ["Type"] = new PdfName("Outlines") };
+        var rootRef = document.AddObject(root);
+        var named = document.AddObject(new PdfDictionary { ["Title"] = new PdfString("Nommé"), ["Parent"] = rootRef, ["Dest"] = new PdfString("fin") });
+        var action = document.AddObject(new PdfDictionary
+        {
+            ["Title"] = new PdfString("Action"),
+            ["Parent"] = rootRef,
+            ["A"] = new PdfDictionary { ["S"] = new PdfName("GoTo"), ["D"] = new PdfArray([pages[1], new PdfName("Fit")]) },
+            ["Prev"] = named,
+        });
+        ((PdfDictionary)document.Resolve(named))["Next"] = action;
+        root["First"] = named;
+        root["Last"] = action;
+        document.Catalog["Outlines"] = rootRef;
+        document.Catalog["Names"] = new PdfDictionary { ["Dests"] = new PdfDictionary { ["Names"] = new PdfArray([new PdfString("fin"), new PdfArray([pages[2], new PdfName("Fit")])]) } };
+
+        using var reread = Reread(document);
+        Assert.Equal([("Nommé", 2), ("Action", 1)], reread.Outline.Select(i => (i.Title, i.PageIndex.GetValueOrDefault(-1))));
+    }
+
+    [Fact]
+    public void Links_ToAnAddressAndToAPage_AreReadBack()
+    {
+        using var document = ThreePages();
+        document.AddLink(0, new PdfRectangle(72, 750, 200, 775), "https://example.org/aide");
+        document.AddLink(0, new PdfRectangle(72, 700, 200, 725), 2);
+        Assert.Equal(2, document.Pages[0].Links.Count);
+
+        using var reread = Reread(document);
+        var links = reread.Pages[0].Links;
+        Assert.Equal("https://example.org/aide", links[0].Uri);
+        Assert.Equal(new PdfRectangle(72, 750, 200, 775), links[0].Rectangle);
+        Assert.Null(links[0].PageIndex);
+        Assert.Equal(2, links[1].PageIndex);
+        Assert.Empty(reread.Pages[1].Links);
+        Assert.Throws<ArgumentOutOfRangeException>(() => reread.AddLink(0, new PdfRectangle(0, 0, 10, 10), 3));
+        Assert.Throws<ArgumentException>(() => reread.AddLink(0, new PdfRectangle(0, 0, 0, 10), "x"));
+    }
+
+    [Fact]
+    public void AHighlight_CoversWhatASearchFound_WithAnAppearance()
+    {
+        using var document = PdfDocument.Open(Fixture("edge-invoice.pdf"));
+        var hit = document.Search("Facture").First();
+        document.AddHighlight(hit.PageNumber - 1, hit.Quads, note: "À vérifier");
+
+        using var reread = Reread(document);
+        var page = Assert.IsType<PdfDictionary>(reread.GetObject(new PdfReference(reread.PageObjectNumbers()[0], 0)));
+        var highlight = Assert.IsType<PdfArray>(reread.Resolve(page["Annots"])).Select(reread.Resolve).OfType<PdfDictionary>()
+            .Single(a => a["Subtype"] is PdfName { Value: "Highlight" });
+        Assert.Equal(8, Assert.IsType<PdfArray>(highlight["QuadPoints"]).Count);
+        Assert.Equal("À vérifier", Assert.IsType<PdfString>(highlight["Contents"]).Text);
+        var appearance = Assert.IsType<PdfStream>(reread.Resolve(Assert.IsType<PdfDictionary>(highlight["AP"])["N"]));
+        Assert.Contains(" rg", System.Text.Encoding.ASCII.GetString(appearance.GetData()), StringComparison.Ordinal);
+        Assert.Contains("Facture", reread.ExtractText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Images_AreListedWithTheirPlacement_AndWrittenAsFiles()
+    {
+        using var document = PdfDocument.Create();
+        document.AddBlankPage(595, 842);
+        using (var canvas = document.DrawOnPage(0))
+        {
+            canvas.DrawImage(PdfImage.FromFile(Fixture("Images", "pil-rgb-progressive.jpg")), 72, 600, 120, 80);
+            canvas.DrawImage(PdfImage.FromFile(Fixture("Images", "pil-rgb8.png")), 250, 600, 100, 100);
+            canvas.DrawImage(PdfImage.FromFile(Fixture("Images", "pil-gray16.png")), 400, 600, 50, 50);
+            canvas.DrawImage(PdfImage.FromFile(Fixture("Images", "pil-p8-trns.png")), 72, 400, 50, 50);
+        }
+
+        using var reread = Reread(document);
+        var images = reread.Pages[0].GetImages();
+        Assert.Equal(4, images.Count);
+        Assert.Equal("jpg", images[0].FileExtension);
+        Assert.Equal(new PdfRectangle(72, 600, 192, 680), Round(images[0].Bounds));
+        Assert.Equal([0xFF, 0xD8], images[0].ToFile()[..2]);
+        foreach (var image in images.Skip(1))
+        {
+            Assert.Equal("png", image.FileExtension);
+            var png = image.ToFile();
+            var decoded = PdfImage.FromBytes(png); // Read back by the library's own PNG reader.
+            Assert.Equal((image.Width, image.Height), (decoded.Width, decoded.Height));
+        }
+
+        Assert.Equal(new PdfRectangle(250, 600, 350, 700), Round(images[1].Bounds));
+    }
+
+    private static PdfRectangle Round(PdfRectangle r) => new(Math.Round(r.Left, 3), Math.Round(r.Bottom, 3), Math.Round(r.Right, 3), Math.Round(r.Top, 3));
+}

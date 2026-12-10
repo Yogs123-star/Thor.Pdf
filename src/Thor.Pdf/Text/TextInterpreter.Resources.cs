@@ -55,7 +55,19 @@ internal sealed partial class TextInterpreter
     private void DrawXObject(string name, PdfDictionary resources, int depth)
     {
         var entry = resources.GetDictionary("XObject", _reader)?.Get(name);
-        if (_reader.Resolve(entry) is not PdfStream form || form.Dictionary.GetName("Subtype", _reader) != "Form")
+        if (_reader.Resolve(entry) is not PdfStream form)
+        {
+            return;
+        }
+
+        if (form.Dictionary.GetName("Subtype", _reader) == "Image")
+        {
+            // shortcut: inline images (BI ... EI) are not listed; add them if a caller needs them.
+            Images.Add(new PlacedImage(form, (entry as PdfReference)?.Id.Number ?? -1, name, _state.Ctm));
+            return;
+        }
+
+        if (form.Dictionary.GetName("Subtype", _reader) != "Form")
         {
             return;
         }

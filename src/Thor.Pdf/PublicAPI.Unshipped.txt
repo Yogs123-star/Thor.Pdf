@@ -585,3 +585,33 @@ Thor.Pdf.Forms.PdfForm.AddListBox(int pageIndex, string! name, Thor.Pdf.Geometry
 Thor.Pdf.Forms.PdfFormField.IsMultiSelect.get -> bool
 Thor.Pdf.Forms.PdfFormField.SetValues(System.Collections.Generic.IReadOnlyList<string!>! values, Thor.Pdf.Drawing.PdfDrawingFont? font = null) -> void
 Thor.Pdf.Forms.PdfFormField.Values.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Thor.Pdf.Document.PdfDocument.AddHighlight(int pageIndex, System.Collections.Generic.IReadOnlyList<Thor.Pdf.Geometry.PdfQuad>! quads, Thor.Pdf.Drawing.PdfColor? color = null, string? note = null) -> void
+Thor.Pdf.Document.PdfDocument.AddLink(int pageIndex, Thor.Pdf.Geometry.PdfRectangle area, int targetPageIndex) -> void
+Thor.Pdf.Document.PdfDocument.AddLink(int pageIndex, Thor.Pdf.Geometry.PdfRectangle area, string! uri) -> void
+Thor.Pdf.Document.PdfDocument.AddOutlineItem(string! title, int pageIndex, Thor.Pdf.Document.PdfOutlineItem? parent = null) -> Thor.Pdf.Document.PdfOutlineItem!
+Thor.Pdf.Document.PdfDocument.Outline.get -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Document.PdfOutlineItem!>!
+Thor.Pdf.Document.PdfLink
+Thor.Pdf.Document.PdfLink.PageIndex.get -> int?
+Thor.Pdf.Document.PdfLink.Rectangle.get -> Thor.Pdf.Geometry.PdfRectangle
+Thor.Pdf.Document.PdfLink.Uri.get -> string?
+Thor.Pdf.Document.PdfOutlineItem
+Thor.Pdf.Document.PdfOutlineItem.Children.get -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Document.PdfOutlineItem!>!
+Thor.Pdf.Document.PdfOutlineItem.PageIndex.get -> int?
+Thor.Pdf.Document.PdfOutlineItem.Title.get -> string!
+Thor.Pdf.Document.PdfOutlineItem.Uri.get -> string?
+Thor.Pdf.Document.PdfPage.GetImages() -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Document.PdfPageImage!>!
+Thor.Pdf.Document.PdfPage.Links.get -> System.Collections.Generic.IReadOnlyList<Thor.Pdf.Document.PdfLink!>!
+Thor.Pdf.Document.PdfPageImage
+Thor.Pdf.Document.PdfPageImage.BitsPerComponent.get -> int
+Thor.Pdf.Document.PdfPageImage.Bounds.get -> Thor.Pdf.Geometry.PdfRectangle
+Thor.Pdf.Document.PdfPageImage.ColorSpace.get -> string?
+Thor.Pdf.Document.PdfPageImage.FileExtension.get -> string?
+Thor.Pdf.Document.PdfPageImage.Filter.get -> string?
+Thor.Pdf.Document.PdfPageImage.GetSamples() -> byte[]!
+Thor.Pdf.Document.PdfPageImage.Height.get -> int
+Thor.Pdf.Document.PdfPageImage.IsMask.get -> bool
+Thor.Pdf.Document.PdfPageImage.Name.get -> string!
+Thor.Pdf.Document.PdfPageImage.ObjectNumber.get -> int
+Thor.Pdf.Document.PdfPageImage.Placement.get -> Thor.Pdf.Geometry.PdfQuad
+Thor.Pdf.Document.PdfPageImage.ToFile() -> byte[]!
+Thor.Pdf.Document.PdfPageImage.Width.get -> int
