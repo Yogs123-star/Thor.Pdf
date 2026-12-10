@@ -69,6 +69,10 @@ internal enum CssProperty
     ColumnGap,
     GridTemplateColumns,
     GridColumn,
+    MinWidth,
+    MaxWidth,
+    MinHeight,
+    MaxHeight,
 }
 
 /// <summary>The CSS-wide keywords, valid for every property.</summary>
@@ -87,7 +91,7 @@ internal enum CssWideKeyword
 /// </summary>
 internal static class CssProperties
 {
-    public const int Count = (int)CssProperty.GridColumn + 1;
+    public const int Count = (int)CssProperty.MaxHeight + 1;
 
     /// <summary>
     /// The first of the float, position, flex and grid properties, which come last: none is inherited and few
@@ -162,6 +166,11 @@ internal static class CssProperties
         [CssProperty.ColumnGap] = Gap,
         [CssProperty.GridTemplateColumns] = t => Tracks(t),
         [CssProperty.GridColumn] = t => GridSpan(t),
+        [CssProperty.MinWidth] = t => Length(t, percent: true, negative: false, auto: true),
+        [CssProperty.MinHeight] = t => Length(t, percent: true, negative: false, auto: true),
+        // none, no limit, is held as auto.
+        [CssProperty.MaxWidth] = t => t is [var none] && CssValues.Lower(none) == "none" ? CssLength.Auto : Length(t, percent: true, negative: false, auto: false),
+        [CssProperty.MaxHeight] = t => t is [var none] && CssValues.Lower(none) == "none" ? CssLength.Auto : Length(t, percent: true, negative: false, auto: false),
     };
 
     /// <summary>A flex factor: a number of 0 or more, kept as a <see cref="CssUnit.Number"/> length.</summary>
@@ -878,6 +887,11 @@ internal static class CssProperties
         initial[(int)CssProperty.ColumnGap] = CssLength.Points(0);
         initial[(int)CssProperty.GridTemplateColumns] = Array.Empty<CssLength>();
         initial[(int)CssProperty.GridColumn] = new CssLength(1, CssUnit.Number);
+        for (var p = CssProperty.MinWidth; p <= CssProperty.MaxHeight; p++)
+        {
+            initial[(int)p] = CssLength.Auto;
+        }
+
         return initial;
     }
 }

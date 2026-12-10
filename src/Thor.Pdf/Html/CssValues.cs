@@ -290,7 +290,7 @@ internal static class CssValues
             : Convert.ToInt32(hex.Substring(index * 2, 2), 16);
 
         var hasAlpha = hex.Length is 4 or 8;
-        return Opaque(Channel(0) / 255.0, Channel(1) / 255.0, Channel(2) / 255.0, hasAlpha ? Channel(3) / 255.0 : 1);
+        return WithAlpha(PdfColor.Rgb(Channel(0) / 255.0, Channel(1) / 255.0, Channel(2) / 255.0), hasAlpha ? Channel(3) / 255.0 : 1);
     }
 
     // The arguments, comma-separated (legacy) or space-separated with "/ alpha", are three channels and an alpha.
@@ -340,7 +340,7 @@ internal static class CssValues
             return null;
         }
 
-        return Math.Clamp(unit == "%" ? a / 100 : a, 0, 1) == 0 ? Transparent : opaque;
+        return WithAlpha(opaque, Math.Clamp(unit == "%" ? a / 100 : a, 0, 1));
     }
 
     private static object? Rgb(string[] channels)
@@ -396,9 +396,9 @@ internal static class CssValues
         return PdfColor.Rgb(F(0), F(8), F(4));
     }
 
-    // shortcut: any alpha above zero paints opaque; transparency groups would come with a later lot if needed.
-    private static object Opaque(double red, double green, double blue, double alpha) =>
-        alpha == 0 ? Transparent : PdfColor.Rgb(red, green, blue);
+    // The alpha rides on the colour, as its transparency: the layout paints it with an opacity.
+    private static object WithAlpha(PdfColor color, double alpha) =>
+        alpha == 0 ? Transparent : color.WithTransparency(alpha >= 1 ? 0 : 1 - alpha);
 
     // CSS Color 4, 6.1: the named colours.
     private static Dictionary<string, PdfColor> ReadNamedColors()
