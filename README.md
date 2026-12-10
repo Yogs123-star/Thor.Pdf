@@ -127,6 +127,10 @@ handles:
   attributes (`bgcolor`, `cellpadding`, `align`…); a row is not cut between two pages when it fits on one, in tables
   nested in cells too, the header (`thead`) and footer (`tfoot`) rows repeat on each page, an auto-width table too wide
   for its content shrinks to the page, and a heading just before a table stays with its first rows.
+- **Layout**: flexbox in rows (`flex-grow`, `flex-shrink`, `flex-basis`, `flex-wrap`, `justify-content`,
+  `align-items`, `gap`), CSS grid columns (`grid-template-columns` with lengths, percentages, `fr`, `auto`, `repeat()`
+  and `minmax()`, `grid-column: span n`, gaps), `float` and `clear`, and `position: absolute` in the nearest positioned
+  ancestor or on the page; flex lines and grid rows are kept whole across pages, as table rows are.
 - **Lists, images, links, bookmarks**: numbered and bulleted lists; JPEG and PNG images, from files or base64
   `data:` URLs; internal and external links; a bookmark outline built from the headings.
 - **SVG**: drawings written in the page or read as images (`.svg` files, `data:` URLs), drawn as vector paths: shapes
@@ -346,9 +350,12 @@ and Chromium do.
   `Create`), and the HTML converter writes under sRGB only. A PDF/A-2b document
   refuses attachments (its embedded files must be PDF/A themselves): use PDF/A-3b. The Factur-X XMP extension schema
   is not written for you: give it with `SetXmpMetadata`.
-- HTML: no floats, positioning, flexbox or grid layout, `min-`/`max-` sizes, pseudo-classes other than `:root`,
-  attribute selectors or WebP images; a `var()` that refers to nothing drops its declaration instead of unsetting the
-  property; colours with alpha are painted opaque; no tagged PDF (structure tree) for accessibility.
+- HTML: no `min-`/`max-` sizes, pseudo-classes other than `:root`, attribute selectors or WebP images; a `var()` that
+  refers to nothing drops its declaration instead of unsetting the property; colours with alpha are painted opaque; no
+  tagged PDF (structure tree) for accessibility. Flexbox in columns is laid out as blocks, flex and grid items keep no
+  margins, and `align-self`, `grid-row` and line-based placement are not read; text beside a float is narrowed block
+  by block, not line by line, and a container grows to hold its floats; relative positioning moves nothing (it only
+  makes a containing block), and `fixed` is taken as `absolute`.
   Vertical writing: a vertical box is not broken across pages (a whole vertical document is one page high), the links,
   anchors and headings inside it are lost, a horizontal box inside it is laid out vertically, and no vertical glyph
   forms (`vert`) are applied, so upright punctuation such as 。 and 、 keeps its horizontal place in its cell and

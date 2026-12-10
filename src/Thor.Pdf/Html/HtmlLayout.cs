@@ -103,6 +103,7 @@ internal sealed partial class HtmlLayout
             LayoutBlock(_document.Root, rootStyle, _margin.Left, Math.Max(1, _pageWidth - _margin.Left - _margin.Right), TextLines.None, null);
         }
 
+        PlaceAbsolutes(null);
         PlacePending(_y, 0);
 
         // A fixed height can leave text below the box's end: the last page is the lowest of everything drawn.
@@ -275,7 +276,8 @@ internal sealed partial class HtmlLayout
         _ => PdfTextAlignment.Left,
     };
 
-    private int PageOf(double y) => (int)Math.Floor((y + Epsilon) / _contentHeight);
+    // Above 0 only for an absolutely positioned box in the first page's top margin: still the first page.
+    private int PageOf(double y) => Math.Max(0, (int)Math.Floor((y + Epsilon) / _contentHeight));
 
     private double PdfY(int page, double y) => _pageHeight - _margin.Top - (y - (page * _contentHeight));
 
@@ -344,6 +346,11 @@ internal sealed partial class HtmlLayout
         }
 
         _open.Add(box);
+        var positioned = style.Position != "static";
+        if (positioned)
+        {
+            _positioned.Add(box);
+        }
 
         AddMargin(Resolve(margin.Top, containingWidth));
         // shortcut: a caption is laid above the table inside its margins, as wide as the table, whatever caption-side says.
@@ -371,6 +378,14 @@ internal sealed partial class HtmlLayout
         else if (grid is not null)
         {
             LayoutTable(grid, contentLeft, width, lines | (TextLines)(int)style.TextDecoration, link, keptBefore);
+        }
+        else if (style.Display is "flex" or "inline-flex" && style.FlexDirection is "row" or "row-reverse")
+        {
+            LayoutFlexRows(element, style, contentLeft, width, lines | (TextLines)(int)style.TextDecoration, link);
+        }
+        else if (style.Display is "grid" or "inline-grid")
+        {
+            LayoutCssGrid(element, style, contentLeft, width, lines | (TextLines)(int)style.TextDecoration, link);
         }
         else
         {
@@ -409,6 +424,12 @@ internal sealed partial class HtmlLayout
             // An item with only blocks without lines in it shows its marker on the line its box starts.
             PlacePending(box.Top.Value, StrutAbove(style));
         }
+        if (positioned)
+        {
+            _positioned.Remove(box);
+            PlaceAbsolutes(box);
+        }
+
         Record(element, box.Top.Value);
         _cellDepth -= cellWidth is null ? 0 : 1;
         _keepDepth -= keeps ? 1 : 0;
@@ -425,11 +446,17 @@ internal sealed partial class HtmlLayout
     {
         var inline = new InlineContent(_vertical);
         var first = true;
+        var band = new FloatBand();
+        (double Left, double Width) Beside() => _y < band.Bottom - Epsilon
+            ? (left + band.Left, Math.Max(1, width - band.Left - band.Right))
+            : (left, width);
+
         void Flush()
         {
             if (inline.Runs.Count > 0 && inline.HasContent)
             {
-                LayoutLines(inline.Runs, style, left, width, first);
+                var (lineLeft, lineWidth) = Beside();
+                LayoutLines(inline.Runs, style, lineLeft, lineWidth, first);
                 first = false;
             }
 
@@ -439,8 +466,28 @@ internal sealed partial class HtmlLayout
         void Block(HtmlElement child, CssComputedStyle childStyle, InlineContext context)
         {
             Flush();
+            if (childStyle.Position is "absolute" or "fixed")
+            {
+                _absolutes.Add(new Absolute(child, childStyle, _y, left, width, context.Lines, context.Link, _positioned.Count > 0 ? _positioned[^1] : null));
+                return;
+            }
+
+            if (childStyle.Clear != "none" && band.Bottom > _y)
+            {
+                ResolveMargins();
+                _y = band.Bottom;
+                band = new FloatBand();
+            }
+
             first = false;
-            LayoutBlock(child, childStyle, left, width, context.Lines, context.Link);
+            if (childStyle.Float != "none")
+            {
+                band = LayoutFloat(child, childStyle, left, width, band, context);
+                return;
+            }
+
+            var (blockLeft, blockWidth) = Beside();
+            LayoutBlock(child, childStyle, blockLeft, blockWidth, context.Lines, context.Link);
         }
 
         foreach (var child in element.Children)
@@ -449,6 +496,14 @@ internal sealed partial class HtmlLayout
         }
 
         Flush();
+
+        // shortcut: the container grows to hold its floats, as with overflow: hidden or a clearfix, rather than letting
+        // them hang into what follows.
+        if (band.Bottom > _y + Epsilon)
+        {
+            ResolveMargins();
+            _y = band.Bottom;
+        }
     }
 
     /// <summary>
@@ -477,6 +532,11 @@ internal sealed partial class HtmlLayout
         if (child.Name == "br")
         {
             inline().AddBreak(Run(childStyle, context));
+        }
+        else if ((childStyle.Float != "none" || childStyle.Position is "absolute" or "fixed") && !_measuring)
+        {
+            // Floated and absolutely positioned boxes are blocks, out of the line they are written in.
+            block(child, childStyle, context);
         }
         else if (child.Name == "img" || (child.Name == "svg" && child.IsSvg))
         {

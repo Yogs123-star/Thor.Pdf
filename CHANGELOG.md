@@ -6,6 +6,10 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
 
 ### Added
 
+- HTML layout: flexbox in rows (grow, shrink, basis, wrap, `justify-content`, `align-items`, gaps), CSS grid columns
+  (`grid-template-columns` with `fr`, lengths, percentages, `auto`, `repeat()`, `minmax()`; `grid-column: span`;
+  gaps), `float` and `clear`, and `position: absolute` (with `relative` ancestors as containing blocks).
+
 - Signatures: visible signatures (`PdfSignatureOptions.Rectangle`, `PageIndex`, `Text`, `Font`), and an empty field
   with a rectangle gets the appearance; encrypted documents can be signed, the signature's `/Contents` left in clear.
 - PDF/A: `PdfDocument.Create(conformance, iccProfile, outputCondition)` writes under a CMYK (print) or gray output

@@ -192,7 +192,7 @@ public sealed class CssStyleTests
     public void InvalidDeclarations_DoNotOverrideValidOnes()
     {
         var style = Styled(
-            "p { margin-top: 4pt; margin-top: 3; padding-left: 2pt; padding-left: -1pt; font-size: 10pt; font-size: big; display: block; display: flex; width: 1pt; width: 5px 3px; nothing: 1pt; color }",
+            "p { margin-top: 4pt; margin-top: 3; padding-left: 2pt; padding-left: -1pt; font-size: 10pt; font-size: big; display: block; display: flexible; width: 1pt; width: 5px 3px; nothing: 1pt; color }",
             "<p id=x>t");
         Assert.Equal(CssLength.Points(4), style.Margin.Top);
         Assert.Equal(CssLength.Points(2), style.Padding.Left);
