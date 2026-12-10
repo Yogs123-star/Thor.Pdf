@@ -50,7 +50,9 @@ decoding of them, the reference of the WebP decoders. `Drawing/WebpTables.cs` ho
 
 `tests/Thor.Pdf.Tests/Fixtures/Fonts/test-glyf.ttf` and `test-cff.otf`, and their WOFF2 copies `test-glyf.woff2` (glyf,
 loca and hmtx transformed) and `test-cff.woff2`, are made by fontTools 4.62.1 (MIT) with Brotli from
-`Fixtures/src/fonts.py`, run by hand; fontTools is not a dependency. Their glyphs are plain boxes drawn by the script, so
+`Fixtures/src/fonts.py`, run by hand; fontTools is not a dependency. So are `test-cid.otf` (CID-keyed CFF outlines,
+CIDs apart from glyph ids), `test-features.ttf` (a `liga` ligature and `kern` pairs compiled by fontTools' feaLib) and
+`test-kern-table.ttf` (`test-glyf.ttf` with a legacy `kern` table). Their glyphs are plain boxes drawn by the script, so
 no third-party font is in the repository.
 
 `tests/Thor.Pdf.Tests/Fixtures/Encrypted/*.pdf` are `edge-invoice.pdf` encrypted by qpdf 12.4.2 (Apache-2.0), run

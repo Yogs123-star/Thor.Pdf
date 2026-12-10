@@ -671,3 +671,4 @@ Thor.Pdf.Signatures.PdfSignatureOptions.TimestampServer.get -> System.Uri?
 Thor.Pdf.Signatures.PdfSignatureOptions.TimestampServer.init -> void
 Thor.Pdf.Signatures.PdfSignatureOptions.TimestampTimeout.get -> System.TimeSpan
 Thor.Pdf.Signatures.PdfSignatureOptions.TimestampTimeout.init -> void
+Thor.Pdf.Document.PdfDocument.DrawParagraph(int pageIndex, string! text, Thor.Pdf.Drawing.PdfDrawingFont! font, double size, double x, double top, double width, double bottom, Thor.Pdf.Drawing.PdfTextAlignment alignment = Thor.Pdf.Drawing.PdfTextAlignment.Left, double lineSpacing = 1.2, double? continuationTop = null) -> Thor.Pdf.Document.PdfTableEnd

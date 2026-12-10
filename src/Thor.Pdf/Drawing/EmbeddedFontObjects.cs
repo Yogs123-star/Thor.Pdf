@@ -17,7 +17,8 @@ namespace Thor.Pdf.Drawing;
 /// </summary>
 internal sealed class EmbeddedFontObjects(PdfEmbeddedFont font, PdfReference reference)
 {
-    private readonly SortedDictionary<int, string> _used = [];
+    // Keyed by code: the glyph id, or the CID of a CID-keyed CFF font.
+    private readonly SortedDictionary<int, (int Glyph, string Text)> _used = [];
     private readonly SortedSet<int> _upright = [];
     private PdfReference? _vertical;
     private PdfReference[]? _parts;
@@ -36,19 +37,17 @@ internal sealed class EmbeddedFontObjects(PdfEmbeddedFont font, PdfReference ref
     /// </summary>
     public void Use(string text, bool vertical = false)
     {
-        for (var i = 0; i < text.Length;)
+        foreach (var shaped in font.Shape(text, features: !vertical))
         {
-            var length = font.NextGlyph(text, i, out var glyph);
-            // The character is cut out of the text only for a glyph not drawn before.
-            if (!_used.ContainsKey(glyph))
+            var code = font.Code(shaped.Glyph);
+            // The characters are cut out of the text only for a glyph not drawn before; a ligature's are all of its.
+            if (!_used.ContainsKey(code))
             {
-                _used.Add(glyph, text.Substring(i, length));
+                _used.Add(code, (shaped.Glyph, text.Substring(shaped.Start, shaped.Length)));
                 _changed = true;
             }
 
-            _changed |= vertical && _upright.Add(glyph);
-
-            i += length;
+            _changed |= vertical && _upright.Add(code);
         }
     }
 
@@ -62,7 +61,7 @@ internal sealed class EmbeddedFontObjects(PdfEmbeddedFont font, PdfReference ref
 
         var parts = _parts ??= [.. Enumerable.Range(0, 4).Select(_ => document.AddObject(PdfNull.Instance))];
         var (descendant, descriptor, file, toUnicode) = (parts[0], parts[1], parts[2], parts[3]);
-        var kept = font.CanSubset ? TrueTypeSubset.Closure(font.Data, _used.Keys) : null;
+        var kept = font.CanSubset ? TrueTypeSubset.Closure(font.Data, _used.Values.Select(used => used.Glyph)) : null;
         var data = kept is null ? font.Data.ToArray() : TrueTypeSubset.Write(font.Data, kept);
 
         // Only a subset takes a tag (9.6.4): six capital letters, here drawn from the glyphs it holds.
@@ -195,7 +194,7 @@ internal sealed class EmbeddedFontObjects(PdfEmbeddedFont font, PdfReference ref
                 widths.Add(run);
             }
 
-            run!.Add(Number(font.Width(glyph)));
+            run!.Add(Number(font.Width(_used[glyph].Glyph)));
             next = glyph + 1;
         }
 
@@ -206,9 +205,10 @@ internal sealed class EmbeddedFontObjects(PdfEmbeddedFont font, PdfReference ref
     private PdfArray VerticalMetrics()
     {
         var metrics = new PdfArray();
-        foreach (var glyph in _upright)
+        foreach (var code in _upright)
         {
-            metrics.Add(new PdfNumber(glyph));
+            var glyph = _used[code].Glyph;
+            metrics.Add(new PdfNumber(code));
             metrics.Add(new PdfArray([Number(-font.Height(glyph)), Number(font.Width(glyph) / 2), Number(font.VerticalOrigin(glyph))]));
         }
 
@@ -225,7 +225,7 @@ internal sealed class EmbeddedFontObjects(PdfEmbeddedFont font, PdfReference ref
         foreach (var block in _used.Chunk(100))
         {
             cmap.Append(CultureInfo.InvariantCulture, $"{block.Length} beginbfchar\n");
-            foreach (var (glyph, text) in block)
+            foreach (var (glyph, (_, text)) in block)
             {
                 cmap.Append(CultureInfo.InvariantCulture, $"<{glyph:X4}> <{Convert.ToHexString(Encoding.BigEndianUnicode.GetBytes(text))}>\n");
             }

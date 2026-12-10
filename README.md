@@ -335,9 +335,6 @@ and Chromium do.
 - Drawing: the canvas API has Device colour spaces only (no ICC, tiling patterns or blend modes, which only SVG
   filters use; gradients are linear
   and radial shadings painted over the clip, not fill colours, and soft masks are luminosity ones); no GSUB/GPOS
-  shaping, so Indic scripts and OpenType ligatures are not laid out and Arabic uses the font's presentation forms (joined
-  forms and lam alef, right-to-left text put in visual order by a simplified bidi algorithm); no kerning; CFF fonts with CIDs are
-  refused; no automatic pagination in `DrawParagraph` (`PdfDocument.DrawTable` paginates tables).
 - Images: JPEG, PNG and WebP (lossy, lossless, with alpha; an animation gives its first frame); the PNG `cHRM`
   chunk is ignored, and a gray PNG of fewer than 8 bits keeps its samples under a `gAMA` chunk.
 - Forms: no JavaScript actions (formatting, calculation, validation); XFA is ignored and removed when flattening; a
@@ -345,6 +342,10 @@ and Chromium do.
 - Signatures: revocation data is not fetched (give the CRLs or OCSP responses to `AddValidationData`), and whether a
   certificate or time stamp authority is trusted is left to the caller; signing with DSA is not offered (DSA signatures
   are checked).
+  shaping beyond standard ligatures (`liga`) and pair kerning (`kern`, or a legacy `kern` table), so Indic scripts
+  are not laid out and Arabic uses the font's presentation forms (joined forms and lam alef, right-to-left text put in
+  visual order by a simplified bidi algorithm); `PdfDocument.DrawParagraph` and `DrawTable` go on to new pages,
+  `PdfCanvas.DrawParagraph` draws on one.
 - Redaction: the structure tree, bookmarks, metadata and embedded font programs are left untouched, so a font subset
   can still hold the glyphs of removed text; progressive JPEG, JPEG 2000, JBIG2, CCITT and inline images under an area
   are removed whole (baseline JPEG is cut and stored again with Flate).
