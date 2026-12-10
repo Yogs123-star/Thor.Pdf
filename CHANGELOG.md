@@ -6,6 +6,11 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
 
 ### Added
 
+- Arabic: embedded fonts draw Arabic letters in their joined presentation forms, lam alef as one ligature, and
+  right-to-left text in visual order (Hebrew too).
+- HTML: `HtmlConversionOptions.Tagged` writes a tagged PDF: structure tree (headings, paragraphs, list items, cells)
+  over marked content, artifacts for backgrounds and borders, the document language.
+
 - HTML layout: flexbox in rows (grow, shrink, basis, wrap, `justify-content`, `align-items`, gaps), CSS grid columns
   (`grid-template-columns` with `fr`, lengths, percentages, `auto`, `repeat()`, `minmax()`; `grid-column: span`;
   gaps), `float` and `clear`, and `position: absolute` (with `relative` ancestors as containing blocks).

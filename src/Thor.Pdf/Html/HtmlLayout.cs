@@ -88,7 +88,11 @@ internal sealed partial class HtmlLayout
     }
 
     /// <summary>A line of text and where its line box's top is in the column.</summary>
-    private sealed record TextItem(List<TextRun> Runs, TextLine Line, double X, double Top, double Width, PdfTextAlignment Alignment, double Indent);
+    private sealed record TextItem(List<TextRun> Runs, TextLine Line, double X, double Top, double Width, PdfTextAlignment Alignment, double Indent)
+    {
+        /// <summary>The block element the line belongs to, for tagging.</summary>
+        public HtmlElement? Block { get; init; }
+    }
 
     /// <summary>What inline content carries from its ancestors: the lines over its text, the background behind it, the link it is in.</summary>
     private readonly record struct InlineContext(TextLines Lines, PdfColor? Background, string? Link);
@@ -118,6 +122,7 @@ internal sealed partial class HtmlLayout
         var markers = _markers.ToLookup(marker => PageOf(marker.Top));
         var flows = _flows.ToLookup(flow => PageOf(flow.Top));
         var links = new List<LinkArea>();
+        var tagging = Tagged ? new Tagging() : null;
         var boxes = new List<Box>?[pages];
         foreach (var box in _boxes)
         {
@@ -131,6 +136,11 @@ internal sealed partial class HtmlLayout
         {
             pdf.AddBlankPage(_pageWidth, _pageHeight);
             using var canvas = pdf.DrawOnPage(page);
+            if (tagging is not null)
+            {
+                Tagging.Artifact(canvas, begin: true);
+            }
+
             if (_canvasColor is { } color)
             {
                 canvas.SaveState().SetFillColor(color).Rectangle(0, 0, _pageWidth, _pageHeight).Fill().RestoreState();
@@ -146,9 +156,20 @@ internal sealed partial class HtmlLayout
                 DrawMarker(canvas, page, marker);
             }
 
+            if (tagging is not null)
+            {
+                Tagging.Artifact(canvas, begin: false);
+            }
+
             foreach (var text in texts[page])
             {
+                tagging?.Begin(canvas, page, text.Block);
                 var groups = canvas.DrawTextLines(text.Runs, [(text.Line, PdfY(page, text.Top))], text.X, text.Width, text.Alignment, text.Indent);
+                if (tagging is not null)
+                {
+                    Tagging.End(canvas);
+                }
+
                 AddLinkAreas(page, text.Runs, groups, links);
             }
 
@@ -160,6 +181,7 @@ internal sealed partial class HtmlLayout
 
         AddLinks(pdf, links);
         AddOutlines(pdf);
+        tagging?.Write(pdf, _document.Root.GetAttribute("lang"));
 
         if (_document.Root.Descendants().FirstOrDefault(element => element.Name == "title" && !element.IsSvg) is { } title &&
             string.Join(' ', title.TextContent.Split((char[])[' ', '\t', '\n', '\r', '\f'], StringSplitOptions.RemoveEmptyEntries)) is { Length: > 0 } name)
@@ -295,6 +317,8 @@ internal sealed partial class HtmlLayout
         }
 
         TakeBreak();
+        var outerBlock = _block;
+        _block = element;
         var keptBefore = _keep; // A kept block just before a table goes with its first rows.
         var keeps = style.BreakAfter is "avoid" or "avoid-page" && cellWidth is null && _cellDepth == 0;
         if (keeps)
@@ -439,6 +463,7 @@ internal sealed partial class HtmlLayout
             _breakPending = true;
         }
 
+        _block = outerBlock;
         return box;
     }
 
@@ -597,7 +622,7 @@ internal sealed partial class HtmlLayout
             TakeBreak();
             ResolveMargins(line.Height);
             PlacePending(_y, line.Above);
-            _texts.Add(new(runs, line, left, _y, width, alignment, first ? indent : 0));
+            _texts.Add(new(runs, line, left, _y, width, alignment, first ? indent : 0) { Block = _block });
             first = false;
             _y += line.Height;
         }

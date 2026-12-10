@@ -3,7 +3,7 @@
 This page answers one question: which everyday PDF jobs Thor.Pdf can do, and which other tools do that it does not.
 It measures coverage, not speed; speed is in the [README](../README.md#performance).
 
-Of 73 jobs, Thor.Pdf does 67: 2 that no other tool here does, 65 that others do too. 4 are done by another tool and
+Of 73 jobs, Thor.Pdf does 69: 2 that no other tool here does, 67 that others do too. 2 are done by another tool and
 not by Thor.Pdf; they are the work list at the end. 2 are done by none of them.
 
 ## How it was measured
@@ -37,10 +37,10 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | Three columns with `display: grid` | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
 | Stamp with `position: absolute` | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
 | CSS custom properties (`var()`) | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
-| Arabic shaping (lam-alef ligature) | ❌ | ❌ |  |  |  |  | ✅ | **others only** |
+| Arabic shaping (lam-alef ligature) | ✅ | ❌ |  |  |  |  | ✅ | Thor.Pdf and others |
 | Japanese with a system `.ttc` font | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
 | Links, and bookmarks from the headings | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
-| Tagged PDF (accessibility) | ❌ | ✅ |  |  |  |  | ✅ | **others only** |
+| Tagged PDF (accessibility) | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
 | HTML to PDF/A-2b | ✅ | ✅ |  |  |  |  | ➖ | Thor.Pdf and others |
 | **Creating with the API** | | | | | | | | |
 | Text, PNG with alpha, JPEG | ✅ | ✅ |  | ✅ | ✅ | ✅ |  | Thor.Pdf and others |
@@ -116,7 +116,7 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 
 Each line is a job another tool here does. They are the work list for coming releases.
 
-- **HTML**: WebP images, Arabic shaping (and the shaping of other complex scripts), tagged PDF for accessibility.
+- **HTML**: WebP images.
 - **Assembly**: no linearization.
 
 Done by none of the tools tested: extracting Arabic in logical order from Chromium's PDF (all three readers return the

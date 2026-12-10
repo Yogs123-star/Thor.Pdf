@@ -332,8 +332,9 @@ and Chromium do.
 
 - Drawing: the canvas API has Device colour spaces only (no ICC, tiling patterns or blend modes, which only SVG
   filters use; gradients are linear
-  and radial shadings painted over the clip, not fill colours, and soft masks are luminosity ones); no text shaping
-  (GSUB/GPOS), so Arabic, Indic scripts and OpenType ligatures are not laid out; no kerning; CFF fonts with CIDs are
+  and radial shadings painted over the clip, not fill colours, and soft masks are luminosity ones); no GSUB/GPOS
+  shaping, so Indic scripts and OpenType ligatures are not laid out and Arabic uses the font's presentation forms (joined
+  forms and lam alef, right-to-left text put in visual order by a simplified bidi algorithm); no kerning; CFF fonts with CIDs are
   refused; no automatic pagination in `DrawParagraph` (`PdfDocument.DrawTable` paginates tables).
 - Images: JPEG and PNG; PNG gamma, ICC profiles and EXIF orientation are ignored.
 - Forms: no JavaScript actions (formatting, calculation, validation); XFA is ignored and removed when flattening; no
@@ -351,8 +352,9 @@ and Chromium do.
   refuses attachments (its embedded files must be PDF/A themselves): use PDF/A-3b. The Factur-X XMP extension schema
   is not written for you: give it with `SetXmpMetadata`.
 - HTML: no `min-`/`max-` sizes, pseudo-classes other than `:root`, attribute selectors or WebP images; a `var()` that
-  refers to nothing drops its declaration instead of unsetting the property; colours with alpha are painted opaque; no
-  tagged PDF (structure tree) for accessibility. Flexbox in columns is laid out as blocks, flex and grid items keep no
+  refers to nothing drops its declaration instead of unsetting the property; colours with alpha are painted opaque;
+  `Tagged = true` writes a flat structure (headings, paragraphs, list items, cells), without Figure elements for
+  images. Flexbox in columns is laid out as blocks, flex and grid items keep no
   margins, and `align-self`, `grid-row` and line-based placement are not read; text beside a float is narrowed block
   by block, not line by line, and a container grows to hold its floats; relative positioning moves nothing (it only
   makes a containing block), and `fixed` is taken as `absolute`.

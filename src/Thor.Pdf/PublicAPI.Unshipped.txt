@@ -639,3 +639,5 @@ static Thor.Pdf.Document.PdfTableEnd.operator !=(Thor.Pdf.Document.PdfTableEnd l
 static Thor.Pdf.Document.PdfTableEnd.operator ==(Thor.Pdf.Document.PdfTableEnd left, Thor.Pdf.Document.PdfTableEnd right) -> bool
 ~override Thor.Pdf.Document.PdfTableEnd.Equals(object obj) -> bool
 ~override Thor.Pdf.Document.PdfTableEnd.ToString() -> string
+Thor.Pdf.Html.HtmlConversionOptions.Tagged.get -> bool
+Thor.Pdf.Html.HtmlConversionOptions.Tagged.init -> void

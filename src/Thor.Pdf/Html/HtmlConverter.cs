@@ -46,6 +46,14 @@ public sealed class HtmlConversionOptions
     /// </summary>
     public System.IO.Compression.CompressionLevel CompressionLevel { get; init; } = System.IO.Compression.CompressionLevel.Optimal;
 
+    /// <summary>
+    /// True to write a tagged PDF (ISO 32000-1, 14.8) for assistive technology: each line of text marked as content of
+    /// a structure element for its block (a heading <c>H1</c> to <c>H6</c>, a list item <c>LI</c>, a table cell
+    /// <c>TD</c> or <c>TH</c>, else a paragraph <c>P</c>) in reading order, under a <c>Document</c> element, with the
+    /// document's language from <c>&lt;html lang&gt;</c>; backgrounds, borders and markers are marked as artifacts.
+    /// </summary>
+    public bool Tagged { get; init; }
+
     /// <summary>The font directories of the system that exist: Windows' fonts folder, or those of macOS or Linux, the user's included.</summary>
     public static IReadOnlyList<string> SystemFontDirectories
     {
@@ -128,7 +136,7 @@ public static class HtmlConverter
             var resources = new HtmlResources(baseDirectory);
             var styles = HtmlStyles.Compute(document, resources);
             var fonts = new HtmlFonts(styles.AtRules.FontFaces, resources, new HtmlFontIndex(options?.FontDirectories ?? []), embeddedOnly: pdfA);
-            var layout = new HtmlLayout(document, styles, fonts, resources, rgbOnly: pdfA);
+            var layout = new HtmlLayout(document, styles, fonts, resources, rgbOnly: pdfA) { Tagged = options?.Tagged ?? false };
             // The layout recurses once a nesting level, up to HtmlDocument.MaxDepth levels: more than a default stack holds.
             ExceptionDispatchInfo? failure = null;
             var thread = new Thread(

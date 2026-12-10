@@ -11,7 +11,8 @@ namespace Thor.Pdf.Drawing;
 /// A TrueType or OpenType font, embedded in the documents it draws in (ISO 32000-1, 9.7 and 9.9) as a composite font
 /// with <c>Identity-H</c> encoding, so that any character of its Unicode <c>cmap</c> can be shown, also outside the basic
 /// plane. Each character is drawn with the glyph the <c>cmap</c> gives it, at its <c>hmtx</c> advance: no kerning,
-/// ligature or other shaping (<c>GSUB</c>, <c>GPOS</c>) is applied. A <c>ToUnicode</c> CMap makes the text readable again;
+/// ligature or other <c>GSUB</c> and <c>GPOS</c> shaping is applied, except that Arabic letters take the presentation
+/// forms the font has (joined forms, lam alef) and right-to-left text is drawn in visual order. A <c>ToUnicode</c> CMap makes the text readable again;
 /// a glyph that several characters share is read back as the first one drawn with it in the document.
 /// </summary>
 /// <remarks>
@@ -201,6 +202,7 @@ public sealed class PdfEmbeddedFont : PdfDrawingFont
     public override double MeasureText(string text, double size)
     {
         ArgumentNullException.ThrowIfNull(text);
+        text = Prepare(text);
         var units = 0.0;
         for (var i = 0; i < text.Length;)
         {
@@ -213,6 +215,7 @@ public sealed class PdfEmbeddedFont : PdfDrawingFont
 
     internal override (string Codes, Model.PdfReference Font) Show(string text, Document.PdfDocument document)
     {
+        text = Prepare(text);
         Span<char> codes = text.Length <= 256 ? stackalloc char[4 * text.Length] : new char[4 * text.Length];
         var used = 0;
         for (var i = 0; i < text.Length;)
@@ -225,6 +228,9 @@ public sealed class PdfEmbeddedFont : PdfDrawingFont
         // Every character is known to show by now: the font objects walk the text again only to note new glyphs.
         return (new string(codes[..used]), document.EmbeddedFontObject(this, text));
     }
+
+    /// <summary>Arabic shaped with the font's presentation forms, right-to-left text in visual order; other text as it is.</summary>
+    private string Prepare(string text) => ArabicText.NeedsWork(text) ? ArabicText.Prepare(text, codePoint => Glyph(codePoint) is not null) : text;
 
     internal override bool CanShow(int codePoint) => codePoint >= 0x20 && codePoint is not (>= 0x7F and <= 0x9F) && Glyph(codePoint) is not null;
 
