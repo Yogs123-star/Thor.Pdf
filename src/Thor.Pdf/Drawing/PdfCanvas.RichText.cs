@@ -255,7 +255,7 @@ public sealed partial class PdfCanvas
             for (var i = 0; i < shown.Count; i++)
             {
                 content.Append(matrix).AppendNumber(shown[i].Left, Decimals).Append(' ').AppendNumber(y, Decimals).Append(" Tm\n")
-                    .Append('<').Append(codes[i].Codes).Append("> Tj\n");
+                    .Append(Shown(codes[i].Codes));
             }
 
             // The text state outlives the text object: the canvas's other text expects no spacing.

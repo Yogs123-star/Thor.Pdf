@@ -409,15 +409,22 @@ public sealed class EmbeddedFontTests
     }
 
     [Fact]
-    public void ACidKeyedCffFont_IsRefused()
+    public void ACidKeyedCffFont_IsDrawnByCid()
     {
-        // The Top DICT's FullName (SID operand 0xF8 0x7F, operator 2) becomes 0 and ROS (12 30), as in a CID-keyed font.
-        var data = File.ReadAllBytes(FixturePath("test-cff.otf"));
-        var at = data.AsSpan().IndexOf(new byte[] { 0xF8, 0x7F, 0x02 });
-        (data[at], data[at + 1], data[at + 2]) = (0x8B, 0x0C, 0x1E);
+        // test-cid.otf maps A, B and C to glyphs 1, 2 and 3, whose CIDs its charset gives as 1, 2 and 7.
+        var font = PdfEmbeddedFont.FromFile(FixturePath("test-cid.otf"));
+        Assert.Equal(2.1, font.MeasureText("ABC", 1), 6);
+        using var document = Drawn(canvas => canvas.DrawText("ABC", font, 10, 10, 100));
 
-        var error = Assert.Throws<ArgumentException>(() => PdfEmbeddedFont.FromBytes(data));
-        Assert.Contains("CID-keyed", error.Message, StringComparison.Ordinal);
+        Assert.Equal("ABC", document.Pages[0].ExtractText().Trim());
+        var contents = document.Resolve(PageObject(document)["Contents"]!) is PdfArray parts ? parts.Select(document.Resolve).Cast<PdfStream>() : [(PdfStream)document.Resolve(PageObject(document)["Contents"]!)];
+        Assert.Contains("<000100020007> Tj", string.Concat(contents.Select(c => System.Text.Encoding.ASCII.GetString(c.GetData()))), StringComparison.Ordinal);
+        var cidFont = Descendant(document);
+        Assert.Equal("CIDFontType0", ((PdfName)cidFont["Subtype"]!).Value);
+        Assert.Null(cidFont["CIDToGIDMap"]);
+        var widths = ((PdfArray)cidFont["W"]!).ToList();
+        Assert.Equal(7, ((PdfNumber)widths[2]).Value); // 1 [600 700] 7 [800]
+        Assert.Equal(800, ((PdfNumber)((PdfArray)widths[3])[0]).Value);
     }
 
     [Fact]

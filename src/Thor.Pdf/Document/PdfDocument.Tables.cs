@@ -5,8 +5,11 @@ using Thor.Pdf.Drawing;
 
 namespace Thor.Pdf.Document;
 
-/// <summary>Where a table drawn across pages by <see cref="PdfDocument.DrawTable"/> ended.</summary>
-/// <param name="PageIndex">The page of its last row, from 0.</param>
+/// <summary>
+/// Where a table or a paragraph drawn across pages by <see cref="PdfDocument.DrawTable"/> or
+/// <see cref="PdfDocument.DrawParagraph(int, string, PdfDrawingFont, double, double, double, double, double, PdfTextAlignment, double, double?)"/> ended.
+/// </summary>
+/// <param name="PageIndex">The page of its last row or line, from 0.</param>
 /// <param name="Bottom">The vertical coordinate of its bottom edge on that page.</param>
 public readonly record struct PdfTableEnd(int PageIndex, double Bottom);
 
@@ -98,6 +101,75 @@ public sealed partial class PdfDocument
         }
 
         return new PdfTableEnd(index, end);
+    }
+
+    /// <summary>
+    /// Draws a paragraph that goes on to new pages when its lines reach <paramref name="bottom"/>: from the page at
+    /// <paramref name="pageIndex"/>, each new page inserted after the last one used, of the same size, the text taken up
+    /// at <paramref name="continuationTop"/> (or <paramref name="top"/>). Lines are broken and drawn as
+    /// <see cref="PdfCanvas.DrawParagraph(string, PdfDrawingFont, double, double, double, double, PdfTextAlignment, double)"/> breaks and draws them; a justified line cut off by a page stays justified.
+    /// </summary>
+    /// <param name="pageIndex">The page the paragraph starts on, from 0.</param>
+    /// <param name="text">The text; see <see cref="PdfCanvas.DrawParagraph(string, PdfDrawingFont, double, double, double, double, PdfTextAlignment, double)"/>.</param>
+    /// <param name="font">The font.</param>
+    /// <param name="size">The font size.</param>
+    /// <param name="x">Horizontal coordinate of the left edge.</param>
+    /// <param name="top">Vertical coordinate of the top of the first line, on the first page.</param>
+    /// <param name="width">Width of the column.</param>
+    /// <param name="bottom">The lowest a line may reach before the text goes on to a new page.</param>
+    /// <param name="alignment">Where lines sit between the edges.</param>
+    /// <param name="lineSpacing">Height of a line, in font sizes.</param>
+    /// <param name="continuationTop">The top of the first line on the new pages; null for <paramref name="top"/>.</param>
+    /// <returns>The page and coordinate where the paragraph ends, to go on drawing below it.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="font"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="pageIndex"/> is out of range, or a measure is not finite (see <see cref="PdfCanvas.DrawParagraph(string, PdfDrawingFont, double, double, double, double, PdfTextAlignment, double)"/>).</exception>
+    /// <exception cref="ArgumentException">The font cannot show a character, or <paramref name="bottom"/> leaves no room for a line under the tops.</exception>
+    /// <exception cref="ObjectDisposedException">The document was disposed.</exception>
+    public PdfTableEnd DrawParagraph(
+        int pageIndex, string text, PdfDrawingFont font, double size, double x, double top, double width, double bottom,
+        PdfTextAlignment alignment = PdfTextAlignment.Left, double lineSpacing = 1.2, double? continuationTop = null)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(font);
+        if (!double.IsFinite(size) || size <= 0 || !double.IsFinite(lineSpacing) || lineSpacing <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(size), "The size and line spacing must be finite and positive.");
+        }
+
+        var line = lineSpacing * size;
+        var nextTop = continuationTop ?? top;
+        if (!double.IsFinite(bottom) || top - bottom < line || nextTop - bottom < line)
+        {
+            throw new ArgumentException("The bottom limit leaves no room for a line under the paragraph's top on every page.", nameof(bottom));
+        }
+
+        ThrowIfDisposed();
+        var page = Pages[pageIndex];
+        var (pageWidth, pageHeight) = (page.MediaBox.Width, page.MediaBox.Height);
+        var lines = TextLayout.Break(font, text, size, width);
+        var index = pageIndex;
+        var (from, chunkTop) = (0, top);
+        while (true)
+        {
+            // As many lines as fit above the bottom, at least one.
+            var count = Math.Clamp((int)Math.Floor(((chunkTop - bottom) / line) + 1e-9), 1, Math.Max(1, lines.Count - from));
+            double height;
+            using (var canvas = DrawOnPage(index))
+            {
+                height = canvas.DrawLines(lines.GetRange(from, count), font, size, x, chunkTop, width, alignment, lineSpacing);
+            }
+
+            from += count;
+            if (from >= lines.Count)
+            {
+                return new PdfTableEnd(index, chunkTop - height);
+            }
+
+            var added = AddBlankPage(pageWidth, pageHeight);
+            MovePage(added, index + 1);
+            index++;
+            chunkTop = nextTop;
+        }
     }
 
     private static double RowHeight(IReadOnlyList<string> row, IReadOnlyList<double> columnWidths, PdfDrawingFont font, double size, double padding, double lineSpacing)

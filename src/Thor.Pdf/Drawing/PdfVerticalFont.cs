@@ -37,7 +37,7 @@ internal sealed class PdfVerticalFont(PdfEmbeddedFont font) : PdfDrawingFont
     }
 
     internal override (string Codes, Model.PdfReference Font) Show(string text, Document.PdfDocument document) =>
-        (Font.Show(text, document).Codes, document.EmbeddedFontObject(Font, text, vertical: true));
+        Font.Show(text, document, vertical: true);
 
     internal override bool CanShow(int codePoint) => Font.CanShow(codePoint);
 }

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Thor.Pdf contributors
 // Licensed under the MIT License. See LICENSE in the repository root.
 
+using System.Globalization;
 using System.Text;
 using Thor.Pdf.Fonts;
 using static Thor.Pdf.Fonts.TrueTypeCmap;
@@ -27,6 +28,8 @@ public sealed class PdfEmbeddedFont : PdfDrawingFont
     private readonly Dictionary<int, int> _glyphs;
     private readonly double[] _widths;
     private readonly double[]? _heights;
+    private readonly int[]? _cids;
+    private readonly Lazy<OpenTypeLayout?> _layout;
     private PdfVerticalFont? _vertical;
 
     private PdfEmbeddedFont(byte[] data)
@@ -55,10 +58,15 @@ public sealed class PdfEmbeddedFont : PdfDrawingFont
             throw Unreadable(FindTable(font, "CFF2"u8).IsEmpty ? "it has no glyf, loca or CFF table" : "CFF2 outlines are not supported");
         }
 
-        if (IsCff ? IsCidKeyed(FindTable(font, "CFF "u8)) : !TrueTypeSubset.HasOrderedGlyphs(font))
+        if (!IsCff && !TrueTypeSubset.HasOrderedGlyphs(font))
         {
-            // shortcut: CID-keyed CFF would need glyph ids mapped to CIDs through its charset; add it for Source Han and the like.
-            throw Unreadable(IsCff ? "CID-keyed CFF outlines are not supported" : "its loca table is cut, unordered or past glyf");
+            throw Unreadable("its loca table is cut, unordered or past glyf");
+        }
+
+        if (IsCff && IsCidKeyed(FindTable(font, "CFF "u8)))
+        {
+            // A CID-keyed CFF font is drawn by CID (9.7.4.2): its charset gives each glyph's.
+            _cids = CidsOfGlyphs(FindTable(font, "CFF "u8), GlyphCount) ?? throw Unreadable("the charset of its CID-keyed CFF outlines is cut");
         }
 
         var os2 = FindTable(font, "OS/2"u8);
@@ -109,6 +117,7 @@ public sealed class PdfEmbeddedFont : PdfDrawingFont
         CapHeight = U16(os2, 0) >= 2 && os2.Length >= 90 ? Scaled(S16(os2, 88)) : Ascent;
         ItalicAngle = (int)U32(post, 4) / 65536.0;
         IsFixedPitch = U32(post, 12) != 0;
+        _layout = new(() => OpenTypeLayout.Read(_data));
     }
 
     /// <summary>The PostScript name, from the <c>name</c> table, or <c>Embedded</c> when it has none.</summary>
@@ -204,30 +213,94 @@ public sealed class PdfEmbeddedFont : PdfDrawingFont
         ArgumentNullException.ThrowIfNull(text);
         text = Prepare(text);
         var units = 0.0;
-        for (var i = 0; i < text.Length;)
+        if (_layout.Value is null)
         {
-            i += NextGlyph(text, i, out var glyph);
-            units += _widths[glyph];
+            for (var i = 0; i < text.Length;)
+            {
+                i += NextGlyph(text, i, out var glyph);
+                units += _widths[glyph];
+            }
+        }
+        else
+        {
+            // Measured without a list of shaped glyphs: line breaking measures each word this way.
+            var layout = _layout.Value;
+            var rented = System.Buffers.ArrayPool<int>.Shared.Rent(text.Length);
+            var count = 0;
+            for (var i = 0; i < text.Length;)
+            {
+                i += NextGlyph(text, i, out rented[count++]);
+            }
+
+            count = layout.Ligate(rented.AsSpan(0, count));
+            var kerning = 0;
+            for (var k = 0; k < count; k++)
+            {
+                units += _widths[rented[k]];
+                kerning += k + 1 < count ? layout.Kerning(rented[k], rented[k + 1]) : 0;
+            }
+
+            units += kerning * 1000.0 / UnitsPerEm;
+            System.Buffers.ArrayPool<int>.Shared.Return(rented);
         }
 
         return units * size / 1000;
     }
 
-    internal override (string Codes, Model.PdfReference Font) Show(string text, Document.PdfDocument document)
+    internal override (string Codes, Model.PdfReference Font) Show(string text, Document.PdfDocument document) => Show(text, document, vertical: false);
+
+    /// <summary>
+    /// The codes that show <paramref name="text"/>: four hexadecimal digits a glyph, its ligatures formed and, between
+    /// glyphs that kern, a <c>&gt; n &lt;</c> adjustment for a <c>TJ</c> array; upright in vertical lines when
+    /// <paramref name="vertical"/>, without ligatures nor kerning.
+    /// </summary>
+    internal (string Codes, Model.PdfReference Font) Show(string text, Document.PdfDocument document, bool vertical)
     {
         text = Prepare(text);
-        Span<char> codes = text.Length <= 256 ? stackalloc char[4 * text.Length] : new char[4 * text.Length];
-        var used = 0;
-        for (var i = 0; i < text.Length;)
+        var glyphs = Shape(text, features: !vertical);
+        var codes = new StringBuilder(4 * glyphs.Count);
+        for (var i = 0; i < glyphs.Count; i++)
         {
-            i += NextGlyph(text, i, out var glyph);
-            glyph.TryFormat(codes[used..], out var written, "X4", System.Globalization.CultureInfo.InvariantCulture);
-            used += written;
+            codes.Append(CultureInfo.InvariantCulture, $"{Code(glyphs[i].Glyph):X4}");
+            if (glyphs[i].Kern != 0 && i + 1 < glyphs.Count)
+            {
+                // TJ moves the next glyph back by its number: kerning that adds space is a negative number.
+                codes.Append("> ").Append(Math.Round(-Kerning(glyphs[i]), 2).ToString(CultureInfo.InvariantCulture)).Append(" <");
+            }
         }
 
-        // Every character is known to show by now: the font objects walk the text again only to note new glyphs.
-        return (new string(codes[..used]), document.EmbeddedFontObject(this, text));
+        // Every character is known to show by now: the font objects shape the text again only to note new glyphs.
+        return (codes.ToString(), document.EmbeddedFontObject(this, text, vertical));
     }
+
+    /// <summary>
+    /// The glyphs of <paramref name="text"/>, prepared, each with the characters it draws; with the font's standard
+    /// ligatures formed and its kerning noted when <paramref name="features"/>.
+    /// </summary>
+    internal List<ShapedGlyph> Shape(string text, bool features)
+    {
+        var glyphs = new List<ShapedGlyph>(text.Length);
+        for (var i = 0; i < text.Length;)
+        {
+            var length = NextGlyph(text, i, out var glyph);
+            glyphs.Add(new ShapedGlyph(glyph, i, length, 0));
+            i += length;
+        }
+
+        if (features && _layout.Value is { } layout)
+        {
+            layout.Ligate(glyphs);
+            layout.Kern(glyphs);
+        }
+
+        return glyphs;
+    }
+
+    /// <summary>The kerning after a shaped glyph, in thousandths of the font size.</summary>
+    private double Kerning(ShapedGlyph glyph) => glyph.Kern * 1000.0 / UnitsPerEm;
+
+    /// <summary>The code that draws <paramref name="glyph"/>: its CID in a CID-keyed CFF font, else its glyph id.</summary>
+    internal int Code(int glyph) => _cids?[glyph] ?? glyph;
 
     /// <summary>Arabic shaped with the font's presentation forms, right-to-left text in visual order; other text as it is.</summary>
     private string Prepare(string text) => ArabicText.NeedsWork(text) ? ArabicText.Prepare(text, codePoint => Glyph(codePoint) is not null) : text;
@@ -287,6 +360,109 @@ public sealed class PdfEmbeddedFont : PdfDrawingFont
         at = IndexEnd(cff, at, out _); // Name INDEX.
         IndexEnd(cff, at, out var topDict);
         return IsCidKeyedDict(topDict);
+    }
+
+    /// <summary>
+    /// The CID of each glyph of a CID-keyed CFF table, from the charset its Top DICT points to (formats 0, 1 and 2);
+    /// null when the charset cannot be read.
+    /// </summary>
+    private static int[]? CidsOfGlyphs(ReadOnlySpan<byte> cff, int glyphCount)
+    {
+        var at = cff.Length > 2 ? cff[2] : cff.Length;
+        at = IndexEnd(cff, at, out _);
+        IndexEnd(cff, at, out var topDict);
+        if (DictOperand(topDict, 15) is not { } charset || charset <= 0 || charset >= cff.Length)
+        {
+            return null;
+        }
+
+        var cids = new int[glyphCount];
+        var format = cff[charset];
+        var position = charset + 1;
+        var glyph = 1;
+        while (glyph < glyphCount)
+        {
+            if (format == 0)
+            {
+                if (position + 2 > cff.Length)
+                {
+                    return null;
+                }
+
+                cids[glyph++] = U16(cff, position);
+                position += 2;
+                continue;
+            }
+
+            if (format is not (1 or 2) || position + (format == 1 ? 3 : 4) > cff.Length)
+            {
+                return null;
+            }
+
+            var first = U16(cff, position);
+            var left = format == 1 ? cff[position + 2] : U16(cff, position + 2);
+            position += format == 1 ? 3 : 4;
+            for (var k = 0; k <= left && glyph < glyphCount; k++)
+            {
+                cids[glyph++] = first + k;
+            }
+        }
+
+        return cids;
+    }
+
+    /// <summary>The last integer operand before operator <paramref name="op"/> (one byte) in a DICT; null when it is not there.</summary>
+    private static int? DictOperand(ReadOnlySpan<byte> dict, byte op)
+    {
+        int? operand = null;
+        for (var i = 0; i < dict.Length;)
+        {
+            var b = dict[i];
+            switch (b)
+            {
+                case 12:
+                    i += 2;
+                    operand = null;
+                    continue;
+                case <= 21:
+                    if (b == op)
+                    {
+                        return operand;
+                    }
+
+                    i++;
+                    operand = null;
+                    continue;
+                case 28 when i + 2 < dict.Length:
+                    operand = (short)((dict[i + 1] << 8) | dict[i + 2]);
+                    i += 3;
+                    continue;
+                case 29 when i + 4 < dict.Length:
+                    operand = (dict[i + 1] << 24) | (dict[i + 2] << 16) | (dict[i + 3] << 8) | dict[i + 4];
+                    i += 5;
+                    continue;
+                case 30:
+                    operand = null;
+                    i += RealLength(dict, i);
+                    continue;
+                case >= 32 and <= 246:
+                    operand = b - 139;
+                    i++;
+                    continue;
+                case >= 247 and <= 250 when i + 1 < dict.Length:
+                    operand = ((b - 247) * 256) + dict[i + 1] + 108;
+                    i += 2;
+                    continue;
+                case >= 251 and <= 254 when i + 1 < dict.Length:
+                    operand = (-(b - 251) * 256) - dict[i + 1] - 108;
+                    i += 2;
+                    continue;
+                default:
+                    return null;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Whether a DICT holds ROS.</summary>

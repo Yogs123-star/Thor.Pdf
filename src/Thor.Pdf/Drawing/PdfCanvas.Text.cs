@@ -42,7 +42,7 @@ public sealed partial class PdfCanvas
         Write("BT");
         _content.Append(FontOperator(font, reference, size));
         Operator("Td", position);
-        _content.Append('<').Append(codes).Append("> Tj\n");
+        _content.Append(Shown(codes));
         Write("ET");
         return this;
     }
@@ -87,7 +87,14 @@ public sealed partial class PdfCanvas
             throw new ArgumentOutOfRangeException(nameof(alignment), alignment, "Unknown alignment.");
         }
 
-        var lines = TextLayout.Break(font, text, size, width);
+        return DrawLines(TextLayout.Break(font, text, size, width), font, size, x, top, width, alignment, lineSpacing);
+    }
+
+    /// <summary>Draws lines broken by <see cref="TextLayout.Break"/>, as <see cref="DrawParagraph(string, PdfDrawingFont, double, double, double, double, PdfTextAlignment, double)"/> does; their height.</summary>
+    internal double DrawLines(
+        List<(string Text, bool EndsParagraph)> lines, PdfDrawingFont font, double size, double x, double top, double width,
+        PdfTextAlignment alignment, double lineSpacing)
+    {
         var placed = Place(lines, font, size, x, top, width, alignment, lineSpacing);
         _content.Append(ParagraphContent(placed, font, size));
         return lines.Count * lineSpacing * size;
@@ -166,31 +173,62 @@ public sealed partial class PdfCanvas
 
             // Spaces counted by their codes, which TJ widens: another character drawn with the space glyph is widened too.
             var spaces = space is null || spread == 0 ? 0 : Codes(codes, space.Length).Count(code => code == space);
-            content.Append(spaces == 0 ? $"<{codes}> Tj\n" : $"[{Spread(codes, space!, spread / spaces * -1000 / size)}] TJ\n");
+            content.Append(spaces == 0 ? Shown(codes) : $"[{Spread(codes, space!, spread / spaces * -1000 / size)}] TJ\n");
         }
 
         return content.Append("ET\n").ToString();
     }
 
-    /// <summary>The codes of hexadecimal <paramref name="codes"/>, each <paramref name="width"/> digits: one font's codes all have one width.</summary>
+    /// <summary>
+    /// The text-showing operator of <paramref name="codes"/>: <c>Tj</c>, or <c>TJ</c> when they hold kerning
+    /// adjustments (<c>&gt; n &lt;</c>).
+    /// </summary>
+    internal static string Shown(string codes) => codes.Contains('>', StringComparison.Ordinal) ? $"[<{codes}>] TJ\n" : $"<{codes}> Tj\n";
+
+    /// <summary>
+    /// The codes of hexadecimal <paramref name="codes"/>, each <paramref name="width"/> digits (one font's codes all have
+    /// one width); the kerning adjustments between them left out.
+    /// </summary>
     private static IEnumerable<string> Codes(string codes, int width)
     {
-        for (var i = 0; i < codes.Length; i += width)
+        foreach (var (hex, _) in Pieces(codes))
         {
-            yield return codes.Substring(i, width);
+            for (var i = 0; i + width <= hex.Length; i += width)
+            {
+                yield return hex.Substring(i, width);
+            }
         }
     }
 
-    /// <summary>The TJ operands of <paramref name="codes"/> with <paramref name="adjustment"/> after each space's codes.</summary>
+    /// <summary>The runs of hexadecimal codes of <paramref name="codes"/>, each with the kerning adjustment after it, if any.</summary>
+    private static IEnumerable<(string Hex, string? Adjustment)> Pieces(string codes)
+    {
+        var parts = codes.Split('>', '<');
+        for (var i = 0; i < parts.Length; i += 2)
+        {
+            yield return (parts[i], i + 1 < parts.Length ? parts[i + 1].Trim() : null);
+        }
+    }
+
+    /// <summary>The TJ operands of <paramref name="codes"/> with <paramref name="adjustment"/> after each space's codes, their kerning kept.</summary>
     private string Spread(string codes, string space, double adjustment)
     {
         var operands = new StringBuilder("<");
-        foreach (var code in Codes(codes, space.Length))
+        foreach (var (hex, kerning) in Pieces(codes))
         {
-            operands.Append(code);
-            if (code == space)
+            for (var i = 0; i + space.Length <= hex.Length; i += space.Length)
             {
-                operands.Append("> ").AppendNumber(adjustment, Decimals).Append(" <");
+                var code = hex.Substring(i, space.Length);
+                operands.Append(code);
+                if (code == space)
+                {
+                    operands.Append("> ").AppendNumber(adjustment, Decimals).Append(" <");
+                }
+            }
+
+            if (kerning is not null)
+            {
+                operands.Append("> ").Append(kerning).Append(" <");
             }
         }
 

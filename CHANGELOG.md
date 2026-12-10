@@ -28,6 +28,11 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
   margins of flex and grid items. **Behaviour change:** a `var()` that refers to nothing now unsets the property, as
   in browsers, instead of keeping the earlier declaration; and rules whose selectors were dropped as unknown before
   (`a:hover`, `p[title]`, `h1 + p`…) now apply.
+- Text: embedded fonts form their standard ligatures (GSUB `liga`) and kern pairs (GPOS `kern`, or a legacy `kern`
+  table): measured, line-broken and drawn with them (`TJ`), ligatures read back as their characters. **Behaviour
+  change:** text drawn with such a font is a little narrower or wider than before. CID-keyed CFF fonts (Source Han
+  and the like) are drawn by CID instead of refused. `PdfDocument.DrawParagraph` paginates a paragraph as
+  `DrawTable` paginates a table.
 
 ## 0.1.0-preview.4 (December 2026)
 

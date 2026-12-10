@@ -185,7 +185,7 @@ public sealed partial class PdfCanvas : IDisposable
                 content.AppendNumber(Finite(value), Decimals).Append(' ');
             }
 
-            content.Append("Tm\n<").Append(codes).Append("> Tj\n");
+            content.Append("Tm\n").Append(Shown(codes));
         }
 
         // The text state outlives the text object: the canvas's other text expects no spacing.

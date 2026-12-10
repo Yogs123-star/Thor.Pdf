@@ -216,4 +216,25 @@ public sealed class ParagraphTests
         Assert.Equal((718, -207), (PdfStandardFont.Helvetica.Ascent, PdfStandardFont.Helvetica.Descent));
         Assert.Equal((800, -200), (Glyf.Ascent, Glyf.Descent));
     }
+
+    [Fact]
+    public void ALongParagraph_GoesOnToNewPages_InsertedAfterItsPage()
+    {
+        using var document = PdfDocument.Create();
+        document.AddBlankPage(595, 842);
+        document.AddBlankPage(595, 842); // A page after: the paragraph's pages go before it.
+        var words = Enumerable.Range(1, 1500).Select(i => $"mot{i}").ToList();
+        var end = document.DrawParagraph(0, string.Join(' ', words), PdfStandardFont.Helvetica, 11, 72, 770, 451, bottom: 72, PdfTextAlignment.Justify, continuationTop: 800);
+
+        Assert.True(end.PageIndex >= 1, $"ended on page {end.PageIndex}");
+        Assert.Equal(end.PageIndex + 2, document.Pages.Count);
+        Assert.InRange(end.Bottom, 72, 800);
+        using var output = new MemoryStream();
+        document.Save(output);
+        using var reread = PdfDocument.Open(output.ToArray());
+        var text = string.Concat(Enumerable.Range(0, end.PageIndex + 1).Select(p => reread.Pages[p].ExtractText() + " "));
+        Assert.Equal(words, text.Split((char[])[' ', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries));
+        Assert.Empty(reread.Pages[end.PageIndex + 1].ExtractText().Trim());
+        Assert.Throws<ArgumentException>(() => document.DrawParagraph(0, "x", PdfStandardFont.Helvetica, 11, 72, 100, 451, bottom: 95));
+    }
 }
