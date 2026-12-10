@@ -338,8 +338,8 @@ and Chromium do.
   shaping, so Indic scripts and OpenType ligatures are not laid out and Arabic uses the font's presentation forms (joined
   forms and lam alef, right-to-left text put in visual order by a simplified bidi algorithm); no kerning; CFF fonts with CIDs are
   refused; no automatic pagination in `DrawParagraph` (`PdfDocument.DrawTable` paginates tables).
-- Images: JPEG, PNG and WebP (lossy, lossless, with alpha; an animation gives its first frame); PNG gamma, ICC
-  profiles and EXIF orientation are ignored.
+- Images: JPEG, PNG and WebP (lossy, lossless, with alpha; an animation gives its first frame); the PNG `cHRM`
+  chunk is ignored, and a gray PNG of fewer than 8 bits keeps its samples under a `gAMA` chunk.
 - Forms: no JavaScript actions (formatting, calculation, validation); XFA is ignored and removed when flattening; a
   push button opens a web address or resets the form, and its caption is drawn in Helvetica (so not in PDF/A).
 - Signatures: revocation data is not fetched (give the CRLs or OCSP responses to `AddValidationData`), and whether a

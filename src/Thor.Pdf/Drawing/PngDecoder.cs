@@ -19,13 +19,22 @@ internal static class PngDecoder
     private static readonly (int X, int Y, int DX, int DY)[] Passes =
         [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)];
 
-    internal sealed record Result(int Width, int Height, Func<PdfDictionary> Entries, ReadOnlyMemory<byte> Samples, byte[]? Alpha, int AlphaBits);
+    internal sealed record Result(int Width, int Height, Func<PdfDictionary> Entries, ReadOnlyMemory<byte> Samples, byte[]? Alpha, int AlphaBits)
+    {
+        /// <summary>The ICC profile of the iCCP chunk, when it fits the colour type; null otherwise.</summary>
+        public byte[]? Profile { get; init; }
+
+        /// <summary>The EXIF orientation of the eXIf chunk, 1 when there is none.</summary>
+        public int Orientation { get; init; } = 1;
+    }
 
     internal static Result Decode(ReadOnlySpan<byte> file)
     {
         var position = Signature.Length;
         var idat = new MemoryStream();
-        ReadOnlySpan<byte> header = default, palette = default, transparency = default;
+        ReadOnlySpan<byte> header = default, palette = default, transparency = default, profile = default, gamma = default;
+        var srgb = false;
+        var orientation = 1;
         while (true)
         {
             if (position + 12 > file.Length)
@@ -64,6 +73,22 @@ internal static class PngDecoder
             {
                 idat.Write(data);
             }
+            else if (type.SequenceEqual("iCCP"u8))
+            {
+                profile = data;
+            }
+            else if (type.SequenceEqual("gAMA"u8))
+            {
+                gamma = data;
+            }
+            else if (type.SequenceEqual("sRGB"u8))
+            {
+                srgb = true;
+            }
+            else if (type.SequenceEqual("eXIf"u8))
+            {
+                orientation = ImageMetadata.Orientation(data);
+            }
             else if (type.SequenceEqual("IEND"u8))
             {
                 break;
@@ -96,12 +121,115 @@ internal static class PngDecoder
 
         var channels = colorType switch { 2 => 3, 4 => 2, 6 => 4, _ => 1 };
         var pixels = Unfilter(Inflate(idat, width, height, channels * depth, header[12] == 1), width, height, channels * depth, header[12] == 1);
-        return colorType switch
+        var icc = Profile(profile, colorType is 0 or 4 ? 1 : 3);
+        byte[]? paletteCopy = null;
+        int[]? keyLevels = null;
+        if (icc is null && !srgb && gamma.Length == 4 && Correction(BinaryPrimitives.ReadUInt32BigEndian(gamma) / 100_000.0) is { } exponent)
+        {
+            // gAMA alone: the samples are brought to the usual display gamma of 2.2, as viewers that honour it show them.
+            if (colorType == 3)
+            {
+                paletteCopy = palette.ToArray();
+                Correct(paletteCopy, 8, 1, 1, exponent);
+                palette = paletteCopy;
+            }
+            else if (depth >= 8)
+            {
+                Correct(pixels.Span, depth, channels, colorType is 4 or 6 ? channels - 1 : channels, exponent);
+                if (transparency.Length == 2 * channels && colorType is 0 or 2)
+                {
+                    keyLevels = new int[channels];
+                    for (var i = 0; i < channels; i++)
+                    {
+                        keyLevels[i] = Corrected(BinaryPrimitives.ReadUInt16BigEndian(transparency[(2 * i)..]), depth, exponent);
+                    }
+                }
+            }
+
+            // shortcut: grayscale below 8 bits keeps its samples; unpack them if such files show up with a gAMA chunk.
+        }
+
+        var result = colorType switch
         {
             4 or 6 => SplitAlpha(pixels.Span, width, height, channels, depth),
             3 => Indexed(pixels, width, height, depth, palette, transparency),
-            _ => Direct(pixels, width, height, colorType, depth, transparency),
+            _ => Direct(pixels, width, height, colorType, depth, transparency, keyLevels),
         };
+        return result with { Profile = icc, Orientation = orientation };
+    }
+
+    /// <summary>The profile of an iCCP chunk (a name, a compression byte, zlib data), when it is one for <paramref name="components"/>.</summary>
+    private static byte[]? Profile(ReadOnlySpan<byte> chunk, int components)
+    {
+        var end = chunk.IndexOf((byte)0);
+        if (end < 1 || end + 2 > chunk.Length || chunk[end + 1] != 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var zlib = new ZLibStream(new MemoryStream(chunk[(end + 2)..].ToArray()), CompressionMode.Decompress);
+            var buffer = new byte[ImageMetadata.MaxProfileSize + 1];
+            var read = 0;
+            int count;
+            while (read < buffer.Length && (count = zlib.Read(buffer, read, buffer.Length - read)) > 0)
+            {
+                read += count;
+            }
+
+            var profile = buffer.AsSpan(0, read);
+            return ImageMetadata.IsProfileFor(profile, components) ? profile.ToArray() : null;
+        }
+        catch (InvalidDataException)
+        {
+            return null; // A damaged profile, ancillary: the image keeps device colours.
+        }
+    }
+
+    /// <summary>The exponent that takes samples of gamma <paramref name="fileGamma"/> to a display gamma of 2.2; null when it changes nothing.</summary>
+    private static double? Correction(double fileGamma)
+    {
+        if (fileGamma is <= 0 or > 10)
+        {
+            return null;
+        }
+
+        var exponent = 1 / (fileGamma * 2.2);
+        return Math.Abs(exponent - 1) < 0.01 ? null : exponent;
+    }
+
+    private static int Corrected(int value, int depth, double exponent)
+    {
+        var max = (1 << depth) - 1;
+        return (int)Math.Round(Math.Pow(Math.Min(value, max) / (double)max, exponent) * max);
+    }
+
+    /// <summary>Raises the first <paramref name="corrected"/> of every <paramref name="channels"/> samples (8 or 16 bits) to <paramref name="exponent"/>.</summary>
+    private static void Correct(Span<byte> samples, int depth, int channels, int corrected, double exponent)
+    {
+        var size = depth / 8;
+        var table = new ushort[1 << depth];
+        for (var i = 0; i < table.Length; i++)
+        {
+            table[i] = (ushort)Corrected(i, depth, exponent);
+        }
+
+        for (var at = 0; at + (channels * size) <= samples.Length; at += channels * size)
+        {
+            for (var c = 0; c < corrected; c++)
+            {
+                var place = at + (c * size);
+                if (size == 1)
+                {
+                    samples[place] = (byte)table[samples[place]];
+                }
+                else
+                {
+                    BinaryPrimitives.WriteUInt16BigEndian(samples[place..], table[BinaryPrimitives.ReadUInt16BigEndian(samples[place..])]);
+                }
+            }
+        }
     }
 
     private static long RowBytes(long width, int bitsPerPixel) => (width * bitsPerPixel + 7) / 8;
@@ -162,7 +290,7 @@ internal static class PngDecoder
     }
 
     /// <summary>Undoes the row filters of each pass and puts its pixels in place in the whole image.</summary>
-    private static ReadOnlyMemory<byte> Unfilter(byte[] filtered, int width, int height, int bitsPerPixel, bool interlaced)
+    private static Memory<byte> Unfilter(byte[] filtered, int width, int height, int bitsPerPixel, bool interlaced)
     {
         var stride = (int)RowBytes(width, bitsPerPixel);
         var image = interlaced ? new byte[(long)stride * height] : filtered;
@@ -301,7 +429,7 @@ internal static class PngDecoder
         return new Result(width, height, () => Entries(Space(), depth), pixels, alpha, 8);
     }
 
-    private static Result Direct(ReadOnlyMemory<byte> pixels, int width, int height, int colorType, int depth, ReadOnlySpan<byte> transparency)
+    private static Result Direct(ReadOnlyMemory<byte> pixels, int width, int height, int colorType, int depth, ReadOnlySpan<byte> transparency, int[]? correctedKey)
     {
         var channels = colorType == 2 ? 3 : 1;
         int[]? key = null;
@@ -311,7 +439,7 @@ internal static class PngDecoder
             key = new int[channels];
             for (var i = 0; i < channels; i++)
             {
-                key[i] = BinaryPrimitives.ReadUInt16BigEndian(transparency[(2 * i)..]) & ((1 << depth) - 1);
+                key[i] = correctedKey?[i] ?? BinaryPrimitives.ReadUInt16BigEndian(transparency[(2 * i)..]) & ((1 << depth) - 1);
             }
         }
 

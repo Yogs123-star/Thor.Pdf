@@ -15,6 +15,11 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
   `PdfDocument.AddValidationData` fills the document security store (`/DSS`) with certificates, CRLs and OCSP
   responses, for long-term validation. `PdfSignature.Timestamp` and `Certification` report them when reading;
   RSA-PSS and DSA signatures are now checked instead of reported as unsupported.
+- Images: an ICC profile in a JPEG (APP2), PNG (iCCP) or WebP (ICCP) is embedded and the image drawn under it
+  (`/ICCBased`), which PDF/A takes under any output intent; the `gAMA` of a PNG without profile is applied to its
+  samples. **Behaviour change:** the EXIF orientation of a JPEG, PNG or WebP is applied when the image is drawn, and
+  `PdfImage.Width` and `Height` are those of the image shown upright (a portrait photo taken with a phone is no
+  longer drawn on its side).
 
 ## 0.1.0-preview.4 (December 2026)
 
