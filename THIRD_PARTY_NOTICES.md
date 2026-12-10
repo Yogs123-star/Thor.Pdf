@@ -106,4 +106,4 @@ Copyright notices of the AFM files:
 
 ## Test fixtures
 
-The files in `tests/Thor.Pdf.Tests/Fixtures` embed subsets of the Latin Modern fonts, distributed under the [GUST Font License](https://www.gust.org.pl/projects/e-foundry/licenses), and `edge-truetype.pdf` embeds subsets of DejaVu Sans, distributed under the [Bitstream Vera Fonts license with the DejaVu changes in the public domain](https://dejavu-fonts.github.io/License.html). They are used by the tests only and are not part of the NuGet package.
+The files in `tests/Thor.Pdf.Tests/Fixtures` embed subsets of the Latin Modern fonts, distributed under the [GUST Font License](https://www.gust.org.pl/projects/e-foundry/licenses), and `edge-truetype.pdf` and `edge-arabic.pdf` embed subsets of DejaVu Sans, distributed under the [Bitstream Vera Fonts license with the DejaVu changes in the public domain](https://dejavu-fonts.github.io/License.html). They are used by the tests only and are not part of the NuGet package.

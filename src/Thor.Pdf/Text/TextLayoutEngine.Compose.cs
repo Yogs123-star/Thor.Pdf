@@ -59,16 +59,40 @@ internal static partial class TextLayoutEngine
         var previous = -1;
         var previousEnd = 0.0;
         var bounds = default(PdfRectangle);
+        List<LineToken>? tokens = null;
+        foreach (var item in line)
+        {
+            if (DirectionOf(glyphs[item.Index].Text) == RightToLeft)
+            {
+                tokens = new List<LineToken>(line.Length + 8);
+                break;
+            }
+        }
+
         foreach (var item in line)
         {
             ref readonly var glyph = ref glyphs[item.Index];
             var start = Along(in glyph, glyph.BaselineStart);
             if (previous >= 0 && IsWordGap(in glyphs[previous], in glyph, start - previousEnd))
             {
-                writer.AppendSeparator(' ');
+                if (tokens is null)
+                {
+                    writer.AppendSeparator(' ');
+                }
+                else
+                {
+                    tokens.Add(new LineToken(-1, Neutral));
+                }
             }
 
-            writer.AppendGlyph(in glyph, lineIndex);
+            if (tokens is null)
+            {
+                writer.AppendGlyph(in glyph, lineIndex);
+            }
+            else
+            {
+                tokens.Add(new LineToken(item.Index, DirectionOf(glyph.Text)));
+            }
 
             // United here, in reading order, rather than by reading the page's records again after the line.
             var box = glyph.Quad.BoundingBox;
@@ -76,6 +100,22 @@ internal static partial class TextLayoutEngine
             var end = Along(in glyph, glyph.BaselineEnd);
             previousEnd = previous < 0 ? end : Math.Max(previousEnd, end);
             previous = item.Index;
+        }
+
+        if (tokens is not null)
+        {
+            ToLogicalOrder(tokens);
+            foreach (var token in tokens)
+            {
+                if (token.Glyph < 0)
+                {
+                    writer.AppendSeparator(' ');
+                }
+                else
+                {
+                    writer.AppendGlyph(in glyphs[token.Glyph], lineIndex);
+                }
+            }
         }
 
         return new WrittenLine(lineStart, writer.Length - lineStart, firstGlyph, line.Length, bounds);

@@ -6,6 +6,9 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
 
 ### Added
 
+- Text extraction puts right-to-left lines (Arabic, Hebrew) back in logical order, numbers and Latin words left to
+  right; Chromium's Arabic was read in visual order.
+
 - `PdfSaveOptions.Linearize` writes a linearized file (ISO 32000-1, Annex F): first page first, page offset, shared
   object and outline hint tables; `qpdf --check-linearization` finds no error.
 

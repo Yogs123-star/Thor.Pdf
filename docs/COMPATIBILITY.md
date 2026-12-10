@@ -3,8 +3,8 @@
 This page answers one question: which everyday PDF jobs Thor.Pdf can do, and which other tools do that it does not.
 It measures coverage, not speed; speed is in the [README](../README.md#performance).
 
-Of 73 jobs, Thor.Pdf does 71: 2 that no other tool here does, 69 that others do too. 0 are done by another tool and
-not by Thor.Pdf; they are the work list at the end. 2 are done by none of them.
+Of 73 jobs, Thor.Pdf does 72: 3 that no other tool here does, 69 that others do too. 0 are done by another tool and
+not by Thor.Pdf; they are the work list at the end. 1 is done by none of them.
 
 ## How it was measured
 
@@ -93,7 +93,7 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | Bitmap Type 3 fonts without ToUnicode (TeX) | ✅ | ❌ |  | ❌ | ➖ |  |  | Thor.Pdf only |
 | Text rotated 30° | ✅ | ✅ |  | ✅ | ➖ |  |  | Thor.Pdf and others |
 | Japanese (CID font from Chromium) | ✅ | ✅ |  | ✅ | ➖ |  |  | Thor.Pdf and others |
-| Arabic in logical order | ❌ | ❌ |  | ❌ | ➖ |  |  | none |
+| Arabic in logical order | ✅ | ❌ |  | ❌ | ➖ |  |  | Thor.Pdf only |
 | Extract the images of a page | ✅ | ✅ | ➖ | ✅ | ➖ |  |  | Thor.Pdf and others |
 | Read the links of a page | ✅ | ✅ | ✅ | ✅ | ✅ |  |  | Thor.Pdf and others |
 | Read the bookmarks | ✅ | ✅ | ✅ | ✅ | ✅ |  |  | Thor.Pdf and others |
@@ -116,6 +116,6 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 
 Every job another tool here does, Thor.Pdf does too.
 
-Done by none of the tools tested: extracting Arabic in logical order from Chromium's PDF (all three readers return the
-words in visual order), and rendering a page to an image.
+Done by none of the tools tested: rendering a page to an image. Thor.Pdf alone extracts Arabic from Chromium's PDF
+in logical order; iText and PdfPig return it in visual order.
 

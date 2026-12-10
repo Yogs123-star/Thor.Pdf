@@ -55,4 +55,5 @@ if __name__ == "__main__":
     build_latex(arguments.tex_bin, "latex-form")
     build_html(arguments.edge, "edge-invoice", arguments.lm_fonts, "lmroman10-regular.otf", "lmroman10-bold.otf", "font/otf")
     build_html(arguments.edge, "edge-truetype", arguments.dejavu_fonts, "DejaVuSans.ttf", "DejaVuSans-Bold.ttf", "font/ttf")
+    build_html(arguments.edge, "edge-arabic", arguments.dejavu_fonts, "DejaVuSans.ttf", "DejaVuSans-Bold.ttf", "font/ttf")
     print("Fixtures written to", FIXTURES)

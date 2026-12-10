@@ -31,6 +31,7 @@ contributors and users can check that no code under an incompatible license was 
 | `Fonts/TexEncodings` | The public layouts of the TeX text encodings: OT1 (Knuth's Computer Modern) and T1 (the Cork encoding of the EC fonts); the `/a<code>` glyph names of pdfTeX's bitmap fonts, seen in real files | None: tables written by hand from the layouts, then checked code by code against TinyTeX's `q-rm-uni.enc` and `q-ec-uni.enc` (read only, nothing copied); `q-ts1-uni.enc` showed which codes TS1 shares with T1. The OT1/T1/TS1 choice from the codes a font uses is a rule of Thor.Pdf |
 | `Text/TextInterpreter` | ISO 32000-1, 8.3, 8.4, 9.3, 9.4, 14.9.4; for annotations 12.5.3 (flags), 12.5.5 (appearance streams and their placement); ISO 32000-2, Table 171 (annotation types) | None |
 | `Text/TextLayoutEngine` | None: heuristics of Thor.Pdf (columns: a gutter through three lines a side, both sides drawn as separate flows, lines of text on each) | Behavior of iText 9 observed and described in words |
+| `Text/TextLayoutEngine.Bidi` | Unicode Standard Annex #9 (bidirectional algorithm), rules W2, N1, N2, I1 and L2 | None |
 | `Search/*` | None: design of Thor.Pdf | Behavior of iText 9 observed and described in words |
 | `Security/*` | ISO 32000-1, 7.6 (algorithms 1 to 7, crypt filters); ISO 32000-2, 7.6.4.3.3 and 7.6.4.3.4 (algorithms 2.A and 2.B, revision 6), 7.6.4.4 (algorithms 8, 9 and 10, writing revision 6); Adobe extension level 3 (revision 5) | RC4 test vectors from the Wikipedia article on RC4; encrypted fixtures made by qpdf, see below |
 
