@@ -49,3 +49,20 @@ def checker():
 checker()
 for name in ("pil-gray.jpg", "pil-cmyk.jpg", "pil-rgb-baseline.jpg"):
     (out / name.replace(".jpg", ".decoded")).write_bytes(Image.open(out / name).tobytes())
+
+# WebP, lossy and lossless, with and without alpha, and Pillow's decoding (RGBA) of each: the reference of the WebP decoders.
+def webp_sample(mode):
+    img = Image.new(mode, (64, 48))
+    img.putdata([(x * 4, y * 5, (x * y) % 256 if (x // 8 + y // 8) % 2 else 40) + ((255 if x < 40 else x * 3),) * (mode == "RGBA")
+                 for y in range(48) for x in range(64)])
+    return img
+
+webp_sample("RGB").save(out / "pil-lossy.webp", quality=80)
+webp_sample("RGBA").save(out / "pil-lossy-alpha.webp", quality=80)
+webp_sample("RGB").save(out / "pil-lossless.webp", lossless=True)
+webp_sample("RGBA").save(out / "pil-lossless-alpha.webp", lossless=True)
+few = Image.new("RGB", (40, 30))
+few.putdata([((x // 10) * 80, (y // 10) * 100, 50) for y in range(30) for x in range(40)])
+few.save(out / "pil-lossless-palette.webp", lossless=True)
+for name in ("pil-lossy.webp", "pil-lossy-alpha.webp", "pil-lossless.webp", "pil-lossless-alpha.webp", "pil-lossless-palette.webp"):
+    (out / name.replace(".webp", ".webp.decoded")).write_bytes(Image.open(out / name).convert("RGBA").tobytes())

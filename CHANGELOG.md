@@ -6,6 +6,9 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
 
 ### Added
 
+- WebP images (`PdfImage.FromFile`, `FromBytes`, and HTML `<img>`): lossy (VP8, RFC 6386) and lossless (VP8L, RFC 9649)
+  decoders written for the library, alpha drawn as a soft mask.
+
 - Arabic: embedded fonts draw Arabic letters in their joined presentation forms, lam alef as one ligature, and
   right-to-left text in visual order (Hebrew too).
 - HTML: `HtmlConversionOptions.Tagged` writes a tagged PDF: structure tree (headings, paragraphs, list items, cells)

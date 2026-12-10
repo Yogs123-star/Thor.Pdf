@@ -131,7 +131,7 @@ handles:
   `align-items`, `gap`), CSS grid columns (`grid-template-columns` with lengths, percentages, `fr`, `auto`, `repeat()`
   and `minmax()`, `grid-column: span n`, gaps), `float` and `clear`, and `position: absolute` in the nearest positioned
   ancestor or on the page; flex lines and grid rows are kept whole across pages, as table rows are.
-- **Lists, images, links, bookmarks**: numbered and bulleted lists; JPEG and PNG images, from files or base64
+- **Lists, images, links, bookmarks**: numbered and bulleted lists; JPEG, PNG and WebP images, from files or base64
   `data:` URLs; internal and external links; a bookmark outline built from the headings.
 - **SVG**: drawings written in the page or read as images (`.svg` files, `data:` URLs), drawn as vector paths: shapes
   and paths, groups, `use` and `symbol`, transforms, `viewBox`, fill and stroke (colour, opacity, width, dashes, caps,
@@ -336,7 +336,8 @@ and Chromium do.
   shaping, so Indic scripts and OpenType ligatures are not laid out and Arabic uses the font's presentation forms (joined
   forms and lam alef, right-to-left text put in visual order by a simplified bidi algorithm); no kerning; CFF fonts with CIDs are
   refused; no automatic pagination in `DrawParagraph` (`PdfDocument.DrawTable` paginates tables).
-- Images: JPEG and PNG; PNG gamma, ICC profiles and EXIF orientation are ignored.
+- Images: JPEG, PNG and WebP (lossy, lossless, with alpha; an animation gives its first frame); PNG gamma, ICC
+  profiles and EXIF orientation are ignored.
 - Forms: no JavaScript actions (formatting, calculation, validation); XFA is ignored and removed when flattening; no
   push buttons.
 - Signatures: no RFC 3161 time stamp, certificate chain, revocation data (LTV) or certification signature. RSA-PSS and
@@ -351,7 +352,7 @@ and Chromium do.
   `Create`), and the HTML converter writes under sRGB only. A PDF/A-2b document
   refuses attachments (its embedded files must be PDF/A themselves): use PDF/A-3b. The Factur-X XMP extension schema
   is not written for you: give it with `SetXmpMetadata`.
-- HTML: no `min-`/`max-` sizes, pseudo-classes other than `:root`, attribute selectors or WebP images; a `var()` that
+- HTML: no `min-`/`max-` sizes, pseudo-classes other than `:root`, or attribute selectors; a `var()` that
   refers to nothing drops its declaration instead of unsetting the property; colours with alpha are painted opaque;
   `Tagged = true` writes a flat structure (headings, paragraphs, list items, cells), without Figure elements for
   images. Flexbox in columns is laid out as blocks, flex and grid items keep no

@@ -43,7 +43,9 @@ contributors and users can check that no code under an incompatible license was 
 `Fixtures/src/images.py`, run by hand; Pillow is not a dependency. The tests' own PNG encoder
 (`TestSupport/PngWriter.cs`) was checked once against Pillow's decoder: its 24 files of every 8- and 16-bit colour type,
 palette depth and interlacing decode to the same samples. `pil-*.decoded` hold Pillow's decoding of the baseline JPEG files, the reference the JPEG decoder of redaction
-(`Filters/JpegDecoder.cs`) is checked against.
+(`Filters/JpegDecoder.cs`) is checked against. `pil-*.webp` are WebP files made by Pillow, and `pil-*.webp.decoded` Pillow's (libwebp's) RGBA
+decoding of them, the reference of the WebP decoders. `Drawing/WebpTables.cs` holds the constant tables of RFC 6386
+(VP8 sub-block mode and coefficient probabilities, quantizer steps), copied from the RFC's text.
 
 `tests/Thor.Pdf.Tests/Fixtures/Fonts/test-glyf.ttf` and `test-cff.otf`, and their WOFF2 copies `test-glyf.woff2` (glyf,
 loca and hmtx transformed) and `test-cff.woff2`, are made by fontTools 4.62.1 (MIT) with Brotli from

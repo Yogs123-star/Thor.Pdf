@@ -330,8 +330,8 @@ internal static class PngDecoder
         return new Result(width, height, WithKey, pixels, null, 8);
     }
 
-    private static PdfDictionary Entries(PdfObject colorSpace, int depth) =>
+    internal static PdfDictionary Entries(PdfObject colorSpace, int depth) =>
         new() { ["ColorSpace"] = colorSpace, ["BitsPerComponent"] = new PdfNumber(depth) };
 
-    private static bool Opaque(byte[] alpha) => alpha.AsSpan().IndexOfAnyExcept((byte)255) < 0;
+    internal static bool Opaque(byte[] alpha) => alpha.AsSpan().IndexOfAnyExcept((byte)255) < 0;
 }
