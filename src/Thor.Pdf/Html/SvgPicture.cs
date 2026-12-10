@@ -64,9 +64,9 @@ internal readonly record struct SvgBox(double Left, double Top, double Right, do
 /// Lengths are CSS pixels, three quarters of a point.
 /// </summary>
 /// <remarks>
-/// shortcut: no images, markers or patterns, which are left out, and of the filters only shadows, blurs and the chains
-/// SvgPicture.Filter.cs says;
-/// style sheets do not reach inside the drawing; <c>opacity</c> multiplies the fill and stroke opacities of each shape
+/// shortcut: no markers or patterns, which are left out, and of the filters only shadows, blurs and the chains
+/// SvgPicture.Filter.cs says; <c>image</c> draws JPEG, PNG and WebP images, not SVG ones;
+/// <c>opacity</c> multiplies the fill and stroke opacities of each shape, and <c>mix-blend-mode</c> blends each shape,
 /// rather than making a group; an <c>em</c> length is 16 pixels; upgrade when real documents need them.
 /// </remarks>
 internal sealed partial class SvgPicture : PdfPicture
@@ -93,11 +93,16 @@ internal sealed partial class SvgPicture : PdfPicture
     private readonly SvgBudget _budget;
     private readonly SvgFonts? _fonts;
     private readonly SvgStyle _initial;
+    private readonly Func<string, PdfImage?>? _images;
+    private readonly List<(CssSelector Selector, int Order, bool Important, string Name, string Value)> _sheet;
+    private readonly Dictionary<HtmlElement, List<(string Name, string Value)>> _sheetCache = [];
     private int _clips;
 
-    private SvgPicture(HtmlElement root, Func<string, HtmlElement?> find, SvgStyle initial, SvgBudget budget, SvgFonts? fonts)
+    private SvgPicture(HtmlElement root, Func<string, HtmlElement?> find, SvgStyle initial, SvgBudget budget, SvgFonts? fonts, Func<string, PdfImage?>? images)
     {
         _root = root;
+        _images = images;
+        _sheet = ReadSheet(root);
         _find = find;
         _initial = initial;
         _budget = budget;
@@ -125,11 +130,11 @@ internal sealed partial class SvgPicture : PdfPicture
     /// and the font its text starts in, drawn in the fonts <paramref name="fonts"/> gives; the drawings of a document
     /// share <paramref name="budget"/>.
     /// </summary>
-    public static SvgPicture Create(HtmlElement svg, Func<string, HtmlElement?> find, CssComputedStyle style, SvgBudget budget, SvgFonts? fonts) =>
-        new(svg, find, SvgStyle.Initial(style.Color, style.FontFamily, style.FontSize * PixelsPerPoint, style.FontWeight, style.FontStyle), budget, fonts);
+    public static SvgPicture Create(HtmlElement svg, Func<string, HtmlElement?> find, CssComputedStyle style, SvgBudget budget, SvgFonts? fonts, Func<string, PdfImage?>? images = null) =>
+        new(svg, find, SvgStyle.Initial(style.Color, style.FontFamily, style.FontSize * PixelsPerPoint, style.FontWeight, style.FontStyle), budget, fonts, images);
 
     /// <summary>The picture of an SVG file, its text in 16 pixel serif to start with; null when it holds no <c>svg</c> element.</summary>
-    public static SvgPicture? Read(byte[] data, SvgBudget budget, SvgFonts? fonts)
+    public static SvgPicture? Read(byte[] data, SvgBudget budget, SvgFonts? fonts, Func<string, PdfImage?>? images = null)
     {
         string text;
         try
@@ -161,7 +166,7 @@ internal sealed partial class SvgPicture : PdfPicture
             }
         }
 
-        return new SvgPicture(svg, id => ids.GetValueOrDefault(id), SvgStyle.Initial(PdfColor.Gray(0), ["serif"], 16, 400, "normal"), budget, fonts);
+        return new SvgPicture(svg, id => ids.GetValueOrDefault(id), SvgStyle.Initial(PdfColor.Gray(0), ["serif"], 16, 400, "normal"), budget, fonts, images);
     }
 
     /// <inheritdoc/>
@@ -213,7 +218,7 @@ internal sealed partial class SvgPicture : PdfPicture
         }
     }
 
-    private static bool Drawn(string name) => Containers.Contains(name) || Shapes.Contains(name) || name is "use" or "text";
+    private static bool Drawn(string name) => Containers.Contains(name) || Shapes.Contains(name) || name is "use" or "text" or "image";
 
     private void Element(PdfCanvas canvas, HtmlElement element, SvgMatrix matrix, SvgStyle parent, (double Width, double Height) viewport, int uses)
     {
@@ -230,6 +235,29 @@ internal sealed partial class SvgPicture : PdfPicture
         {
             matrix = matrix.Times(transform);
         }
+
+        // shortcut: a blend mode applies to each shape of the element, not to the element drawn as one group.
+        var blend = !_white && declarations.TryGetValue("mix-blend-mode", out var mode) && BlendMode(mode) is { } pdfMode and not "Normal" ? pdfMode : null;
+        if (blend is not null)
+        {
+            canvas.SaveState().SetBlendMode(blend);
+        }
+
+        try
+        {
+            Draw(canvas, element, matrix, style, declarations, viewport, uses);
+        }
+        finally
+        {
+            if (blend is not null)
+            {
+                canvas.RestoreState();
+            }
+        }
+    }
+
+    private void Draw(PdfCanvas canvas, HtmlElement element, SvgMatrix matrix, SvgStyle style, Dictionary<string, string> declarations, (double Width, double Height) viewport, int uses)
+    {
 
         var clip = Target(declarations, "clip-path", "clippath");
         var mask = Target(declarations, "mask", "mask");
@@ -277,6 +305,9 @@ internal sealed partial class SvgPicture : PdfPicture
                 break;
             case "text":
                 Text(canvas, element, matrix, style, viewport);
+                break;
+            case "image":
+                Image(canvas, element, matrix, style, viewport);
                 break;
             default:
                 var data = element.GetAttribute(name == "path" ? "d" : "points");
@@ -348,6 +379,46 @@ internal sealed partial class SvgPicture : PdfPicture
             canvas.RestoreState();
             _clips--;
         }
+    }
+
+    /// <summary>
+    /// An <c>image</c>: a JPEG, PNG or WebP image fitted into its box by <c>preserveAspectRatio</c>, its size its own
+    /// in pixels when the box gives none. Images are loaded as the page's are; one that cannot be loaded is left out.
+    /// </summary>
+    // shortcut: an SVG image is not drawn inside a drawing; slice is fitted as meet.
+    private void Image(PdfCanvas canvas, HtmlElement element, SvgMatrix matrix, SvgStyle style, (double Width, double Height) viewport)
+    {
+        if (_white || _images is null || !_budget.Take(SvgBudget.Shape)
+            || (element.GetAttribute("href") ?? element.GetAttribute("xlink:href")) is not { Length: > 0 } href || _images(href) is not { } image)
+        {
+            return;
+        }
+
+        var x = Length(element.GetAttribute("x"), viewport.Width, 0);
+        var y = Length(element.GetAttribute("y"), viewport.Height, 0);
+        var width = Length(element.GetAttribute("width"), viewport.Width, image.Width);
+        var height = Length(element.GetAttribute("height"), viewport.Height, image.Height);
+        if (width <= 0 || height <= 0 || width > MaxCoordinate || height > MaxCoordinate)
+        {
+            return;
+        }
+
+        var placed = matrix.Times(SvgMatrix.Translate(x, y)).Times(Fit((0, 0, image.Width, image.Height), element.GetAttribute("preserveaspectratio"), width, height));
+        if (!Drawable(placed, []))
+        {
+            return;
+        }
+
+        canvas.SaveState();
+        canvas.Transform(placed.A, placed.B, placed.C, placed.D, placed.E, placed.F);
+        if (style.Opacity < 1)
+        {
+            canvas.SetFillOpacity(style.Opacity);
+        }
+
+        // In the image's pixels, y down: drawn from its bottom edge up, so that it is upright once flipped.
+        canvas.DrawImage(image, 0, image.Height, image.Width, -image.Height);
+        canvas.RestoreState();
     }
 
     private void Use(PdfCanvas canvas, HtmlElement use, SvgMatrix matrix, SvgStyle style, (double Width, double Height) viewport, int uses)

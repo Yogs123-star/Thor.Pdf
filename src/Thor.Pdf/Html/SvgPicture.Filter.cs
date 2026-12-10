@@ -139,7 +139,7 @@ internal sealed partial class SvgPicture
     /// The effect of <paramref name="filter"/> when its primitives make a chain that can be drawn exactly; null otherwise,
     /// and for an empty filter, which draws nothing in browsers but is left out here.
     /// </summary>
-    private static SvgEffect? EffectOf(HtmlElement filter, SvgStyle style, (double Width, double Height) viewport)
+    private SvgEffect? EffectOf(HtmlElement filter, SvgStyle style, (double Width, double Height) viewport)
     {
         if (filter.GetAttribute("primitiveunits") == "objectBoundingBox")
         {
@@ -330,7 +330,7 @@ internal sealed partial class SvgPicture
         }
     }
 
-    private static SvgShadow? ShadowOf(HtmlElement filter, SvgStyle style, (double Width, double Height) viewport)
+    private SvgShadow? ShadowOf(HtmlElement filter, SvgStyle style, (double Width, double Height) viewport)
     {
         List<HtmlElement> primitives = [.. filter.Children.OfType<HtmlElement>().Where(child => child.IsSvg)];
         HtmlElement? Find(string name) => primitives.FirstOrDefault(primitive => primitive.Name == name);

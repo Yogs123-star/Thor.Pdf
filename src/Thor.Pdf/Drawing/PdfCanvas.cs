@@ -586,6 +586,18 @@ public sealed partial class PdfCanvas : IDisposable
         return this;
     }
 
+    /// <summary>
+    /// Sets how what is painted from now on mixes with what is under it, through a graphics state (<c>/BM</c>, PDF 1.4).
+    /// Set it after <see cref="SaveState"/> to go back to <see cref="PdfBlendMode.Normal"/> with <see cref="RestoreState"/>.
+    /// </summary>
+    /// <param name="mode">The blend mode.</param>
+    /// <returns>This canvas.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The mode is unknown.</exception>
+    /// <exception cref="InvalidOperationException">A path is under construction, or the page object is no longer a dictionary.</exception>
+    /// <exception cref="ObjectDisposedException">The canvas or its document was disposed.</exception>
+    public PdfCanvas SetBlendMode(PdfBlendMode mode) =>
+        Enum.IsDefined(mode) ? SetBlendMode(mode.ToString()) : throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown blend mode.");
+
     /// <summary>Sets the blend mode (<c>/BM</c>, ISO 32000-1, 11.3.5), one of its PDF names such as <c>Multiply</c>.</summary>
     internal PdfCanvas SetBlendMode(string mode)
     {

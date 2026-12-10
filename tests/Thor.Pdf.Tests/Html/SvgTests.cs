@@ -568,4 +568,56 @@ public sealed class SvgTests : IDisposable
         Assert.Contains("0 Tc\nET", Content(spaced), StringComparison.Ordinal);
         Assert.DoesNotContain(" Tc", Content(plain), StringComparison.Ordinal);
     }
+
+    // A 2 by 1 pixel PNG.
+    private const string TinyPng = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAADUlEQVR4nGP4zwAE/wEHAAH/4iOeWQAAAABJRU5ErkJggg==";
+
+    [Fact]
+    public void AnImage_IsDrawnInItsBox_KeepingItsProportions()
+    {
+        using var document = Converted("<style>@page{margin:0}body{margin:0}</style>" +
+            $"<svg width='300' height='150' viewBox='0 0 300 150'><image x='10' y='20' width='100' height='100' href='data:image/png;base64,{TinyPng}'/>" +
+            $"<image x='150' y='0' xlink:href='data:image/png;base64,{TinyPng}' preserveAspectRatio='none' width='80' height='40'/></svg>");
+        var images = document.Pages[0].GetImages();
+        Assert.Equal(2, images.Count);
+        // 100 by 50 pixels (meet), centred in its 100 by 100 box: 75 by 37.5 points, from y 20 + 25.
+        var meet = images[0].Bounds;
+        Assert.Equal(7.5, meet.Left, 2);
+        Assert.Equal(75, meet.Width, 2);
+        Assert.Equal(37.5, meet.Height, 2);
+        Assert.Equal(document.Pages[0].MediaBox.Top - ((20 + 25) * 0.75), meet.Top, 2);
+        Assert.Equal((60, 30), (Math.Round(images[1].Bounds.Width, 2), Math.Round(images[1].Bounds.Height, 2)));
+    }
+
+    [Fact]
+    public void StyleSheets_ReachInsideTheDrawing_OverPresentationAttributes()
+    {
+        using var document = Converted("<style>svg .page { fill: #0000ff }</style>" +
+            "<svg width='100' height='100'><style>.own { fill: red } rect.own { stroke: lime }</style>" +
+            "<rect class='own' width='10' height='10' fill='black'/><rect class='page' x='20' width='10' height='10' style='stroke: black'/></svg>");
+        var content = Content(document);
+        Assert.Contains("1 0 0 rg", content, StringComparison.Ordinal);
+        Assert.Contains("0 0 1 rg", content, StringComparison.Ordinal);
+        Assert.Contains("0 1 0 RG", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("0 0 0 rg", content, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void MixBlendMode_PaintsThroughABlendMode()
+    {
+        using var document = Converted("<svg width='100' height='100'><rect width='50' height='50' fill='red'/>" +
+            "<circle cx='50' cy='50' r='30' fill='blue' style='mix-blend-mode: multiply'/></svg>");
+        var page = (PdfDictionary)document.GetObject(new PdfReference(document.PageObjectNumbers()[0], 0))!;
+        var states = (PdfDictionary)document.Resolve(((PdfDictionary)document.Resolve(page["Resources"])!)["ExtGState"])!;
+        Assert.Contains(states, entry => document.Resolve(entry.Value) is PdfDictionary state && state["BM"] is PdfName { Value: "Multiply" });
+    }
+
+    [Fact]
+    public void WordSpacing_WidensTheSpaces()
+    {
+        static double Second(PdfDocument document) => document.Pages[0].Search("deux")[0].Rectangles[0].Left;
+        using var plain = Converted("<svg width='300' height='50'><text x='0' y='30' font-family='Helvetica'>un deux</text></svg>");
+        using var spaced = Converted("<svg width='300' height='50'><text x='0' y='30' font-family='Helvetica' word-spacing='20'>un deux</text></svg>");
+        Assert.Equal(Second(plain) + 15, Second(spaced), 1); // 20 pixels, 15 points.
+    }
 }

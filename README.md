@@ -332,8 +332,7 @@ every page, even when the page tree declares a wrong count: size anything by the
 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) sets these limits against what iText, qpdf, PdfPig, PDFsharp, QuestPDF
 and Chromium do.
 
-- Drawing: the canvas API has Device colour spaces only (no ICC, tiling patterns or blend modes, which only SVG
-  filters use; gradients are linear
+- Drawing: the canvas API has Device colour spaces only (no ICC or tiling patterns; gradients are linear
   and radial shadings painted over the clip, not fill colours, and soft masks are luminosity ones); no GSUB/GPOS
 - Images: JPEG, PNG and WebP (lossy, lossless, with alpha; an animation gives its first frame); the PNG `cHRM`
   chunk is ignored, and a gray PNG of fewer than 8 bits keeps its samples under a `gAMA` chunk.
@@ -363,12 +362,12 @@ and Chromium do.
   anchors and headings inside it are lost, a horizontal box inside it is laid out vertically, and no vertical glyph
   forms (`vert`) are applied, so upright punctuation such as 。 and 、 keeps its horizontal place in its cell and
   brackets are turned rather than swapped; fonts without `vmtx` advance one em, and glyphs are centred rather than
-  placed by `VORG`. SVG: no embedded images, markers, patterns or style sheets; a blur is a few copies, not a true
+  placed by `VORG`. SVG: no markers or patterns, and an `image` of an SVG file is not drawn; a blur is a few copies, not a true
   Gaussian (PDF cannot blur); filters with `feTurbulence`, `feMorphology`, `feConvolveMatrix`, lighting, `feImage`,
   `feTile`, `feDisplacementMap`, a flood alone (which fills the filter region), a blend with anything but the
   background, or `primitiveUnits="objectBoundingBox"` leave the drawing as it is; colour steps map each colour, so
   where shapes of a filtered group overlap they blend before the filter rather than after; vertical text on a
-  `textPath` is not turned; no `word-spacing`; inline drawings get no border or background.
+  `textPath` is not turned; inline drawings get no border or background.
 
 ## Build and test
 

@@ -76,6 +76,11 @@ internal sealed record SvgStyle(
             style = style with { LetterSpacing = letterSpacing };
         }
 
+        if (declarations.TryGetValue("word-spacing", out var words) && Spacing(words, style.FontSize) is { } wordSpacing)
+        {
+            style = style with { WordSpacing = wordSpacing };
+        }
+
         return style;
     }
 
@@ -90,6 +95,9 @@ internal sealed record SvgStyle(
 
     /// <summary>The space added after each glyph, in user units: <c>normal</c> is none; inherited as computed.</summary>
     public double LetterSpacing { get; init; }
+
+    /// <summary>The space added after each space, in user units: <c>normal</c> is none; inherited as computed.</summary>
+    public double WordSpacing { get; init; }
 
     // A letter-spacing in user units, an em being the font size; null when it is not one.
     private static double? Spacing(string value, double fontSize)
@@ -176,8 +184,8 @@ internal sealed partial class SvgPicture
     private static readonly HashSet<string> Properties =
     [
         "fill", "fill-opacity", "fill-rule", "stroke", "stroke-opacity", "stroke-width", "stroke-linecap", "stroke-linejoin",
-        "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "color", "visibility", "display", "opacity", "stop-color",
-        "stop-opacity", "font-family", "font-size", "font-weight", "font-style", "text-anchor", "letter-spacing", "clip-path", "clip-rule", "mask",
+        "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "color", "visibility", "display", "opacity", "mix-blend-mode", "stop-color",
+        "stop-opacity", "font-family", "font-size", "font-weight", "font-style", "text-anchor", "letter-spacing", "word-spacing", "clip-path", "clip-rule", "mask",
         "filter", "flood-color", "flood-opacity", "writing-mode", "text-orientation", "color-interpolation-filters",
     ];
 
@@ -185,7 +193,7 @@ internal sealed partial class SvgPicture
     /// The properties <paramref name="element"/> sets, by name: its presentation attributes, then the declarations of its
     /// <c>style</c> attribute, which win; values trimmed, keywords to be compared in lower case.
     /// </summary>
-    private static Dictionary<string, string> Declarations(HtmlElement element)
+    private Dictionary<string, string> Declarations(HtmlElement element)
     {
         var declarations = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var attribute in element.Attributes)
@@ -193,6 +201,15 @@ internal sealed partial class SvgPicture
             if (Properties.Contains(attribute.Name))
             {
                 declarations[attribute.Name] = Value(attribute.Value);
+            }
+        }
+
+        // Style sheet rules come over presentation attributes, the style attribute over both (SVG 2, 6.2).
+        if (_sheet.Count > 0)
+        {
+            foreach (var (name, value) in SheetValues(element))
+            {
+                declarations[name] = value;
             }
         }
 
@@ -212,6 +229,81 @@ internal sealed partial class SvgPicture
         }
 
         return declarations;
+    }
+
+    /// <summary>
+    /// The rules of the <c>style</c> elements of the tree the drawing is in (the HTML page's too, for a drawing written
+    /// in it): each selector, its place, and its declarations of the properties read here.
+    /// </summary>
+    // shortcut: at-rules (@media and the like) are skipped whole, and !important only orders a sheet's own declarations.
+    private static List<(CssSelector Selector, int Order, bool Important, string Name, string Value)> ReadSheet(HtmlElement root)
+    {
+        var top = root;
+        while (top.Parent is { } parent)
+        {
+            top = parent;
+        }
+
+        var rules = new List<(CssSelector, int, bool, string, string)>();
+        var order = 0;
+        foreach (var style in top.Descendants().Where(element => element.Name == "style"))
+        {
+            var text = System.Text.RegularExpressions.Regex.Replace(style.TextContent, @"/\*.*?\*/", " ", System.Text.RegularExpressions.RegexOptions.Singleline, TimeSpan.FromSeconds(1));
+            var depth = 0;
+            var start = 0;
+            for (var i = 0; i < text.Length; i++)
+            {
+                if (text[i] == '{')
+                {
+                    depth++;
+                }
+                else if (text[i] == '}' && --depth <= 0)
+                {
+                    depth = 0;
+                    var block = text[start..i];
+                    start = i + 1;
+                    var open = block.IndexOf('{', StringComparison.Ordinal);
+                    var prelude = open < 0 ? string.Empty : block[..open].Trim();
+                    if (prelude.Length == 0 || prelude.StartsWith('@') || CssSelector.ParseList(prelude) is not { } selectors)
+                    {
+                        continue;
+                    }
+
+                    foreach (var declaration in block[(open + 1)..].Split(';'))
+                    {
+                        var colon = declaration.IndexOf(':', StringComparison.Ordinal);
+                        var name = colon < 0 ? string.Empty : declaration[..colon].Trim().ToLowerInvariant();
+                        if (!Properties.Contains(name))
+                        {
+                            continue;
+                        }
+
+                        var value = declaration[(colon + 1)..];
+                        var important = value.IndexOf("!important", StringComparison.OrdinalIgnoreCase);
+                        foreach (var selector in selectors)
+                        {
+                            rules.Add((selector, order++, important >= 0, name, Value(important < 0 ? value : value[..important])));
+                        }
+                    }
+                }
+            }
+        }
+
+        return rules;
+    }
+
+    /// <summary>The values the style sheet rules give <paramref name="element"/>, in cascade order: the last of a property wins.</summary>
+    private List<(string Name, string Value)> SheetValues(HtmlElement element)
+    {
+        if (!_sheetCache.TryGetValue(element, out var values))
+        {
+            values = [.. _sheet.Where(rule => rule.Selector.Matches(element))
+                .OrderBy(rule => rule.Important).ThenBy(rule => rule.Selector.Specificity).ThenBy(rule => rule.Order)
+                .Select(rule => (rule.Name, rule.Value))];
+            _sheetCache[element] = values;
+        }
+
+        return values;
     }
 
     // A url() keeps its case, ids being case-sensitive.

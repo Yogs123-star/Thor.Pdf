@@ -455,4 +455,22 @@ public sealed class DrawingTests
         Assert.Equal("Updated", reread.Pages[0].ExtractText());
         Assert.Equal("\nQ\nq\n/GS1 gs\n0 0 m\n100 100 l\nS\nQ\n", ContentStreams(reread, 0)[^1]);
     }
+
+    [Fact]
+    public void ABlendMode_IsSetThroughAGraphicsState()
+    {
+        using var document = PdfDocument.Create();
+        document.AddBlankPage(100, 100);
+        using (var canvas = document.DrawOnPage(0))
+        {
+            canvas.SaveState().SetBlendMode(PdfBlendMode.Multiply).SetFillColor(PdfColor.Rgb(1, 0, 0)).Rectangle(10, 10, 50, 50).Fill();
+            canvas.SetBlendMode(PdfBlendMode.Multiply).RestoreState();
+            Assert.Throws<ArgumentOutOfRangeException>(() => canvas.SetBlendMode((PdfBlendMode)99));
+        }
+
+        var page = (Thor.Pdf.Model.PdfDictionary)document.GetObject(new Thor.Pdf.Model.PdfReference(document.PageObjectNumbers()[0], 0))!;
+        var states = (Thor.Pdf.Model.PdfDictionary)document.Resolve(((Thor.Pdf.Model.PdfDictionary)document.Resolve(page["Resources"])!)["ExtGState"])!;
+        var state = (Thor.Pdf.Model.PdfDictionary)document.Resolve(Assert.Single(states).Value)!; // One state, used twice.
+        Assert.Equal("Multiply", ((Thor.Pdf.Model.PdfName)state["BM"]!).Value);
+    }
 }

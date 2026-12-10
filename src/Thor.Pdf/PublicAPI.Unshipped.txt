@@ -672,3 +672,21 @@ Thor.Pdf.Signatures.PdfSignatureOptions.TimestampServer.init -> void
 Thor.Pdf.Signatures.PdfSignatureOptions.TimestampTimeout.get -> System.TimeSpan
 Thor.Pdf.Signatures.PdfSignatureOptions.TimestampTimeout.init -> void
 Thor.Pdf.Document.PdfDocument.DrawParagraph(int pageIndex, string! text, Thor.Pdf.Drawing.PdfDrawingFont! font, double size, double x, double top, double width, double bottom, Thor.Pdf.Drawing.PdfTextAlignment alignment = Thor.Pdf.Drawing.PdfTextAlignment.Left, double lineSpacing = 1.2, double? continuationTop = null) -> Thor.Pdf.Document.PdfTableEnd
+Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfBlendMode.Color = 14 -> Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfBlendMode.ColorBurn = 7 -> Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfBlendMode.ColorDodge = 6 -> Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfBlendMode.Darken = 4 -> Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfBlendMode.Difference = 10 -> Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfBlendMode.Exclusion = 11 -> Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfBlendMode.HardLight = 8 -> Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfBlendMode.Hue = 12 -> Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfBlendMode.Lighten = 5 -> Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfBlendMode.Luminosity = 15 -> Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfBlendMode.Multiply = 1 -> Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfBlendMode.Normal = 0 -> Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfBlendMode.Overlay = 3 -> Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfBlendMode.Saturation = 13 -> Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfBlendMode.Screen = 2 -> Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfBlendMode.SoftLight = 9 -> Thor.Pdf.Drawing.PdfBlendMode
+Thor.Pdf.Drawing.PdfCanvas.SetBlendMode(Thor.Pdf.Drawing.PdfBlendMode mode) -> Thor.Pdf.Drawing.PdfCanvas!
