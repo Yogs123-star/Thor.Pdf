@@ -68,6 +68,42 @@ public sealed class FormCreationTests
     }
 
     [Fact]
+    public void PushButtons_ShowTheirCaption_AndCarryTheirAction()
+    {
+        using var document = NewDocument();
+        document.Form.AddPushButton(0, "aide", Box, "Aide en ligne", "https://example.org/aide");
+        document.Form.AddResetButton(0, "effacer", new PdfRectangle(300, 700, 380, 720), "Effacer");
+        document.Form.AddPushButton(0, "rien", new PdfRectangle(400, 700, 420, 720), "Un texte bien trop long pour la case");
+        Assert.Throws<ArgumentException>(() => document.Form.AddPushButton(0, "zh", Box, "中"));
+        Assert.Throws<ArgumentException>(() => document.Form.AddPushButton(0, "aide", Box, "x"));
+
+        using var reread = SavedAndOpened(document);
+        Assert.All(reread.Form.Fields, field => Assert.Equal(PdfFieldKind.PushButton, field.Kind));
+        Assert.Null(Field(reread, "aide").Value);
+        var aide = (PdfDictionary)reread.Resolve(Field(reread, "aide").Widgets[0]);
+        var uri = Assert.IsType<PdfDictionary>(reread.Resolve(aide["A"]));
+        Assert.Equal("https://example.org/aide", System.Text.Encoding.ASCII.GetString(Assert.IsType<PdfString>(uri["URI"]).Bytes.ToArray()));
+        var reset = Assert.IsType<PdfDictionary>(reread.Resolve(((PdfDictionary)reread.Resolve(Field(reread, "effacer").Widgets[0]))["A"]));
+        Assert.Equal("ResetForm", Assert.IsType<PdfName>(reset["S"]).Value);
+        Assert.Null(((PdfDictionary)reread.Resolve(Field(reread, "rien").Widgets[0]))["A"]);
+
+        reread.Form.Flatten();
+        using var flat = SavedAndOpened(reread);
+        var text = flat.Pages[0].ExtractText();
+        Assert.Contains("Aide en ligne", text, StringComparison.Ordinal);
+        Assert.Contains("Effacer", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void APdfADocument_RefusesPushButtons_WhoseCaptionIsInHelvetica()
+    {
+        using var document = PdfDocument.Create(PdfConformance.PdfA2b);
+        document.AddBlankPage(595, 842);
+        Assert.Throws<ArgumentException>(() => document.Form.AddPushButton(0, "aide", Box, "Aide"));
+        Assert.Empty(document.Form.Fields);
+    }
+
+    [Fact]
     public void AddedFields_ShowTheirValuesAndCanBeFilledAndFlattened()
     {
         using var document = NewDocument(2);

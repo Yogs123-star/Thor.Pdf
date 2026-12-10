@@ -32,6 +32,31 @@ internal static class ButtonAppearance
         };
     }
 
+    /// <summary>Sets <c>/AP /N</c> of a push button: a gray box with a border and its caption centred in Helvetica.</summary>
+    public static void SetPush(PdfDocument document, PdfDictionary widget, string caption, double w, double h)
+    {
+        var stream = new PdfStream();
+        stream.Dictionary["Type"] = new PdfName("XObject");
+        stream.Dictionary["Subtype"] = new PdfName("Form");
+        stream.Dictionary["BBox"] = new PdfArray([new PdfNumber(0), new PdfNumber(0), new PdfNumber(w), new PdfNumber(h)]);
+        using (var canvas = new PdfCanvas(document, stream))
+        {
+            canvas.SetFillColor(PdfColor.Gray(0.85)).SetStrokeColor(PdfColor.Gray(0)).SetLineWidth(1).Rectangle(0.5, 0.5, w - 1, h - 1).FillAndStroke();
+            var font = PdfStandardFont.Helvetica;
+            var size = Math.Clamp(h * 0.6, 1, 12);
+            var width = font.MeasureText(caption, size);
+            if (width > w - 4 && width > 0)
+            {
+                size = Math.Max(1, size * (w - 4) / width);
+                width = font.MeasureText(caption, size);
+            }
+
+            canvas.SetFillColor(PdfColor.Gray(0)).DrawText(caption, font, size, (w - width) / 2, (h - (size * 0.7)) / 2);
+        }
+
+        widget["AP"] = new PdfDictionary { ["N"] = document.AddObject(stream) };
+    }
+
     private static PdfReference Draw(PdfDocument document, bool round, double w, double h, bool on)
     {
         var stream = new PdfStream();

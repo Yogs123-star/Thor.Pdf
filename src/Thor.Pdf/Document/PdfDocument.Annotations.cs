@@ -156,26 +156,173 @@ public sealed partial class PdfDocument
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="pageIndex"/> is out of range.</exception>
     /// <exception cref="ArgumentException">There is no quad, or a quad is not finite.</exception>
     /// <exception cref="ObjectDisposedException">The document was disposed.</exception>
-    public void AddHighlight(int pageIndex, IReadOnlyList<PdfQuad> quads, PdfColor? color = null, string? note = null)
+    public void AddHighlight(int pageIndex, IReadOnlyList<PdfQuad> quads, PdfColor? color = null, string? note = null) =>
+        AddTextMarkup(pageIndex, "Highlight", quads, color ?? PdfColor.Rgb(1, 1, 0), note, (content, quad) =>
+        {
+            content.Append(CultureInfo.InvariantCulture, $"{N(quad.BottomLeft.X)} {N(quad.BottomLeft.Y)} m {N(quad.BottomRight.X)} {N(quad.BottomRight.Y)} l ");
+            content.Append(CultureInfo.InvariantCulture, $"{N(quad.TopRight.X)} {N(quad.TopRight.Y)} l {N(quad.TopLeft.X)} {N(quad.TopLeft.Y)} l h f\n");
+        });
+
+    /// <summary>Adds an underline (ISO 32000-1, 12.5.6.10) under the text of <paramref name="quads"/>; see <see cref="AddHighlight"/>.</summary>
+    /// <param name="pageIndex">The page, from 0.</param>
+    /// <param name="quads">The areas whose text is underlined, at least one, in user space.</param>
+    /// <param name="color">The colour, red when null; an RGB, gray or CMYK colour.</param>
+    /// <param name="note">The text of the note viewers show with it, or null.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="quads"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="pageIndex"/> is out of range.</exception>
+    /// <exception cref="ArgumentException">There is no quad, or a quad is not finite.</exception>
+    /// <exception cref="ObjectDisposedException">The document was disposed.</exception>
+    public void AddUnderline(int pageIndex, IReadOnlyList<PdfQuad> quads, PdfColor? color = null, string? note = null) =>
+        AddTextMarkup(pageIndex, "Underline", quads, color ?? PdfColor.Rgb(1, 0, 0), note, (content, quad) => Across(content, quad, 0.07));
+
+    /// <summary>Adds a strikeout (ISO 32000-1, 12.5.6.10) through the text of <paramref name="quads"/>; see <see cref="AddHighlight"/>.</summary>
+    /// <param name="pageIndex">The page, from 0.</param>
+    /// <param name="quads">The areas whose text is struck out, at least one, in user space.</param>
+    /// <param name="color">The colour, red when null; an RGB, gray or CMYK colour.</param>
+    /// <param name="note">The text of the note viewers show with it, or null.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="quads"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="pageIndex"/> is out of range.</exception>
+    /// <exception cref="ArgumentException">There is no quad, or a quad is not finite.</exception>
+    /// <exception cref="ObjectDisposedException">The document was disposed.</exception>
+    public void AddStrikeOut(int pageIndex, IReadOnlyList<PdfQuad> quads, PdfColor? color = null, string? note = null) =>
+        AddTextMarkup(pageIndex, "StrikeOut", quads, color ?? PdfColor.Rgb(1, 0, 0), note, (content, quad) => Across(content, quad, 0.45));
+
+    /// <summary>Adds a squiggly underline (ISO 32000-1, 12.5.6.10) under the text of <paramref name="quads"/>; see <see cref="AddHighlight"/>.</summary>
+    /// <param name="pageIndex">The page, from 0.</param>
+    /// <param name="quads">The areas whose text is underlined, at least one, in user space.</param>
+    /// <param name="color">The colour, red when null; an RGB, gray or CMYK colour.</param>
+    /// <param name="note">The text of the note viewers show with it, or null.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="quads"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="pageIndex"/> is out of range.</exception>
+    /// <exception cref="ArgumentException">There is no quad, or a quad is not finite.</exception>
+    /// <exception cref="ObjectDisposedException">The document was disposed.</exception>
+    public void AddSquiggly(int pageIndex, IReadOnlyList<PdfQuad> quads, PdfColor? color = null, string? note = null) =>
+        AddTextMarkup(pageIndex, "Squiggly", quads, color ?? PdfColor.Rgb(1, 0, 0), note, Squiggle);
+
+    /// <summary>
+    /// Adds a note (a text annotation, ISO 32000-1, 12.5.6.4): an icon at <paramref name="position"/> of the page at
+    /// <paramref name="pageIndex"/>, which viewers open to show <paramref name="text"/>.
+    /// </summary>
+    /// <param name="pageIndex">The page, from 0.</param>
+    /// <param name="position">The top-left corner of the icon, 20 points wide and high, in user space.</param>
+    /// <param name="text">The text of the note.</param>
+    /// <param name="color">The icon's colour, yellow when null; an RGB, gray or CMYK colour.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="pageIndex"/> is out of range.</exception>
+    /// <exception cref="ArgumentException">The position is not finite.</exception>
+    /// <exception cref="ObjectDisposedException">The document was disposed.</exception>
+    public void AddNote(int pageIndex, PdfPoint position, string text, PdfColor? color = null)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        if (!double.IsFinite(position.X) || !double.IsFinite(position.Y))
+        {
+            throw new ArgumentException("A note is placed at a finite point.", nameof(position));
+        }
+
+        var box = new PdfRectangle(position.X, position.Y - 20, position.X + 20, position.Y);
+        var (x, y) = (box.Left, box.Bottom);
+        var content = new StringBuilder();
+        content.Append(CultureInfo.InvariantCulture, $"0 G 0.8 w {N(x + 1)} {N(y + 4)} 18 15 re B\n");
+        content.Append(CultureInfo.InvariantCulture, $"{N(x + 4)} {N(y + 4)} m {N(x + 4)} {N(y + 1)} l {N(x + 8)} {N(y + 4)} l h B\n");
+        content.Append(CultureInfo.InvariantCulture, $"{N(x + 4)} {N(y + 14)} m {N(x + 16)} {N(y + 14)} l {N(x + 4)} {N(y + 10.5)} m {N(x + 16)} {N(y + 10.5)} l ");
+        content.Append(CultureInfo.InvariantCulture, $"{N(x + 4)} {N(y + 7)} m {N(x + 12)} {N(y + 7)} l S\n");
+        AddMarkupAnnotation(pageIndex, "Text", box, color ?? PdfColor.Rgb(1, 1, 0), text, content, fill: true, blend: false, annotation =>
+        {
+            annotation["Name"] = new PdfName("Comment");
+            annotation["F"] = new PdfNumber(4 | 8 | 16); // Printed, and kept the same size and upright when zoomed or turned.
+        });
+    }
+
+    /// <summary>
+    /// Adds a freehand drawing (an ink annotation, ISO 32000-1, 12.5.6.13) to the page at <paramref name="pageIndex"/>:
+    /// each stroke a line through its points, with round ends and joins.
+    /// </summary>
+    /// <param name="pageIndex">The page, from 0.</param>
+    /// <param name="strokes">The strokes, at least one, each of at least one point, in user space.</param>
+    /// <param name="color">The colour, blue when null; an RGB, gray or CMYK colour.</param>
+    /// <param name="width">The line width, in points, above 0.</param>
+    /// <param name="note">The text of the note viewers show with it, or null.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="strokes"/> or a stroke is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="pageIndex"/> is out of range, or <paramref name="width"/> is not above 0 or not finite.</exception>
+    /// <exception cref="ArgumentException">There is no stroke, a stroke has no point, or a point is not finite.</exception>
+    /// <exception cref="ObjectDisposedException">The document was disposed.</exception>
+    public void AddInk(int pageIndex, IReadOnlyList<IReadOnlyList<PdfPoint>> strokes, PdfColor? color = null, double width = 1, string? note = null)
+    {
+        ArgumentNullException.ThrowIfNull(strokes);
+        if (!double.IsFinite(width) || width <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(width), width, "An ink line has a finite width above 0.");
+        }
+
+        foreach (var stroke in strokes)
+        {
+            ArgumentNullException.ThrowIfNull(stroke, nameof(strokes));
+        }
+
+        var points = strokes.SelectMany(stroke => stroke).ToList();
+        if (strokes.Count == 0 || strokes.Any(stroke => stroke.Count == 0) || points.Any(p => !double.IsFinite(p.X) || !double.IsFinite(p.Y)))
+        {
+            throw new ArgumentException("An ink annotation has strokes, each of at least one finite point.", nameof(strokes));
+        }
+
+        var bounds = PdfRectangle.FromPoints(points);
+        var box = new PdfRectangle(bounds.Left - width, bounds.Bottom - width, bounds.Right + width, bounds.Top + width);
+        var content = new StringBuilder().Append(CultureInfo.InvariantCulture, $"{N(width)} w 1 J 1 j\n");
+        foreach (var stroke in strokes)
+        {
+            content.Append(CultureInfo.InvariantCulture, $"{N(stroke[0].X)} {N(stroke[0].Y)} m");
+            foreach (var point in stroke.Count == 1 ? stroke : stroke.Skip(1))
+            {
+                content.Append(CultureInfo.InvariantCulture, $" {N(point.X)} {N(point.Y)} l");
+            }
+
+            content.Append(" S\n");
+        }
+
+        AddMarkupAnnotation(pageIndex, "Ink", box, color ?? PdfColor.Rgb(0, 0, 1), note, content, fill: false, blend: false, annotation =>
+        {
+            annotation["InkList"] = new PdfArray(strokes.Select(stroke => (PdfObject)new PdfArray(stroke.SelectMany(p => new PdfObject[] { new PdfNumber(p.X), new PdfNumber(p.Y) }))));
+            annotation["BS"] = new PdfDictionary { ["W"] = new PdfNumber(width) };
+        });
+    }
+
+    /// <summary>Adds a text markup annotation over <paramref name="quads"/>, its appearance drawn quad by quad by <paramref name="draw"/>.</summary>
+    private void AddTextMarkup(int pageIndex, string subtype, IReadOnlyList<PdfQuad> quads, PdfColor paint, string? note, Action<StringBuilder, PdfQuad> draw)
     {
         ArgumentNullException.ThrowIfNull(quads);
         var points = quads.SelectMany(q => new[] { q.TopLeft, q.TopRight, q.BottomLeft, q.BottomRight }).ToList();
         if (quads.Count == 0 || points.Any(p => !double.IsFinite(p.X) || !double.IsFinite(p.Y)))
         {
-            throw new ArgumentException("A highlight covers at least one quad, of finite points.", nameof(quads));
+            throw new ArgumentException("A text markup annotation covers at least one quad, of finite points.", nameof(quads));
         }
 
-        var paint = color ?? PdfColor.Rgb(1, 1, 0);
-        RequireColor(paint.Space, nameof(color));
-        var box = PdfRectangle.FromPoints(points);
-        var content = new StringBuilder("/GS0 gs ");
-        content.Append(Operands(paint.Components)).Append(paint.Space switch { PdfColorSpace.Gray => " g\n", PdfColorSpace.Cmyk => " k\n", _ => " rg\n" });
+        var content = new StringBuilder();
         foreach (var quad in quads)
         {
-            content.Append(CultureInfo.InvariantCulture, $"{N(quad.BottomLeft.X)} {N(quad.BottomLeft.Y)} m {N(quad.BottomRight.X)} {N(quad.BottomRight.Y)} l ");
-            content.Append(CultureInfo.InvariantCulture, $"{N(quad.TopRight.X)} {N(quad.TopRight.Y)} l {N(quad.TopLeft.X)} {N(quad.TopLeft.Y)} l h f\n");
+            draw(content, quad);
         }
 
+        var highlight = subtype == "Highlight";
+        AddMarkupAnnotation(pageIndex, subtype, PdfRectangle.FromPoints(points), paint, note, content, fill: highlight, blend: highlight, annotation =>
+            annotation["QuadPoints"] = new PdfArray(points.SelectMany(p => new PdfObject[] { new PdfNumber(p.X), new PdfNumber(p.Y) })));
+    }
+
+    /// <summary>
+    /// Adds an annotation of <paramref name="subtype"/> over <paramref name="box"/> with its colour, note and normal
+    /// appearance, <paramref name="content"/> drawn after the colour is set (as fill when <paramref name="fill"/>, else
+    /// as stroke) and multiplied over the page when <paramref name="blend"/>; <paramref name="complete"/> adds the
+    /// subtype's own entries.
+    /// </summary>
+    private void AddMarkupAnnotation(int pageIndex, string subtype, PdfRectangle box, PdfColor paint, string? note, StringBuilder content, bool fill, bool blend, Action<PdfDictionary> complete)
+    {
+        RequireColor(paint.Space, "color");
+        var colour = Operands(paint.Components) + paint.Space switch
+        {
+            PdfColorSpace.Gray => fill ? " g\n" : " G\n",
+            PdfColorSpace.Cmyk => fill ? " k\n" : " K\n",
+            _ => fill ? " rg\n" : " RG\n",
+        };
+        content.Insert(0, (blend ? "/GS0 gs " : string.Empty) + colour);
         lock (_editsSync)
         {
             var page = PageReference(pageIndex);
@@ -183,17 +330,15 @@ public sealed partial class PdfDocument
             appearance.Dictionary["Type"] = new PdfName("XObject");
             appearance.Dictionary["Subtype"] = new PdfName("Form");
             appearance.Dictionary["BBox"] = Numbers(box.Left, box.Bottom, box.Right, box.Top);
-            appearance.Dictionary["Resources"] = new PdfDictionary
-            {
-                ["ExtGState"] = new PdfDictionary { ["GS0"] = new PdfDictionary { ["Type"] = new PdfName("ExtGState"), ["BM"] = new PdfName("Multiply") } },
-            };
+            appearance.Dictionary["Resources"] = blend
+                ? new PdfDictionary { ["ExtGState"] = new PdfDictionary { ["GS0"] = new PdfDictionary { ["Type"] = new PdfName("ExtGState"), ["BM"] = new PdfName("Multiply") } } }
+                : new PdfDictionary();
             appearance.SetData(Encoding.ASCII.GetBytes(content.ToString()));
-            var highlight = new PdfDictionary
+            var annotation = new PdfDictionary
             {
                 ["Type"] = new PdfName("Annot"),
-                ["Subtype"] = new PdfName("Highlight"),
+                ["Subtype"] = new PdfName(subtype),
                 ["Rect"] = Numbers(box.Left, box.Bottom, box.Right, box.Top),
-                ["QuadPoints"] = new PdfArray(points.SelectMany(p => new PdfObject[] { new PdfNumber(p.X), new PdfNumber(p.Y) })),
                 ["C"] = new PdfArray(paint.Components.Select(c => (PdfObject)new PdfNumber(c))),
                 ["F"] = new PdfNumber(4),
                 ["P"] = page,
@@ -202,12 +347,49 @@ public sealed partial class PdfDocument
             };
             if (note is not null)
             {
-                highlight["Contents"] = new PdfString(note);
+                annotation["Contents"] = new PdfString(note);
             }
 
-            AppendAnnotation(page, AddObject(highlight));
+            complete(annotation);
+            AppendAnnotation(page, AddObject(annotation));
         }
     }
+
+    /// <summary>Strokes a line across <paramref name="quad"/>, <paramref name="height"/> of the way up from its base.</summary>
+    private static void Across(StringBuilder content, PdfQuad quad, double height)
+    {
+        var (up, thickness) = Up(quad);
+        var (from, to) = (Along(quad.BottomLeft, up, height), Along(quad.BottomRight, up, height));
+        content.Append(CultureInfo.InvariantCulture, $"{N(thickness)} w {N(from.X)} {N(from.Y)} m {N(to.X)} {N(to.Y)} l S\n");
+    }
+
+    /// <summary>Strokes a zigzag along the base of <paramref name="quad"/>, a wave about every quarter of its height.</summary>
+    private static void Squiggle(StringBuilder content, PdfQuad quad)
+    {
+        var (up, thickness) = Up(quad);
+        var height = thickness * 14;
+        var (dx, dy) = (quad.BottomRight.X - quad.BottomLeft.X, quad.BottomRight.Y - quad.BottomLeft.Y);
+        var steps = Math.Clamp((int)Math.Ceiling(Math.Sqrt((dx * dx) + (dy * dy)) / Math.Max(height / 4, 0.5)), 2, 2000);
+        content.Append(CultureInfo.InvariantCulture, $"{N(thickness)} w 1 j");
+        for (var i = 0; i <= steps; i++)
+        {
+            var t = (double)i / steps;
+            var on = new PdfPoint(quad.BottomLeft.X + (dx * t), quad.BottomLeft.Y + (dy * t));
+            var point = Along(on, up, i % 2 == 0 ? 0.02 : 0.1);
+            content.Append(CultureInfo.InvariantCulture, $" {N(point.X)} {N(point.Y)} {(i == 0 ? "m" : "l")}");
+        }
+
+        content.Append(" S\n");
+    }
+
+    /// <summary>The vector from the base of <paramref name="quad"/> to its top, and the width of a line drawn under its text.</summary>
+    private static ((double X, double Y) Up, double Thickness) Up(PdfQuad quad)
+    {
+        var up = (X: quad.TopLeft.X - quad.BottomLeft.X, Y: quad.TopLeft.Y - quad.BottomLeft.Y);
+        return (up, Math.Max(Math.Sqrt((up.X * up.X) + (up.Y * up.Y)) / 14, 0.5));
+    }
+
+    private static PdfPoint Along(PdfPoint from, (double X, double Y) up, double share) => new(from.X + (up.X * share), from.Y + (up.Y * share));
 
     /// <summary>The links of the page whose object is <paramref name="pageNumber"/>, as edited.</summary>
     internal IReadOnlyList<PdfLink> LinksOf(int pageNumber)

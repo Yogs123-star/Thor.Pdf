@@ -62,7 +62,7 @@ public sealed class PdfATests
     {
         using var reread = PdfDocument.Open(Save(Sample(), "pdfa-sample"));
 
-        Assert.Equal(PdfConformance.None, reread.Conformance); // Not read back from files.
+        Assert.Equal(PdfConformance.PdfA2b, reread.Conformance); // Read back from the XMP packet.
         var xmp = Encoding.UTF8.GetString(reread.GetXmpMetadata()!);
         Assert.Contains("<pdfaid:part>2</pdfaid:part>", xmp, StringComparison.Ordinal);
         Assert.Contains("<pdfaid:conformance>B</pdfaid:conformance>", xmp, StringComparison.Ordinal);
@@ -236,5 +236,51 @@ public sealed class PdfATests
         Assert.Throws<ArgumentException>(() => canvas.SetFillColor(PdfColor.Rgb(1, 0, 0)));
         Assert.Throws<ArgumentException>(() => canvas.SetFillColor(PdfColor.Cmyk(1, 0, 0, 0)));
         canvas.SetFillColor(PdfColor.Gray(0));
+    }
+
+    [Fact]
+    public void AnOpenedPdfAFile_KeepsItsLevelAndIntent_AndChecksWhatIsDrawn()
+    {
+        using var cmyk = PdfDocument.Create(PdfConformance.PdfA3u, FakeProfile("CMYK"), "FOGRA39");
+        cmyk.AddBlankPage(100, 100);
+        using var reread = PdfDocument.Open(Save(cmyk, "pdfa3u-cmyk"));
+
+        Assert.Equal(PdfConformance.PdfA3u, reread.Conformance);
+        using (var canvas = reread.DrawOnPage(0))
+        {
+            canvas.SetFillColor(PdfColor.Cmyk(0, 1, 1, 0));
+            Assert.Throws<ArgumentException>(() => canvas.SetFillColor(PdfColor.Rgb(1, 0, 0)));
+            Assert.Throws<ArgumentException>(() => canvas.DrawText("x", PdfStandardFont.Helvetica, 12, 10, 10));
+        }
+
+        Assert.Throws<InvalidOperationException>(() => reread.Save(new MemoryStream(), new PdfSaveOptions { Encryption = new PdfEncryption("u", "o") }));
+        using var again = PdfDocument.Open(Save(reread, "pdfa3u-cmyk-again"));
+        var xmp = Encoding.UTF8.GetString(again.GetXmpMetadata()!);
+        Assert.Contains("<pdfaid:part>3</pdfaid:part>", xmp, StringComparison.Ordinal);
+        Assert.Contains("<pdfaid:conformance>U</pdfaid:conformance>", xmp, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void LevelU_IsWrittenInTheIdentification()
+    {
+        using var document = PdfDocument.Create(PdfConformance.PdfA2u);
+        document.AddBlankPage(595, 842);
+        using (var canvas = document.DrawOnPage(0))
+        {
+            canvas.DrawText("Hello é € Ω 中", Glyf, 18, 72, 760);
+        }
+
+        using var reread = PdfDocument.Open(Save(document, "pdfa2u"));
+        Assert.Equal(PdfConformance.PdfA2u, reread.Conformance);
+        Assert.Throws<InvalidOperationException>(() => reread.AddAttachment("a.txt", [1], "text/plain"));
+        using var plain = PdfDocument.Open(Save(PlainPage(), "plain"));
+        Assert.Equal(PdfConformance.None, plain.Conformance);
+    }
+
+    private static PdfDocument PlainPage()
+    {
+        var document = PdfDocument.Create();
+        document.AddBlankPage(100, 100);
+        return document;
     }
 }

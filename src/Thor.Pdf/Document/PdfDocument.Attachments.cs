@@ -50,14 +50,14 @@ public sealed partial class PdfDocument
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(data);
         ThrowIfDisposed();
-        if (Conformance == PdfConformance.PdfA2b)
+        if (Conformance is PdfConformance.PdfA2b or PdfConformance.PdfA2u)
         {
-            throw new InvalidOperationException("A PDF/A-2b document may only embed PDF/A files: create the document with PdfConformance.PdfA3b to attach other files.");
+            throw new InvalidOperationException("A PDF/A-2 document may only embed PDF/A files: create the document with PdfConformance.PdfA3b or PdfA3u to attach other files.");
         }
 
         lock (_editsSync)
         {
-            var specification = AttachmentSpecification(name, data, mimeType ?? (Conformance == PdfConformance.PdfA3b ? "application/octet-stream" : null), description, relationship);
+            var specification = AttachmentSpecification(name, data, mimeType ?? (IsPdfA3 ? "application/octet-stream" : null), description, relationship);
             var reference = AddObject(specification);
             var entries = EmbeddedFileEntries();
             var replaced = entries.Where(entry => entry.Name == name).Select(entry => entry.Specification).ToHashSet();

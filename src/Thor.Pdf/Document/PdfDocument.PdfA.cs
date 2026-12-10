@@ -19,11 +19,45 @@ public sealed partial class PdfDocument
         + "<rdf:Description rdf:about=\"\"/></rdf:RDF></x:xmpmeta>\n<?xpacket end=\"w\"?>";
 
     /// <summary>
-    /// The standard this document is written to: <see cref="PdfConformance.None"/> unless it was created for one. Set
-    /// once, before the document is returned, then never changed (read without a lock). Not read back from a file: a
-    /// PDF/A file opened again is <see cref="PdfConformance.None"/>, and its edits are not checked.
+    /// The standard this document is written to: the one it was created for, or for an opened file the PDF/A-2 or
+    /// PDF/A-3 level B or U its XMP packet declares (<c>pdfaid:part</c> and <c>pdfaid:conformance</c>), read on first
+    /// use, its output intent taken as the intent of what is drawn; <see cref="PdfConformance.None"/> otherwise,
+    /// level A and PDF/A-1 included, whose edits are not checked. An opened PDF/A file is not checked as a whole: only
+    /// what is drawn, attached or saved from then on is.
     /// </summary>
-    public PdfConformance Conformance { get; private set; }
+    public PdfConformance Conformance
+    {
+        get
+        {
+            if (!_conformanceKnown)
+            {
+                lock (_editsSync)
+                {
+                    if (!_conformanceKnown)
+                    {
+                        _conformance = ReadConformance();
+                        _conformanceKnown = true;
+                    }
+                }
+            }
+
+            return _conformance;
+        }
+    }
+
+    private PdfConformance _conformance;
+    private volatile bool _conformanceKnown;
+
+    /// <summary>Whether this document is PDF/A-3, which may embed files of any type.</summary>
+    private bool IsPdfA3 => Conformance is PdfConformance.PdfA3b or PdfConformance.PdfA3u;
+
+    private string ConformanceName => Conformance switch
+    {
+        PdfConformance.PdfA2u => "PDF/A-2u",
+        PdfConformance.PdfA3b => "PDF/A-3b",
+        PdfConformance.PdfA3u => "PDF/A-3u",
+        _ => "PDF/A-2b",
+    };
 
     /// <summary>The colour space of the PDF/A output intent: RGB (sRGB, the default), CMYK or gray.</summary>
     private PdfColorSpace _intentSpace = PdfColorSpace.Rgb;
@@ -124,7 +158,8 @@ public sealed partial class PdfDocument
         }
 
         var document = Create();
-        document.Conformance = conformance;
+        document._conformance = conformance;
+        document._conformanceKnown = true;
         document._intentSpace = space.Value;
         document.SetXmpMetadata(System.Text.Encoding.UTF8.GetBytes(EmptyPacket));
         var profile = new PdfStream();
@@ -163,7 +198,8 @@ public sealed partial class PdfDocument
         }
 
         var xmp = XmpPacket.Load(packet)!;
-        if (!XmpPacket.Write(xmp, PdfAPart, Conformance == PdfConformance.PdfA3b ? "3" : "2") || !XmpPacket.Write(xmp, PdfAConformance, "B"))
+        var level = Conformance is PdfConformance.PdfA2u or PdfConformance.PdfA3u ? "U" : "B";
+        if (!XmpPacket.Write(xmp, PdfAPart, IsPdfA3 ? "3" : "2") || !XmpPacket.Write(xmp, PdfAConformance, level))
         {
             throw new ArgumentException("A PDF/A document needs an XMP packet with an rdf:RDF element, to hold its identification.", nameof(packet));
         }
@@ -176,7 +212,50 @@ public sealed partial class PdfDocument
     {
         if (forbidden && Conformance != PdfConformance.None)
         {
-            throw new ArgumentException($"This document is {(Conformance == PdfConformance.PdfA3b ? "PDF/A-3b" : "PDF/A-2b")}: {what}.", paramName);
+            throw new ArgumentException($"This document is {ConformanceName}: {what}.", paramName);
+        }
+    }
+
+    /// <summary>
+    /// The PDF/A-2 or PDF/A-3 level B or U the XMP packet of the catalog declares, with the colour space of its PDF/A
+    /// output intent put in <see cref="_intentSpace"/>; <see cref="PdfConformance.None"/> for anything else, or a packet
+    /// that cannot be read.
+    /// </summary>
+    private PdfConformance ReadConformance()
+    {
+        try
+        {
+            if (GetXmpMetadata() is not { } packet || XmpPacket.Load(packet) is not { } xmp)
+            {
+                return PdfConformance.None;
+            }
+
+            var conformance = (XmpPacket.Read(xmp, PdfAPart)?.Trim(), XmpPacket.Read(xmp, PdfAConformance)?.Trim().ToUpperInvariant()) switch
+            {
+                ("2", "B") => PdfConformance.PdfA2b,
+                ("2", "U") => PdfConformance.PdfA2u,
+                ("3", "B") => PdfConformance.PdfA3b,
+                ("3", "U") => PdfConformance.PdfA3u,
+                _ => PdfConformance.None,
+            };
+            if (conformance != PdfConformance.None && Resolve(Catalog["OutputIntents"]) is PdfArray intents)
+            {
+                foreach (var entry in intents)
+                {
+                    if (Resolve(entry) is PdfDictionary intent && Resolve(intent["S"]) is PdfName { Value: "GTS_PDFA1" }
+                        && Resolve(intent["DestOutputProfile"]) is PdfStream profile)
+                    {
+                        _intentSpace = Resolve(profile.Dictionary["N"]) is PdfNumber n ? n.Value switch { 4 => PdfColorSpace.Cmyk, 1 => PdfColorSpace.Gray, _ => PdfColorSpace.Rgb } : PdfColorSpace.Rgb;
+                        break;
+                    }
+                }
+            }
+
+            return conformance;
+        }
+        catch (PdfException)
+        {
+            return PdfConformance.None; // A metadata stream that cannot be decoded declares nothing.
         }
     }
 }

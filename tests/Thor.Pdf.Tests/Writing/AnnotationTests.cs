@@ -119,6 +119,42 @@ public sealed class AnnotationTests
     }
 
     [Fact]
+    public void MarkupNotesAndInk_AreAddedWithTheirAppearances()
+    {
+        using var document = PdfDocument.Open(Fixture("edge-invoice.pdf"));
+        var quads = document.Search("Facture").First().Quads;
+        document.AddUnderline(0, quads);
+        document.AddStrikeOut(0, quads, PdfColor.Gray(0.2), "barré");
+        document.AddSquiggly(0, quads, PdfColor.Cmyk(0, 1, 0, 0));
+        document.AddNote(0, new PdfPoint(500, 800), "Relire ce total");
+        document.AddInk(0, [[new PdfPoint(100, 100), new PdfPoint(150, 120), new PdfPoint(200, 100)], [new PdfPoint(120, 90)]], width: 2);
+        Assert.Throws<ArgumentException>(() => document.AddUnderline(0, []));
+        Assert.Throws<ArgumentException>(() => document.AddInk(0, [[]]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => document.AddInk(0, [[new PdfPoint(1, 1)]], width: 0));
+        Assert.Throws<ArgumentException>(() => document.AddNote(0, new PdfPoint(double.NaN, 0), "x"));
+
+        using var reread = Reread(document);
+        var page = Assert.IsType<PdfDictionary>(reread.GetObject(new PdfReference(reread.PageObjectNumbers()[0], 0)));
+        var annotations = Assert.IsType<PdfArray>(reread.Resolve(page["Annots"])).Select(reread.Resolve).OfType<PdfDictionary>()
+            .ToDictionary(a => ((PdfName)a["Subtype"]!).Value, a => a);
+        string Appearance(string subtype) =>
+            System.Text.Encoding.ASCII.GetString(Assert.IsType<PdfStream>(reread.Resolve(Assert.IsType<PdfDictionary>(annotations[subtype]["AP"])["N"])).GetData());
+
+        Assert.Contains(" RG", Appearance("Underline"), StringComparison.Ordinal);
+        Assert.Contains(" G", Appearance("StrikeOut"), StringComparison.Ordinal);
+        Assert.Equal("barré", Assert.IsType<PdfString>(annotations["StrikeOut"]["Contents"]).Text);
+        Assert.Contains(" K", Appearance("Squiggly"), StringComparison.Ordinal);
+        Assert.Equal(8, Assert.IsType<PdfArray>(annotations["Squiggly"]["QuadPoints"]).Count);
+        Assert.Equal("Relire ce total", Assert.IsType<PdfString>(annotations["Text"]["Contents"]).Text);
+        Assert.Equal("Comment", Assert.IsType<PdfName>(annotations["Text"]["Name"]).Value);
+        Assert.Equal(new[] { 500.0, 780, 520, 800 }, Assert.IsType<PdfArray>(annotations["Text"]["Rect"]).Cast<PdfNumber>().Select(n => n.Value));
+        var ink = Assert.IsType<PdfArray>(annotations["Ink"]["InkList"]);
+        Assert.Equal([6, 2], ink.Cast<PdfArray>().Select(stroke => stroke.Count));
+        Assert.Contains("2 w 1 J 1 j", Appearance("Ink"), StringComparison.Ordinal);
+        Assert.Equal(new[] { 98.0, 88, 202, 122 }, Assert.IsType<PdfArray>(annotations["Ink"]["Rect"]).Cast<PdfNumber>().Select(n => n.Value));
+    }
+
+    [Fact]
     public void Images_AreListedWithTheirPlacement_AndWrittenAsFiles()
     {
         using var document = PdfDocument.Create();

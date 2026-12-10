@@ -13,6 +13,7 @@ public sealed partial class PdfForm
     private const int MultilineFlag = 1 << 12;
     private const int NoToggleToOffFlag = 1 << 14;
     private const int RadioFlag = 1 << 15;
+    private const int PushButtonFlag = 1 << 16;
     private const int ComboFlag = 1 << 17;
     private const int EditFlag = 1 << 18;
     private const int MultiSelectFlag = 1 << 21;
@@ -105,6 +106,45 @@ public sealed partial class PdfForm
         }, merged: false);
     }
 
+    /// <summary>
+    /// Adds a push button to a page: a gray box with a border and <paramref name="caption"/> centred in Helvetica, that
+    /// opens <paramref name="uri"/> when clicked, or does nothing when it is null. A push button has no value. See
+    /// <see cref="AddTextField"/>.
+    /// </summary>
+    /// <param name="pageIndex">The page's place, from 0.</param>
+    /// <param name="name">The field's full name, that no field of the form has; a dotted name such as <c>client.nom</c> puts the field under its parent fields, made when the form has none.</param>
+    /// <param name="rectangle">Where the button is on the page.</param>
+    /// <param name="caption">The text on the button, in characters Helvetica shows.</param>
+    /// <param name="uri">The web address opened when the button is clicked; null for none.</param>
+    /// <returns>The new field.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> or <paramref name="caption"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="pageIndex"/> is out of range.</exception>
+    /// <exception cref="ArgumentException">
+    /// The name or one of its dotted parts is empty, or the name is taken (by a field, its parent or its kid); the
+    /// rectangle is empty or not finite; or the caption has a character Helvetica cannot show.
+    /// </exception>
+    public PdfFormField AddPushButton(int pageIndex, string name, PdfRectangle rectangle, string caption, string? uri = null) =>
+        PushButton(pageIndex, name, rectangle, caption, uri is null ? null : new PdfDictionary
+        {
+            ["S"] = new PdfName("URI"),
+            ["URI"] = new PdfString(System.Text.Encoding.ASCII.GetBytes(uri.Normalize(System.Text.NormalizationForm.FormC).Replace(" ", "%20", StringComparison.Ordinal))),
+        });
+
+    /// <summary>
+    /// Adds a push button that clears the form when clicked: every field goes back to its default value (ISO 32000-1,
+    /// 12.7.5.3); see <see cref="AddPushButton"/>.
+    /// </summary>
+    /// <param name="pageIndex">The page's place, from 0.</param>
+    /// <param name="name">The field's full name, that no field of the form has.</param>
+    /// <param name="rectangle">Where the button is on the page.</param>
+    /// <param name="caption">The text on the button, in characters Helvetica shows.</param>
+    /// <returns>The new field.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> or <paramref name="caption"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="pageIndex"/> is out of range.</exception>
+    /// <exception cref="ArgumentException">See <see cref="AddPushButton"/>.</exception>
+    public PdfFormField AddResetButton(int pageIndex, string name, PdfRectangle rectangle, string caption) =>
+        PushButton(pageIndex, name, rectangle, caption, new PdfDictionary { ["S"] = new PdfName("ResetForm") });
+
     /// <summary>Adds a combo box (a drop-down list) to a page; see <see cref="AddTextField"/>.</summary>
     /// <param name="pageIndex">The page's place, from 0.</param>
     /// <param name="name">The field's full name, that no field of the form has; a dotted name such as <c>client.nom</c> puts the field under its parent fields, made when the form has none.</param>
@@ -189,6 +229,28 @@ public sealed partial class PdfForm
         {
             field.SetValue(value, font);
         }
+    }
+
+    private PdfFormField PushButton(int pageIndex, string name, PdfRectangle rectangle, string caption, PdfDictionary? action)
+    {
+        ArgumentNullException.ThrowIfNull(caption);
+        PdfStandardFont.Helvetica.MeasureText(caption, 1); // Throws with the character Helvetica cannot show.
+        _document.RequireAllowed(true, "a push button's caption is drawn in Helvetica, a standard font, which is not embedded", nameof(caption));
+        return Create(pageIndex, name, Field("Btn", PushButtonFlag, TextAppearance), [rectangle], created =>
+        {
+            var widget = (PdfDictionary)_document.Resolve(created.Widgets[0]);
+            var look = (PdfDictionary)widget["MK"]!;
+            look["BG"] = new PdfArray([new PdfNumber(0.85)]);
+            look["CA"] = new PdfString(caption);
+            widget["H"] = new PdfName("P"); // Drawn pushed in while clicked.
+            if (action is not null)
+            {
+                widget["A"] = action;
+            }
+
+            var rect = FieldAppearance.Rectangle(_document, widget)!.Value;
+            ButtonAppearance.SetPush(_document, widget, caption, rect.Width, rect.Height);
+        });
     }
 
     private void SetButtonAppearance(PdfReference widget, string onState, bool round, string caption)

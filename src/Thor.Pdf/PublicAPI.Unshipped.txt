@@ -643,3 +643,12 @@ Thor.Pdf.Html.HtmlConversionOptions.Tagged.get -> bool
 Thor.Pdf.Html.HtmlConversionOptions.Tagged.init -> void
 Thor.Pdf.PdfSaveOptions.Linearize.get -> bool
 Thor.Pdf.PdfSaveOptions.Linearize.init -> void
+Thor.Pdf.Document.PdfDocument.AddInk(int pageIndex, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<Thor.Pdf.Geometry.PdfPoint>!>! strokes, Thor.Pdf.Drawing.PdfColor? color = null, double width = 1, string? note = null) -> void
+Thor.Pdf.Document.PdfDocument.AddNote(int pageIndex, Thor.Pdf.Geometry.PdfPoint position, string! text, Thor.Pdf.Drawing.PdfColor? color = null) -> void
+Thor.Pdf.Document.PdfDocument.AddSquiggly(int pageIndex, System.Collections.Generic.IReadOnlyList<Thor.Pdf.Geometry.PdfQuad>! quads, Thor.Pdf.Drawing.PdfColor? color = null, string? note = null) -> void
+Thor.Pdf.Document.PdfDocument.AddStrikeOut(int pageIndex, System.Collections.Generic.IReadOnlyList<Thor.Pdf.Geometry.PdfQuad>! quads, Thor.Pdf.Drawing.PdfColor? color = null, string? note = null) -> void
+Thor.Pdf.Document.PdfDocument.AddUnderline(int pageIndex, System.Collections.Generic.IReadOnlyList<Thor.Pdf.Geometry.PdfQuad>! quads, Thor.Pdf.Drawing.PdfColor? color = null, string? note = null) -> void
+Thor.Pdf.Forms.PdfForm.AddPushButton(int pageIndex, string! name, Thor.Pdf.Geometry.PdfRectangle rectangle, string! caption, string? uri = null) -> Thor.Pdf.Forms.PdfFormField!
+Thor.Pdf.Forms.PdfForm.AddResetButton(int pageIndex, string! name, Thor.Pdf.Geometry.PdfRectangle rectangle, string! caption) -> Thor.Pdf.Forms.PdfFormField!
+Thor.Pdf.PdfConformance.PdfA2u = 3 -> Thor.Pdf.PdfConformance
+Thor.Pdf.PdfConformance.PdfA3u = 4 -> Thor.Pdf.PdfConformance
