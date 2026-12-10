@@ -363,7 +363,7 @@ internal sealed partial class HtmlLayout
     /// </summary>
     private Box LayoutBlock(
         HtmlElement element, CssComputedStyle style, double left, double containingWidth, TextLines lines, string? link,
-        double? cellWidth = null)
+        double? cellWidth = null, bool itemMargins = false)
     {
         if (BreaksPage(style.BreakBefore) && cellWidth is null)
         {
@@ -384,7 +384,7 @@ internal sealed partial class HtmlLayout
         _cellDepth += cellWidth is null ? 0 : 1;
         var drawnBefore = (Boxes: _boxes.Count, Texts: _texts.Count, Markers: _markers.Count, Flows: _flows.Count);
         var (padding, border) = (style.Padding, style.BorderWidth);
-        var margin = cellWidth is null ? style.Margin : new CssSides<CssLength>(CssLength.Points(0), CssLength.Points(0), CssLength.Points(0), CssLength.Points(0));
+        var margin = cellWidth is null || itemMargins ? style.Margin : new CssSides<CssLength>(CssLength.Points(0), CssLength.Points(0), CssLength.Points(0), CssLength.Points(0));
         var (paddingTop, paddingBottom) = (Resolve(padding.Top, containingWidth), Resolve(padding.Bottom, containingWidth));
         var horizontal = Resolve(padding.Left, containingWidth) + Resolve(padding.Right, containingWidth) + border.Left + border.Right;
         var (marginLeft, marginRight) = (Resolve(margin.Left, containingWidth), Resolve(margin.Right, containingWidth));
@@ -397,7 +397,7 @@ internal sealed partial class HtmlLayout
         double width;
         if (cellWidth is { } outer)
         {
-            width = outer - horizontal;
+            width = outer - horizontal - marginLeft - marginRight;
         }
         else if (style.Width.Unit == CssUnit.Auto && grid is null && (flow is not null || Clamped(containingWidth - marginLeft - marginRight - horizontal, style, containingWidth) == containingWidth - marginLeft - marginRight - horizontal))
         {
@@ -461,6 +461,10 @@ internal sealed partial class HtmlLayout
         else if (style.Display is "flex" or "inline-flex" && style.FlexDirection is "row" or "row-reverse")
         {
             LayoutFlexRows(element, style, contentLeft, width, lines | (TextLines)(int)style.TextDecoration, link);
+        }
+        else if (style.Display is "flex" or "inline-flex")
+        {
+            LayoutFlexColumn(element, style, contentLeft, width, lines | (TextLines)(int)style.TextDecoration, link);
         }
         else if (style.Display is "grid" or "inline-grid")
         {

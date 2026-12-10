@@ -149,4 +149,33 @@ public sealed class HtmlLayoutModelTests
         Assert.Equal(Where(still, "DECALE").Left - 10, Where(fromRight, "DECALE").Left, 0);
         Assert.Equal(Where(still, "DECALE").Top + 5, Where(fromRight, "DECALE").Top, 0);
     }
+
+    [Fact]
+    public void AColumnFlexContainer_StacksAlignsAndReverses()
+    {
+        using var centred = Converted("<div style='display:flex;flex-direction:column;align-items:center;row-gap:30pt'><div>MILIEU</div><div style='align-self:flex-end'>DROITE</div></div>");
+        var middle = Where(centred, "MILIEU");
+        Assert.Equal(PageWidth / 2, (middle.Left + middle.Right) / 2, 0);
+        Assert.Equal(PageWidth - 36, Where(centred, "DROITE").Right, 0);
+        Assert.InRange(middle.Bottom - Where(centred, "DROITE").Top, 30, 35); // The gap, and the lines' half-leading.
+
+        using var reversed = Converted("<div style='display:flex;flex-direction:column-reverse'><div>PREMIER</div><div>SECOND</div></div>");
+        Assert.True(Where(reversed, "SECOND").Bottom > Where(reversed, "PREMIER").Top, "the second item comes first");
+    }
+
+    [Fact]
+    public void FlexAndGridItems_KeepTheirMargins_AndAlignSelf()
+    {
+        using var margins = Converted("<div style='display:flex'><div style='margin-left:20pt;margin-top:15pt'>MARGE</div><div>VOISIN</div></div>");
+        Assert.Equal(56, Where(margins, "MARGE").Left, 0);
+        Assert.InRange(Where(margins, "VOISIN").Top - Where(margins, "MARGE").Top, 14, 16);
+
+        using var grid = Converted("<div style='display:grid;grid-template-columns:100pt 100pt'><div style='margin-left:10pt'>CASE</div><div>AUTRE</div></div>");
+        Assert.Equal(46, Where(grid, "CASE").Left, 0);
+        Assert.Equal(136, Where(grid, "AUTRE").Left, 0);
+
+        using var self = Converted("<div style='display:flex;align-items:flex-start'><div style='height:100pt'>GRAND</div><div style='align-self:flex-end'>BAS</div><div>HAUT</div></div>");
+        Assert.Equal(Where(self, "GRAND").Top, Where(self, "HAUT").Top, 0);
+        Assert.True(Where(self, "GRAND").Top - Where(self, "BAS").Top > 80, "align-self puts the item at the line's end");
+    }
 }

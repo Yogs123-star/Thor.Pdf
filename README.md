@@ -353,13 +353,11 @@ and Chromium do.
   `Create`), and the HTML converter writes under sRGB only. A PDF/A-2 document
   refuses attachments (its embedded files must be PDF/A themselves): use PDF/A-3b or 3u. The Factur-X XMP extension schema
   is not written for you: give it with `SetXmpMetadata`.
-- HTML: no `min-`/`max-` sizes, pseudo-classes other than `:root`, or attribute selectors; a `var()` that
-  refers to nothing drops its declaration instead of unsetting the property; colours with alpha are painted opaque;
-  `Tagged = true` writes a flat structure (headings, paragraphs, list items, cells), without Figure elements for
-  images. Flexbox in columns is laid out as blocks, flex and grid items keep no
-  margins, and `align-self`, `grid-row` and line-based placement are not read; text beside a float is narrowed block
-  by block, not line by line, and a container grows to hold its floats; relative positioning moves nothing (it only
-  makes a containing block), and `fixed` is taken as `absolute`.
+- HTML: no pseudo-elements (`::before`, `::after`), and a percentage `min-`/`max-height` or `top`/`bottom` is not
+  read; `Tagged = true` writes a flat structure (headings, paragraphs, list items, cells), without Figure elements for
+  images. A column flex container does not share out free height (`justify-content`), auto margins of flex items
+  count as 0, and `grid-row` and line-based placement are not read; text beside a float is narrowed block by block,
+  not line by line, and a container grows to hold its floats; `fixed` is taken as `absolute`.
   Vertical writing: a vertical box is not broken across pages (a whole vertical document is one page high), the links,
   anchors and headings inside it are lost, a horizontal box inside it is laid out vertically, and no vertical glyph
   forms (`vert`) are applied, so upright punctuation such as 。 and 、 keeps its horizontal place in its cell and

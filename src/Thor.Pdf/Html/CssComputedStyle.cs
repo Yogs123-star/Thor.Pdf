@@ -158,6 +158,9 @@ internal sealed class CssComputedStyle
 
     public string AlignItems => Get<string>(CssProperty.AlignItems);
 
+    /// <summary>How the item sits in its flex line or grid row, over its container's <see cref="AlignItems"/>; auto to follow it.</summary>
+    public string AlignSelf => Get<string>(CssProperty.AlignSelf);
+
     public CssLength RowGap => Get<CssLength>(CssProperty.RowGap);
 
     public CssLength ColumnGap => Get<CssLength>(CssProperty.ColumnGap);

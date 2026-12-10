@@ -73,6 +73,7 @@ internal enum CssProperty
     MaxWidth,
     MinHeight,
     MaxHeight,
+    AlignSelf,
 }
 
 /// <summary>The CSS-wide keywords, valid for every property.</summary>
@@ -91,7 +92,7 @@ internal enum CssWideKeyword
 /// </summary>
 internal static class CssProperties
 {
-    public const int Count = (int)CssProperty.MaxHeight + 1;
+    public const int Count = (int)CssProperty.AlignSelf + 1;
 
     /// <summary>
     /// The first of the float, position, flex and grid properties, which come last: none is inherited and few
@@ -162,6 +163,7 @@ internal static class CssProperties
         [CssProperty.FlexBasis] = t => One(t) is { } b && CssValues.Lower(b) == "content" ? CssLength.Auto : Length(t, percent: true, negative: false, auto: true),
         [CssProperty.JustifyContent] = Keyword("normal", "flex-start", "flex-end", "start", "end", "left", "right", "center", "space-between", "space-around", "space-evenly", "stretch"),
         [CssProperty.AlignItems] = Keyword("normal", "stretch", "flex-start", "flex-end", "start", "end", "self-start", "self-end", "center", "baseline"),
+        [CssProperty.AlignSelf] = Keyword("auto", "normal", "stretch", "flex-start", "flex-end", "start", "end", "self-start", "self-end", "center", "baseline"),
         [CssProperty.RowGap] = Gap,
         [CssProperty.ColumnGap] = Gap,
         [CssProperty.GridTemplateColumns] = t => Tracks(t),
@@ -891,6 +893,8 @@ internal static class CssProperties
         {
             initial[(int)p] = CssLength.Auto;
         }
+
+        initial[(int)CssProperty.AlignSelf] = "auto";
 
         return initial;
     }
