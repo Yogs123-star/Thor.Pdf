@@ -49,4 +49,13 @@ public sealed class PdfSignature
 
     /// <summary>The signature's format (<c>/SubFilter</c>), such as <c>adbe.pkcs7.detached</c>; null when absent.</summary>
     public string? SubFilter { get; init; }
+
+    /// <summary>
+    /// The time of the signature's RFC 3161 time stamp, a time vouched for by a time stamp authority; null when it has
+    /// none, or one that is not a valid token for this signature. Whether the authority is trusted is left to the caller.
+    /// </summary>
+    public DateTimeOffset? Timestamp { get; init; }
+
+    /// <summary>What a certification signature lets later updates change (<c>/Reference</c> DocMDP); null for an approval signature.</summary>
+    public PdfCertification? Certification { get; init; }
 }

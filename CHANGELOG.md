@@ -10,6 +10,11 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
 - PDF/A: `PdfConformance.PdfA2u` and `PdfA3u`. **Behaviour change:** an opened PDF/A-2 or PDF/A-3 file of level B or U
   now reports that level in `Conformance` (it was `None`), with its output intent: what is drawn into it is checked,
   and saving it encrypted is refused, as for a created PDF/A document.
+- Signatures: `PdfSignatureOptions.Chain` (intermediate certificates in the CMS), `TimestampServer` (an RFC 3161 time
+  stamp added to the signature), `Certification` (a DocMDP certification signature) and `RsaPss`.
+  `PdfDocument.AddValidationData` fills the document security store (`/DSS`) with certificates, CRLs and OCSP
+  responses, for long-term validation. `PdfSignature.Timestamp` and `Certification` report them when reading;
+  RSA-PSS and DSA signatures are now checked instead of reported as unsupported.
 
 ## 0.1.0-preview.4 (December 2026)
 
