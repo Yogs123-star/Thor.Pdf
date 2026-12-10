@@ -2,7 +2,9 @@
 
 All notable changes to Thor.Pdf. The API can still change between preview versions; breaking changes are marked.
 
-## Unreleased
+## 0.1.0-preview.4 (December 2026)
+
+No breaking change: code written for preview.3 builds as is.
 
 ### Added
 
@@ -31,11 +33,6 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
 - `PdfDocument.DrawTable(...)` draws a table across as many new pages as it needs, header rows repeated.
 - Redaction cuts baseline JPEG images under an area instead of removing them whole (decoded, cleared, stored with Flate).
 
-### Fixed
-
-- A signature in an encrypted document had its `/Contents` decrypted when read, so a valid signature written by another
-  tool was reported `Malformed`.
-
 - Bookmarks: `PdfDocument.Outline` reads them, named destinations and `GoTo` actions followed to their page;
   `AddOutlineItem(title, pageIndex, parent)` adds one, nested or not.
 - Links and highlights: `PdfPage.Links` reads link annotations (address or page); `AddLink` adds a link to an address
@@ -60,6 +57,11 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
 - Merging: a page copied from another document (`AddPage`, `InsertPage`) brings its form fields into this document's
   form (a root field whose name is taken becomes `name_2`), and on save the bookmarks of that document pointing to the
   pages added are appended after this document's own, named destinations included.
+
+### Fixed
+
+- A signature in an encrypted document had its `/Contents` decrypted when read, so a valid signature written by another
+  tool was reported `Malformed`.
 
 ## 0.1.0-preview.3 (December 2026)
 
