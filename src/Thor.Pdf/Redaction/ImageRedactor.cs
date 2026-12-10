@@ -22,8 +22,9 @@ internal enum ImageRedaction
 
 /// <summary>
 /// Clears the samples of an image XObject (ISO 32000-1, 8.9.5) whose pixel lies under an area, in a copy stored with
-/// Flate. Its soft mask and stencil mask are cleared the same way. Images that cannot be decoded here (JPEG, JPEG 2000,
-/// JBIG2, CCITT, or broken data) are not cut: they go whole.
+/// Flate. Its soft mask and stencil mask are cleared the same way. Baseline JPEG is decoded and stored again with Flate,
+/// cut. Images that cannot be decoded here (progressive JPEG, JPEG 2000, JBIG2, CCITT, or broken data) are not cut:
+/// they go whole.
 /// </summary>
 internal static class ImageRedactor
 {
@@ -54,7 +55,8 @@ internal static class ImageRedactor
             PdfArray array => array.Select(document.Resolve).ToArray(),
             _ => [],
         };
-        if (filters.Any(filter => filter is not PdfName { Value: "FlateDecode" or "Fl" or "LZWDecode" or "LZW" or "ASCIIHexDecode" or "AHx" or "ASCII85Decode" or "A85" or "RunLengthDecode" or "RL" }))
+        var jpeg = filters.Length > 0 && filters[^1] is PdfName { Value: "DCTDecode" or "DCT" };
+        if (filters.Take(filters.Length - (jpeg ? 1 : 0)).Any(filter => filter is not PdfName { Value: "FlateDecode" or "Fl" or "LZWDecode" or "LZW" or "ASCIIHexDecode" or "AHx" or "ASCII85Decode" or "A85" or "RunLengthDecode" or "RL" }))
         {
             return (ImageRedaction.Dropped, null);
         }
@@ -67,6 +69,27 @@ internal static class ImageRedactor
         catch (PdfException ex) when (ex is not PdfLimitExceededException)
         {
             return (ImageRedaction.Dropped, null);
+        }
+
+
+        if (jpeg)
+        {
+            // Decoding stops at DCTDecode: the bytes are the JPEG, decoded here when it is baseline.
+            var parameters = document.Resolve(dictionary["DecodeParms"]) switch
+            {
+                PdfDictionary one => one,
+                PdfArray { Count: > 0 } list => document.Resolve(list[^1]) as PdfDictionary,
+                _ => null,
+            };
+            int? transform = document.Resolve(parameters?["ColorTransform"]) is PdfNumber t ? (int)t.Value : null;
+            if (stencil || bits != 8 || Filters.JpegDecoder.Decode(data, transform, 1L << 31) is not { } decoded
+                || decoded.Width != width || decoded.Height != height || decoded.Components != components)
+            {
+                return (ImageRedaction.Dropped, null);
+            }
+
+            data = decoded.Samples;
+
         }
 
         var stride = (((long)width * components * bits) + 7) / 8;

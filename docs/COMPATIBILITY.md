@@ -3,7 +3,7 @@
 This page answers one question: which everyday PDF jobs Thor.Pdf can do, and which other tools do that it does not.
 It measures coverage, not speed; speed is in the [README](../README.md#performance).
 
-Of 73 jobs, Thor.Pdf does 58: 2 that no other tool here does, 56 that others do too. 13 are done by another tool and
+Of 73 jobs, Thor.Pdf does 63: 2 that no other tool here does, 61 that others do too. 8 are done by another tool and
 not by Thor.Pdf; they are the work list at the end. 2 are done by none of them.
 
 ## How it was measured
@@ -48,7 +48,7 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | Font from a `.ttc` collection | ✅ | ✅ |  | ➖ | ❌ | ✅ |  | Thor.Pdf and others |
 | OpenType CFF font (`.otf`) | ✅ | ✅ |  | ❌ |  |  |  | Thor.Pdf and others |
 | CMYK JPEG | ✅ | ✅ |  | ✅ | ❌ | ✅ |  | Thor.Pdf and others |
-| 200-row table across pages, header repeated (API) | ➖ | ✅ |  |  | ➖ | ✅ |  | **others only** |
+| 200-row table across pages, header repeated (API) | ✅ | ✅ |  |  | ➖ | ✅ |  | Thor.Pdf and others |
 | **Forms** | | | | | | | | |
 | Read form fields | ✅ | ✅ | ✅ | ❌ | ✅ |  |  | Thor.Pdf and others |
 | Fill text fields and a check box | ✅ | ✅ | ➖ | ➖ | ✅ |  |  | Thor.Pdf and others |
@@ -65,12 +65,12 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | Create a PDF/A-2b file | ✅ | ✅ |  |  | ❌ | ✅ |  | Thor.Pdf and others |
 | PDF/A-3b with an attached XML (Factur-X) | ✅ | ✅ |  |  | ➖ | ✅ |  | Thor.Pdf and others |
 | Existing PDF (Edge invoice) copied into PDF/A-2b | ✅ | ✅ | ➖ |  |  |  |  | Thor.Pdf and others |
-| PDF/A-2b for print (CMYK output intent and image) | ❌ | ✅ |  |  |  |  |  | **others only** |
+| PDF/A-2b for print (CMYK output intent and image) | ✅ | ✅ |  |  |  |  |  | Thor.Pdf and others |
 | **Signatures** | | | | | | | | |
 | Sign (invisible signature) | ✅ | ✅ | ➖ | ➖ | ✅ |  |  | Thor.Pdf and others |
-| Sign with a visible appearance | ➖ | ✅ |  |  | ✅ |  |  | **others only** |
+| Sign with a visible appearance | ✅ | ✅ |  |  | ✅ |  |  | Thor.Pdf and others |
 | Two successive signatures | ✅ | ✅ |  |  | ❌ |  |  | Thor.Pdf and others |
-| Sign an encrypted PDF | ❌ | ✅ |  |  | ✅ |  |  | **others only** |
+| Sign an encrypted PDF | ✅ | ✅ |  |  | ✅ |  |  | Thor.Pdf and others |
 | Verify a signature, detect tampering | ✅ | ✅ | ➖ | ➖ | ➖ |  |  | Thor.Pdf and others |
 | Edit a signed PDF without breaking the signature | ✅ | ✅ | ➖ |  | ❌ |  |  | Thor.Pdf and others |
 | **Pages and assembly** | | | | | | | | |
@@ -108,7 +108,7 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | **Redaction** | | | | | | | | |
 | Redact an area | ✅ | ✅ | ➖ |  | ➖ |  |  | Thor.Pdf and others |
 | Redact every occurrence of a term | ✅ | ✅ |  |  |  |  |  | Thor.Pdf and others |
-| Redact half of a JPEG, keep the rest | ❌ | ✅ |  |  |  |  |  | **others only** |
+| Redact half of a JPEG, keep the rest | ✅ | ✅ |  |  |  |  |  | Thor.Pdf and others |
 | **Rendering** | | | | | | | | |
 | Render a page to PNG | ➖ | ➖ | ➖ | ➖ | ➖ |  |  | none |
 
@@ -117,12 +117,7 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 Each line is a job another tool here does. They are the work list for coming releases.
 
 - **HTML layout**: `float`, `display: flex`, `display: grid`, `position: absolute`, WebP images, Arabic shaping (and the shaping of other complex scripts), tagged PDF for accessibility.
-- **Tables in the drawing API**: `DrawTable` does not break across pages or repeat its header.
-- **PDF/A**: a CMYK output intent for print, so CMYK images.
-- **Signatures**: a visible appearance; signing an encrypted document. The signature that iText writes into an
-  AES-256 document is reported `Malformed` by `document.Signatures`, while its CMS verifies.
 - **Assembly**: no linearization.
-- **Redaction**: an image under the area is removed whole, where pdfSweep removes only the covered part.
 
 Done by none of the tools tested: extracting Arabic in logical order from Chromium's PDF (all three readers return the
 words in visual order), and rendering a page to an image.

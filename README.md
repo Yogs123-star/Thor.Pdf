@@ -225,10 +225,11 @@ canvas.SaveState()
 | Metadata | `document.Info`, `GetXmpMetadata`, `SetXmpMetadata` |
 | Fill forms | `document.Form.Find("name")?.SetValue("...")`, `SetChecked`, `Form.Flatten()` |
 | Create form fields | `Form.AddTextField`, `AddCheckBox`, `AddRadioGroup`, `AddComboBox`, `AddListBox`, `AddSignatureField` |
-| Sign | `document.Sign(stream, certificate, PdfSignatureOptions)`: detached CMS, SHA-256, RSA or ECDSA |
+| Sign | `document.Sign(stream, certificate, PdfSignatureOptions)`: detached CMS, SHA-256, RSA or ECDSA; visible with `Rectangle` (and `Text`, `Font`); encrypted documents too |
 | Check signatures | `document.Signatures`: status, certificate, whether each covers the whole file |
 | Redact | `document.Redact(pageIndex, areas)`: the content under the areas is removed from the file, not just covered |
-| PDF/A-2b and 3b | `PdfDocument.Create(PdfConformance.PdfA2b)` or `PdfA3b`: XMP identification, sRGB output intent, embedded fonts enforced |
+| PDF/A-2b and 3b | `PdfDocument.Create(PdfConformance.PdfA2b)` or `PdfA3b`: XMP identification, sRGB output intent, embedded fonts enforced; `Create(conformance, iccProfile, condition)` for a CMYK (print) or gray intent |
+| Tables over pages | `document.DrawTable(pageIndex, rows, columnWidths, font, size, x, top, bottom, headerRows)`: new pages as needed, header repeated |
 | Bookmarks | `document.Outline` reads them (named destinations followed); `AddOutlineItem(title, pageIndex, parent)` adds one |
 | Links and highlights | `page.Links` reads the links; `AddLink(pageIndex, area, uri)` or `AddLink(pageIndex, area, targetPageIndex)` adds one; `AddHighlight(pageIndex, hit.Quads, color, note)` highlights what a search found |
 | Images | `page.GetImages()`: size, colour space, filter and placement of each image drawn; `ToFile()` gives JPEG as stored, or a PNG |
@@ -329,18 +330,20 @@ and Chromium do.
   filters use; gradients are linear
   and radial shadings painted over the clip, not fill colours, and soft masks are luminosity ones); no text shaping
   (GSUB/GPOS), so Arabic, Indic scripts and OpenType ligatures are not laid out; no kerning; CFF fonts with CIDs are
-  refused; no automatic pagination in `DrawParagraph` and `DrawTable`.
+  refused; no automatic pagination in `DrawParagraph` (`PdfDocument.DrawTable` paginates tables).
 - Images: JPEG and PNG; PNG gamma, ICC profiles and EXIF orientation are ignored.
 - Forms: no JavaScript actions (formatting, calculation, validation); XFA is ignored and removed when flattening; no
   push buttons.
-- Signatures: no visible appearance, no RFC 3161 time stamp, certificate chain, revocation data (LTV) or
-  certification signature; sign before any encryption. RSA-PSS and DSA signatures are reported as unsupported.
+- Signatures: no RFC 3161 time stamp, certificate chain, revocation data (LTV) or certification signature. RSA-PSS and
+  DSA signatures are reported as unsupported.
 - Redaction: the structure tree, bookmarks, metadata and embedded font programs are left untouched, so a font subset
-  can still hold the glyphs of removed text; JPEG and inline images under an area are removed whole.
+  can still hold the glyphs of removed text; progressive JPEG, JPEG 2000, JBIG2, CCITT and inline images under an area
+  are removed whole (baseline JPEG is cut and stored again with Flate).
 - Editing: no linearization; markup annotations other than highlights (notes, underlines, ink) are added through
   `GetObject` and `AddObject` only.
 - PDF/A: PDF/A-2b and 3b only (not 2u, 2a, 3u, 3a or 1); an existing PDF is not converted, and the conformance of an
-  opened file is not read; CMYK colours and images are refused, as the output intent is sRGB. A PDF/A-2b document
+  opened file is not read; device colours must match the output intent (sRGB by default, or the ICC profile given to
+  `Create`), and the HTML converter writes under sRGB only. A PDF/A-2b document
   refuses attachments (its embedded files must be PDF/A themselves): use PDF/A-3b. The Factur-X XMP extension schema
   is not written for you: give it with `SetXmpMetadata`.
 - HTML: no floats, positioning, flexbox or grid layout, `min-`/`max-` sizes, pseudo-classes other than `:root`,

@@ -19,7 +19,10 @@ public sealed partial class PdfDocument
     /// Signs the document (ISO 32000-1, 12.8): writes the opened file unchanged, then an incremental update holding the
     /// edits made so far and a signature, a detached CMS (<c>/adbe.pkcs7.detached</c>, SHA-256, RSA PKCS #1 v1.5 or
     /// ECDSA) over every byte of the result but the signature itself (<c>/ByteRange</c>). The field is
-    /// <see cref="PdfSignatureOptions.FieldName"/>, or an invisible one added to the first page. Only the signer's
+    /// <see cref="PdfSignatureOptions.FieldName"/>, a visible one added at <see cref="PdfSignatureOptions.Rectangle"/>, or an
+    /// invisible one added to the first page; a field with a rectangle gets an appearance showing
+    /// <see cref="PdfSignatureOptions.Text"/>. An encrypted document is signed with its own encryption, the signature's
+    /// <c>/Contents</c> left in clear as the standard asks. Only the signer's
     /// certificate goes in the CMS, without time stamp or revocation data. Sign last: later edits go in later updates,
     /// which leave this signature valid but not covering the whole file. The document in memory holds the signed field
     /// with an empty signature: open the written file to go on. When signing fails, the field is left without a
@@ -32,7 +35,7 @@ public sealed partial class PdfDocument
     /// The certificate has no RSA or ECDSA private key; or the field named is not an empty signature field.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// The document is encrypted, was redacted, or was repaired when it was opened (see
+    /// The document was redacted, or was repaired when it was opened (see
     /// <see cref="PdfSaveOptions.Incremental"/>). Nothing is written then.
     /// </exception>
     /// <exception cref="ObjectDisposedException">The document was disposed.</exception>
@@ -45,12 +48,6 @@ public sealed partial class PdfDocument
         if (!Cms.CanSign(certificate))
         {
             throw new ArgumentException("The certificate has no RSA or ECDSA private key.", nameof(certificate));
-        }
-
-        if (Reader.Decryptor is not null)
-        {
-            // shortcut: /Contents would have to stay unencrypted in an encrypted file; sign before encrypting.
-            throw new InvalidOperationException("An encrypted document cannot be signed here.");
         }
 
         if (_redacted || Reader.WasRecovered)
@@ -80,7 +77,8 @@ public sealed partial class PdfDocument
         {
             lock (_editsSync)
             {
-                field = Form.SignatureField(options.FieldName);
+                field = Form.SignatureField(options.FieldName, options.Rectangle is { } area ? (options.PageIndex, area) : null);
+                DrawSignatureAppearance(field, options, certificate);
                 field.Dictionary["V"] = AddObject(signature);
                 using var buffer = new MemoryStream();
                 WriteTo(buffer, new PdfSaveOptions { Incremental = true });
@@ -92,6 +90,45 @@ public sealed partial class PdfDocument
             // The field stays, empty again, so that a later save or signature does not carry a half-made one.
             field?.Dictionary.Remove("V");
             throw;
+        }
+    }
+
+    /// <summary>Gives each widget of <paramref name="field"/> with a rectangle an appearance: a border and the signature's text.</summary>
+    private void DrawSignatureAppearance(PdfFormField field, PdfSignatureOptions options, X509Certificate2 certificate)
+    {
+        var font = options.Font ?? Drawing.PdfStandardFont.Helvetica;
+        var text = options.Text ?? string.Join('\n', new[]
+        {
+            "Digitally signed by " + (options.Name ?? certificate.GetNameInfo(X509NameType.SimpleName, forIssuer: false)),
+            "Date: " + (options.SigningTime ?? DateTimeOffset.Now).ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture),
+            options.Reason is { } reason ? "Reason: " + reason : null,
+            options.Location is { } location ? "Location: " + location : null,
+        }.OfType<string>());
+        foreach (var widgetReference in field.Widgets)
+        {
+            if (Resolve(widgetReference) is not PdfDictionary widget || Forms.FieldAppearance.Rectangle(this, widget) is not { Width: > 8, Height: > 8 } box)
+            {
+                continue;
+            }
+
+            var (w, h) = (box.Width, box.Height);
+            var size = 10.0;
+            while (size > 3 && font.BreakLines(text, size, w - 8).Count * size * 1.15 > h - 6)
+            {
+                size -= 0.5;
+            }
+
+            var stream = new PdfStream();
+            stream.Dictionary["Type"] = new PdfName("XObject");
+            stream.Dictionary["Subtype"] = new PdfName("Form");
+            stream.Dictionary["BBox"] = new PdfArray([new PdfNumber(0), new PdfNumber(0), new PdfNumber(w), new PdfNumber(h)]);
+            using (var canvas = new Drawing.PdfCanvas(this, stream))
+            {
+                canvas.SetStrokeColor(Drawing.PdfColor.Gray(0)).SetLineWidth(1).Rectangle(0.5, 0.5, w - 1, h - 1).Stroke();
+                canvas.SetFillColor(Drawing.PdfColor.Gray(0)).DrawParagraph(text, font, size, 4, h - 3, w - 8, lineSpacing: 1.15);
+            }
+
+            widget["AP"] = new PdfDictionary { ["N"] = AddObject(stream) };
         }
     }
 

@@ -194,4 +194,47 @@ public sealed class PdfATests
         using var reread = PdfDocument.Open(Save(document, "pdfa-empty"));
         Assert.Contains("<pdfaid:conformance>B</pdfaid:conformance>", Encoding.UTF8.GetString(reread.GetXmpMetadata()!), StringComparison.Ordinal);
     }
+
+    private static byte[] FakeProfile(string space)
+    {
+        var profile = new byte[128];
+        System.Text.Encoding.ASCII.GetBytes(space).CopyTo(profile, 16);
+        "acsp"u8.CopyTo(profile.AsSpan(36));
+        return profile;
+    }
+
+    [Fact]
+    public void ACmykOutputIntent_TakesCmyk_AndRefusesRgb()
+    {
+        using var document = PdfDocument.Create(PdfConformance.PdfA2b, FakeProfile("CMYK"), "FOGRA39");
+        document.AddBlankPage(595, 842);
+        using (var canvas = document.DrawOnPage(0))
+        {
+            canvas.SetFillColor(PdfColor.Cmyk(0, 1, 1, 0)).Rectangle(72, 600, 100, 100).Fill();
+            canvas.SetFillColor(PdfColor.Gray(0.5)).Rectangle(200, 600, 100, 100).Fill();
+            canvas.DrawImage(PdfImage.FromFile(Fixture("Images", "pil-cmyk.jpg")), 72, 400, 100, 100);
+            var error = Assert.Throws<ArgumentException>(() => canvas.SetFillColor(PdfColor.Rgb(1, 0, 0)));
+            Assert.Contains("CMYK output intent", error.Message, StringComparison.Ordinal);
+            Assert.Throws<ArgumentException>(() => canvas.DrawImage(PdfImage.FromFile(Fixture("Images", "pil-rgb8.png")), 72, 200, 100, 100));
+        }
+
+        using var reread = PdfDocument.Open(Save(document, "pdfa-cmyk-intent"));
+        var intent = Assert.IsType<PdfDictionary>(reread.Resolve(Assert.Single(Assert.IsType<PdfArray>(reread.Resolve(reread.Catalog["OutputIntents"])))));
+        Assert.Equal("FOGRA39", Assert.IsType<PdfString>(intent["OutputConditionIdentifier"]).Text);
+        Assert.Equal(4, Assert.IsType<PdfNumber>(Assert.IsType<PdfStream>(reread.Resolve(intent["DestOutputProfile"])).Dictionary["N"]).Value);
+    }
+
+    [Fact]
+    public void AnOutputIntent_NeedsAnIccProfileOfACmykRgbOrGrayDevice()
+    {
+        Assert.Throws<ArgumentException>(() => PdfDocument.Create(PdfConformance.PdfA2b, new byte[10], "x"));
+        Assert.Throws<ArgumentException>(() => PdfDocument.Create(PdfConformance.PdfA2b, FakeProfile("Lab "), "x"));
+        Assert.Throws<ArgumentException>(() => PdfDocument.Create(PdfConformance.PdfA2b, FakeProfile("CMYK"), ""));
+        using var gray = PdfDocument.Create(PdfConformance.PdfA3b, FakeProfile("GRAY"), "Dot Gain 20%");
+        gray.AddBlankPage(100, 100);
+        using var canvas = gray.DrawOnPage(0);
+        Assert.Throws<ArgumentException>(() => canvas.SetFillColor(PdfColor.Rgb(1, 0, 0)));
+        Assert.Throws<ArgumentException>(() => canvas.SetFillColor(PdfColor.Cmyk(1, 0, 0, 0)));
+        canvas.SetFillColor(PdfColor.Gray(0));
+    }
 }

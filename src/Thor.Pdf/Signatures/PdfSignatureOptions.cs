@@ -30,4 +30,22 @@ public sealed class PdfSignatureOptions
 
     /// <summary>The signing time written in <c>/M</c>; null for now. It is the signer's claim, not a trusted time stamp.</summary>
     public DateTimeOffset? SigningTime { get; init; }
+
+    /// <summary>
+    /// Where the signature shows: a new visible field on the page <see cref="PageIndex"/>, or, for an existing
+    /// <see cref="FieldName"/>, ignored (its own rectangle is used). Null for an invisible signature.
+    /// </summary>
+    public Geometry.PdfRectangle? Rectangle { get; init; }
+
+    /// <summary>The page of <see cref="Rectangle"/>, from 0.</summary>
+    public int PageIndex { get; init; }
+
+    /// <summary>
+    /// The text shown in a visible signature; null for "Digitally signed by" the signer's name, the date, and the
+    /// reason and location when given. Shrunk to fit the box.
+    /// </summary>
+    public string? Text { get; init; }
+
+    /// <summary>The font of <see cref="Text"/>; null for Helvetica, which a PDF/A document refuses: give an embedded font there.</summary>
+    public Drawing.PdfDrawingFont? Font { get; init; }
 }
