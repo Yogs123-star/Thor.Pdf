@@ -435,9 +435,11 @@ internal sealed class HtmlStyles
 
                         continue;
                     case CssUnresolved unresolved:
-                        // shortcut: a reference to nothing leaves the declaration out, where CSS makes the property unset.
-                        if (Pass == CascadePass.Properties && CssVariables.Substitute(unresolved.Raw, Customs) is { } value &&
-                            CssProperties.Expand(unresolved.Name, value) is { } longhands)
+                        // A reference to nothing, or a value invalid once substituted, makes the property unset
+                        // (CSS Variables 1, 4.1: invalid at computed-value time), over what earlier rules set.
+                        if (Pass == CascadePass.Properties &&
+                            ((CssVariables.Substitute(unresolved.Raw, Customs) is { } value ? CssProperties.Expand(unresolved.Name, value) : null)
+                                ?? CssProperties.Expand(unresolved.Name, "unset")) is { } longhands)
                         {
                             foreach (var (property, specified) in longhands)
                             {

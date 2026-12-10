@@ -11,8 +11,7 @@ namespace Thor.Pdf.Html;
 /// positioned box is laid out once its containing block is: the nearest positioned ancestor's padding box, or the page.
 /// </summary>
 // shortcut: lines are narrowed block by block, not line by line, so a paragraph that starts beside a float keeps the
-// narrow width below it; a float's margins are dropped; relative positioning moves nothing (it only makes a
-// containing block); a bottom-only absolute box stays at its static place; fixed is taken as absolute on the first page.
+// narrow width below it; a float's margins are dropped; a bottom-only absolute box stays at its static place; fixed is taken as absolute on the first page.
 internal sealed partial class HtmlLayout
 {
     private readonly List<Absolute> _absolutes = [];

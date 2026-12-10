@@ -423,8 +423,10 @@ internal sealed partial class SvgPicture : PdfPicture
         var strokeArea = extent?.Inflate(style.StrokeWidth / 2 * Math.Max(style.MiterLimit, 1));
         var fillGradient = fillable && fillOpacity > 0 ? Gradient(style.Fill, style, extent, extent, viewport) : null;
         var fill = fillable && fillOpacity > 0 && fillGradient is null ? Resolve(style.Fill, style) : null;
+        fillOpacity *= 1 - (fill?.Transparency ?? 0); // The alpha of an rgba() fill.
         var strokeGradient = strokes ? Gradient(style.Stroke, style, extent, strokeArea, viewport) : null;
         var stroke = strokes && strokeGradient is null ? Resolve(style.Stroke, style) : null;
+        strokeOpacity *= 1 - (stroke?.Transparency ?? 0);
         if (fill is null && stroke is null && fillGradient is null && strokeGradient is null)
         {
             return;

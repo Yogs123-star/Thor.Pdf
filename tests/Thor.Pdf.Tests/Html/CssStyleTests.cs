@@ -220,11 +220,73 @@ public sealed class CssStyleTests
     [Fact]
     public void InvalidSelector_DropsTheWholeRule()
     {
-        Assert.Equal(Black, Styled("p, a:hover { color: red }", "<p id=x>t").Color);
-        Assert.Equal(Black, Styled("p[title] { color: red }", "<p id=x>t").Color);
-        Assert.Equal(Black, Styled("div + p { color: red }", "<div></div><p id=x>t").Color);
+        Assert.Equal(Black, Styled("p, a::before { color: red }", "<p id=x>t").Color);
+        Assert.Equal(Black, Styled("p, p:unknown { color: red }", "<p id=x>t").Color);
+        Assert.Equal(Black, Styled("p[title { color: red }", "<p id=x title=a>t").Color);
+        Assert.Equal(Black, Styled("p:not(div p) { color: red }", "<p id=x>t").Color); // Complex selectors in :not are not read.
         Assert.Equal(Black, Styled("p > { color: red }", "<p id=x>t").Color);
-        Assert.Equal(Red, Styled("a:hover { color: blue } p { color: red }", "<p id=x>t").Color);
+        Assert.Equal(Red, Styled("p::after { color: blue } p { color: red }", "<p id=x>t").Color);
+    }
+
+    [Theory]
+    [InlineData("p[title]", "<p id=x title>t")]
+    [InlineData("p[lang=fr]", "<p id=x lang=fr>t")]
+    [InlineData("p[lang|=fr]", "<p id=x lang=fr-CA>t")]
+    [InlineData("p[data-k~=b]", "<p id=x data-k='a b c'>t")]
+    [InlineData("a[href^='https:']", "<a id=x href='https://x'>t</a>")]
+    [InlineData("a[href$=\".pdf\"]", "<a id=x href='f.pdf'>t</a>")]
+    [InlineData("a[href*=ample]", "<a id=x href='example'>t</a>")]
+    [InlineData("p[title=OUI i]", "<p id=x title=oui>t")]
+    [InlineData("li:first-child", "<ul><li id=x>a<li>b</ul>")]
+    [InlineData("li:last-child", "<ul><li>a<li id=x>b</ul>")]
+    [InlineData("li:nth-child(2n+1)", "<ul><li>a<li>b<li id=x>c</ul>")]
+    [InlineData("li:nth-child(even)", "<ul><li>a<li id=x>b<li>c</ul>")]
+    [InlineData("li:nth-child(-n+2)", "<ul><li>a<li id=x>b<li>c</ul>")]
+    [InlineData("li:nth-last-child(1)", "<ul><li>a<li id=x>b</ul>")]
+    [InlineData("p:first-of-type", "<div><h1>t</h1><p id=x>a<p>b</div>")]
+    [InlineData("p:nth-of-type(2)", "<div><p>a<span></span><p id=x>b</div>")]
+    [InlineData("p:only-of-type", "<div><h1>t</h1><p id=x>a</div>")]
+    [InlineData("span:only-child", "<p><span id=x>a</span></p>")]
+    [InlineData("p:empty", "<p id=x></p>")]
+    [InlineData("p:not(.a, .b)", "<p id=x class=c>t")]
+    [InlineData("p:is(.a, .c)", "<p id=x class=c>t")]
+    [InlineData("a:link", "<a id=x href=y>t</a>")]
+    [InlineData("input:checked", "<input id=x type=checkbox checked>")]
+    [InlineData("p:lang(fr)", "<div lang=fr-FR><p id=x>t</div>")]
+    [InlineData("h1 + p", "<h1>t</h1><p id=x>a")]
+    [InlineData("h1 ~ p", "<h1>t</h1><div></div><p id=x>a")]
+    [InlineData("div > h1 ~ p span", "<div><h1>t</h1><p>a <span id=x>b</span></p></div>")]
+    public void AttributeSelectors_PseudoClassesAndSiblings_Match(string selector, string body) =>
+        Assert.Equal(Red, Styled(selector + " { color: red }", body).Color);
+
+    [Theory]
+    [InlineData("p[lang=fr]", "<p id=x lang=fr-CA>t")]
+    [InlineData("p[title=OUI]", "<p id=x title=oui>t")]
+    [InlineData("li:first-child", "<ul><li>a<li id=x>b</ul>")]
+    [InlineData("li:nth-child(2n+1)", "<ul><li>a<li id=x>b</ul>")]
+    [InlineData("p:empty", "<p id=x> </p>")]
+    [InlineData("p:not(.c)", "<p id=x class=c>t")]
+    [InlineData("p:hover", "<p id=x>t")]
+    [InlineData("h1 + p", "<h1>t</h1><div></div><p id=x>a")]
+    [InlineData("p ~ h1", "<h1>t</h1><p id=x>a")]
+    public void AttributeSelectors_PseudoClassesAndSiblings_DoNotMatch(string selector, string body) =>
+        Assert.Equal(Black, Styled(selector + " { color: red }", body).Color);
+
+    [Theory]
+    [InlineData("rgba(0,0,255,0.25)", 0.75)]
+    [InlineData("#0000ff80", 1 - (128 / 255.0))]
+    [InlineData("hsl(240 100% 50% / 40%)", 0.6)]
+    [InlineData("blue", 0)]
+    public void ColorsWithAlpha_KeepItAsTheirTransparency(string css, double transparency) =>
+        Assert.Equal(transparency, Styled($"p {{ color: {css} }}", "<p id=x>t").Color.Transparency, 6);
+
+    [Fact]
+    public void PseudoClassesAndAttributes_WeighAsClasses_AndWhereWeighsNothing()
+    {
+        Assert.Equal(Red, Styled("p[title] { color: red } p { color: blue }", "<p id=x title>t").Color);
+        Assert.Equal(Red, Styled("p:first-child { color: red } .c { color: blue }", "<div><p id=x class=c>t</div>").Color);
+        Assert.Equal(Blue, Styled(".c { color: blue } p:where(.c) { color: red }", "<p id=x class=c>t").Color);
+        Assert.Equal(Red, Styled("p:not(#y) { color: red } p.c { color: blue }", "<p id=x class=c>t").Color);
     }
 
     [Fact]
@@ -445,7 +507,9 @@ public sealed class CssStyleTests
         Assert.Equal(Red, Styled("p { color: var(--missing, red) }", "<p id=x>a").Color);
         Assert.Equal(Red, Styled("p { color: var(--a) } :root { --a: var(--b); --b: red }", "<p id=x>a").Color);
         Assert.Equal(Red, Styled("", "<div style='--c: red'><p id=x style='color: var(--c)'>a</p></div>").Color);
-        Assert.Equal(Blue, Styled("p { color: blue; color: var(--missing) }", "<p id=x>a").Color);
+        // A reference to nothing makes the property unset, over what came before: inherited, or initial.
+        Assert.Equal(Red, Styled("p { color: blue; color: var(--missing) }", "<div style='color: red'><p id=x>a</p></div>").Color);
+        Assert.Equal(0, Styled("p { padding-top: 9px; padding-top: var(--missing) }", "<p id=x>a").Padding.Top.Value);
         Assert.Equal(Black, Styled(":root { --a: var(--a) } p { color: var(--a) }", "<p id=x>a").Color);
         Assert.Equal(Blue, Styled(":root { --Brand: blue; --brand: red } p { color: var(--Brand) }", "<p id=x>a").Color);
         Assert.Equal(Red, Styled(":root p { color: red }", "<p id=x>a").Color);

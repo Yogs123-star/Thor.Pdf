@@ -184,6 +184,7 @@ internal sealed partial class HtmlLayout
     {
         var (x, top, size) = (marker.X, PdfY(page, marker.Top), marker.Size);
         canvas.SaveState().SetFillColor(marker.Color).SetStrokeColor(marker.Color).SetLineWidth(size / 6);
+        Translucent(Translucent(canvas, marker.Color, stroke: false), marker.Color, stroke: true);
         if (marker.Kind == "square")
         {
             canvas.Rectangle(x, top - size, size, size).Fill();
@@ -238,6 +239,7 @@ internal sealed partial class HtmlLayout
         var (w, h) = image is not null
             ? Size(width, height, image.Width * PointsPerPixel, image.Height * PointsPerPixel, (double)image.Width / image.Height)
             : Size(width, height, picture!.Width, picture.Height, picture.Ratio);
+        (w, h) = Limited(w, h, style, containingWidth, keepRatio: width is null || height is null);
         (w, h) = (CssValues.Clamp(w), CssValues.Clamp(h));
         if (w > 0 && h > 0)
         {
@@ -246,6 +248,54 @@ internal sealed partial class HtmlLayout
                 Text = TextRun.ObjectText, Image = image, Picture = picture, ImageWidth = w, LineHeight = h, Lines = TextLines.None, Background = null,
             });
         }
+    }
+
+    /// <summary>
+    /// A replaced element's size within its min- and max- width and height; the other side follows, in proportion,
+    /// when <paramref name="keepRatio"/> (a side left to the image's own proportions). Percentages of a height are not read.
+    /// </summary>
+    private static (double Width, double Height) Limited(double w, double h, CssComputedStyle style, double? containingWidth, bool keepRatio)
+    {
+        double? Of(CssLength length, double? reference) => length.Unit switch
+        {
+            CssUnit.Point => length.Value,
+            CssUnit.Percent when reference is { } r => length.Value / 100 * r,
+            _ => null,
+        };
+
+        void Width(double to)
+        {
+            h = keepRatio && w > 0 ? h * to / w : h;
+            w = to;
+        }
+
+        void Height(double to)
+        {
+            w = keepRatio && h > 0 ? w * to / h : w;
+            h = to;
+        }
+
+        if (Of(style.MaxWidth, containingWidth) is { } maxWidth && w > maxWidth)
+        {
+            Width(maxWidth);
+        }
+
+        if (Of(style.MaxHeight, null) is { } maxHeight && h > maxHeight)
+        {
+            Height(maxHeight);
+        }
+
+        if (Of(style.MinWidth, containingWidth) is { } minWidth && w < minWidth)
+        {
+            Width(minWidth);
+        }
+
+        if (Of(style.MinHeight, null) is { } minHeight && h < minHeight)
+        {
+            Height(minHeight);
+        }
+
+        return (w, h);
     }
 
     /// <summary>

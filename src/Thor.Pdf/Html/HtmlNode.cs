@@ -39,6 +39,7 @@ internal sealed class HtmlElement : HtmlNode
 {
     private readonly List<HtmlNode> _children = [];
     private readonly List<HtmlAttribute> _attributes;
+    private HtmlElement[]? _elementChildren;
 
     internal HtmlElement(string name, IEnumerable<HtmlAttribute> attributes)
     {
@@ -57,6 +58,29 @@ internal sealed class HtmlElement : HtmlNode
 
     /// <summary>The child elements and texts in document order.</summary>
     public IReadOnlyList<HtmlNode> Children => _children;
+
+    /// <summary>The child elements in document order, each told its place (<see cref="ElementIndex"/>); made once, until a child is added.</summary>
+    internal HtmlElement[] ElementChildren
+    {
+        get
+        {
+            if (_elementChildren is null)
+            {
+                var elements = _children.OfType<HtmlElement>().ToArray();
+                for (var i = 0; i < elements.Length; i++)
+                {
+                    elements[i].ElementIndex = i;
+                }
+
+                _elementChildren = elements;
+            }
+
+            return _elementChildren;
+        }
+    }
+
+    /// <summary>The place of this element among its parent's child elements, from 0; set by the parent's <see cref="ElementChildren"/>.</summary>
+    internal int ElementIndex { get; private set; }
 
     /// <summary>The text of every descendant text node, concatenated in document order.</summary>
     public string TextContent
@@ -100,6 +124,7 @@ internal sealed class HtmlElement : HtmlNode
     {
         node.Parent = this;
         _children.Add(node);
+        _elementChildren = null;
     }
 
     // A comment or a dropped tag between two texts leaves one text node, as in a browser.

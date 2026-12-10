@@ -10,9 +10,9 @@ namespace Thor.Pdf.Html;
 /// columns are already sized: each flex line, or each grid row, a row; each item a cell. Rows are kept whole across
 /// pages as table rows are.
 /// </summary>
-// shortcut: items keep no margins of their own, align-content and align-self are not read, a column flex container is
-// laid out as blocks, text directly in a flex or grid container is not shown, and grid items are placed in order
-// (grid-row, grid-area and explicit column lines are not read; only spans are).
+// shortcut: align-content is not read, a column flex container stacks its items with their alignment but does not
+// share out free height (justify-content), auto margins count as 0, text directly in a flex or grid container is not
+// shown, and grid items are placed in order (grid-row, grid-area and explicit column lines are not read; only spans are).
 internal sealed partial class HtmlLayout
 {
     /// <summary>The items of a flex or grid container: its child elements shown and in its flow.</summary>
@@ -84,7 +84,7 @@ internal sealed partial class HtmlLayout
             }
 
             var (lineItems, sizes, lead, between) = rows[r];
-            var cells = lineItems.Select((item, c) => new TableCell(item, _styles[item], 0, c, 1, 1) { Alignment = style.AlignItems }).ToList();
+            var cells = lineItems.Select((item, c) => new TableCell(item, _styles[item], 0, c, 1, 1) { Alignment = Aligned(_styles[item], style) }).ToList();
             var overlaps = new double[sizes.Length + 1];
             overlaps[0] = -lead;
             for (var c = 1; c < sizes.Length; c++)
@@ -96,19 +96,82 @@ internal sealed partial class HtmlLayout
         }
     }
 
-    /// <summary>An item's flex basis (its border box), its shrink floor, and its factors.</summary>
+    /// <summary>
+    /// A column flex container: its items stacked, <c>row-gap</c> apart, reversed for <c>column-reverse</c>, each as
+    /// wide as the container when stretched, else as its content (or width) and placed by its alignment.
+    /// </summary>
+    private void LayoutFlexColumn(HtmlElement element, CssComputedStyle style, double left, double width, TextLines lines, string? link)
+    {
+        if (element.Children.Any(child => child is HtmlText text && !string.IsNullOrWhiteSpace(text.Text)))
+        {
+            // shortcut: text straight in the container, an anonymous item in a browser, keeps it laid out as blocks.
+            LayoutChildren(element, style, left, width, lines, link);
+            return;
+        }
+
+        foreach (var child in element.Children.OfType<HtmlElement>().Where(child => _styles[child] is { Display: not "none", Position: "absolute" or "fixed" }))
+        {
+            _absolutes.Add(new Absolute(child, _styles[child], _y, left, width, lines, link, _positioned.Count > 0 ? _positioned[^1] : null));
+        }
+
+        var items = Items(element);
+        if (style.FlexDirection == "column-reverse")
+        {
+            items.Reverse();
+        }
+
+        var gap = Math.Max(0, Resolve(style.RowGap, width));
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (i > 0 && gap > 0)
+            {
+                ResolveMargins();
+                _y += gap;
+            }
+
+            var (item, itemStyle) = (items[i], _styles[items[i]]);
+            var align = Aligned(itemStyle, style);
+            var containing = width;
+            var offset = 0.0;
+            if (align is not ("normal" or "stretch"))
+            {
+                var margins = Resolve(itemStyle.Margin.Left, width) + Resolve(itemStyle.Margin.Right, width);
+                var horizontal = Resolve(itemStyle.Padding.Left, width) + Resolve(itemStyle.Padding.Right, width) + itemStyle.BorderWidth.Left + itemStyle.BorderWidth.Right;
+                var outer = itemStyle.Width.Unit is CssUnit.Point or CssUnit.Percent
+                    ? Resolve(itemStyle.Width, width) + horizontal + margins
+                    : Math.Min(width, MeasureBox(item, itemStyle, margins: false).Max + margins);
+                offset = align switch
+                {
+                    "center" => (width - outer) / 2,
+                    "flex-end" or "end" or "self-end" => width - outer,
+                    _ => 0,
+                };
+                containing = itemStyle.Width.Unit == CssUnit.Auto ? outer : width; // Auto: shrunk to its content.
+            }
+
+            LayoutBlock(item, itemStyle, left + Math.Max(0, offset), containing, lines, link);
+        }
+    }
+
+    /// <summary>Where an item sits across its line: its own <c>align-self</c>, else its container's <c>align-items</c>.</summary>
+    private static string Aligned(CssComputedStyle item, CssComputedStyle container) =>
+        item.AlignSelf is "auto" ? container.AlignItems : item.AlignSelf;
+
+    /// <summary>An item's flex basis (its margin box), its shrink floor, and its factors.</summary>
     private (double Basis, double Min, double Grow, double Shrink) Basis(HtmlElement item, double width)
     {
         var style = _styles[item];
         var (min, max) = MeasureBox(item, style, margins: false);
         var horizontal = Resolve(style.Padding.Left, width) + Resolve(style.Padding.Right, width) + style.BorderWidth.Left + style.BorderWidth.Right;
+        var margins = Resolve(style.Margin.Left, width) + Resolve(style.Margin.Right, width);
         var basis = style.FlexBasis.Unit switch
         {
             CssUnit.Point or CssUnit.Percent => Resolve(style.FlexBasis, width) + horizontal,
             _ when style.Width.Unit is CssUnit.Point or CssUnit.Percent => Resolve(style.Width, width) + horizontal,
             _ => max,
         };
-        return (basis, Math.Min(min, basis), style.FlexGrow, style.FlexShrink);
+        // Sized with its margins: the cell it is laid in holds them.
+        return (basis + margins, Math.Min(min, basis) + margins, style.FlexGrow, style.FlexShrink);
     }
 
     /// <summary>The widths of a line's items: grown by their factors into free space, or shrunk weighted by their bases, never below their content.</summary>
@@ -187,7 +250,7 @@ internal sealed partial class HtmlLayout
                 (row, column) = (row + 1, 0);
             }
 
-            cells.Add(new TableCell(item, _styles[item], row, column, span, 1) { Alignment = style.AlignItems });
+            cells.Add(new TableCell(item, _styles[item], row, column, span, 1) { Alignment = Aligned(_styles[item], style) });
             column += span;
         }
 
@@ -203,7 +266,7 @@ internal sealed partial class HtmlLayout
                 CssUnit.Point => track.Value,
                 CssUnit.Percent => track.Value / 100 * width,
                 CssUnit.Auto => cells.Where(cell => cell.Column == c && cell.Columns == 1)
-                    .Select(cell => MeasureBox(cell.Element, cell.Style, margins: false).Max).DefaultIfEmpty(0).Max(),
+                    .Select(cell => MeasureBox(cell.Element, cell.Style, margins: true).Max).DefaultIfEmpty(0).Max(),
                 _ => 0,
             };
             fixedTotal += widths[c];

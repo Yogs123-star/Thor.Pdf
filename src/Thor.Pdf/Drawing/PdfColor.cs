@@ -33,6 +33,14 @@ public readonly record struct PdfColor
         _c3 = c3;
     }
 
+    /// <summary>
+    /// How transparent the colour paints, from 0 (opaque, the default) to 1: the alpha of a CSS colour, applied by the
+    /// HTML converter where it paints with it. Drawing with the canvas ignores it.
+    /// </summary>
+    internal double Transparency { get; init; }
+
+    internal PdfColor WithTransparency(double transparency) => this with { Transparency = transparency };
+
     /// <summary>The colour space; the number of <see cref="Components"/> follows from it.</summary>
     public PdfColorSpace Space { get; }
 

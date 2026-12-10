@@ -42,6 +42,9 @@ internal sealed partial class HtmlLayout
 
         /// <summary>For a flex or grid item: where it sits in its row, from <c>align-items</c>, in place of <c>vertical-align</c>.</summary>
         public string? Alignment { get; init; }
+
+        /// <summary>For a flex or grid item: its bottom margin, below its box in its cell.</summary>
+        public double After { get; set; }
     }
 
     /// <summary>
@@ -423,19 +426,21 @@ internal sealed partial class HtmlLayout
             cell.Start = (_texts.Count, _boxes.Count, _markers.Count);
             var cellLeft = x[cell.Column];
             var cellWidth = x[cell.Column + cell.Columns] + grid.ColumnOverlaps[cell.Column + cell.Columns] - cellLeft;
-            cell.Box = LayoutBlock(cell.Element, cell.Style, cellLeft, cellWidth, table.Lines, table.Link, cellWidth);
+            var item = grid.Widths is not null; // A flex or grid item keeps its margins inside its cell.
+            cell.Box = LayoutBlock(cell.Element, cell.Style, cellLeft, cellWidth, table.Lines, table.Link, cellWidth, itemMargins: item);
+            cell.After = item ? Resolve(cell.Style.Margin.Bottom, cellWidth) : 0;
             cell.End = (_texts.Count, _boxes.Count, _markers.Count);
         }
 
         var ending = table.ByLastRow[r].Where(InCopy).ToList();
         foreach (var cell in ending)
         {
-            bottom = Math.Max(bottom, cell.Box!.Bottom);
+            bottom = Math.Max(bottom, cell.Box!.Bottom + cell.After);
         }
 
         foreach (var cell in ending)
         {
-            Align(cell, bottom);
+            Align(cell, bottom - cell.After);
         }
 
         if (rowBox is not null)

@@ -122,8 +122,14 @@ public sealed partial class PdfCanvas
         foreach (var group in groups.Where(group => runs[group.Run].Background is not null))
         {
             var run = runs[group.Run];
-            SaveState().SetFillColor(run.Background!.Value)
-                .Rectangle(group.Left, group.Baseline - run.Descent, group.Right - group.Left, run.Ascent + run.Descent).Fill()
+            var background = run.Background!.Value;
+            SaveState().SetFillColor(background);
+            if (background.Transparency > 0)
+            {
+                SetFillOpacity(1 - background.Transparency);
+            }
+
+            Rectangle(group.Left, group.Baseline - run.Descent, group.Right - group.Left, run.Ascent + run.Descent).Fill()
                 .RestoreState();
         }
 
@@ -218,6 +224,12 @@ public sealed partial class PdfCanvas
             if (bold)
             {
                 SetStrokeColor(color);
+            }
+
+            if (color.Transparency > 0)
+            {
+                // A colour with alpha (CSS): its text, decorations and synthetic bold paint through it.
+                SetFillOpacity(1 - color.Transparency).SetStrokeOpacity(1 - color.Transparency);
             }
         }
 

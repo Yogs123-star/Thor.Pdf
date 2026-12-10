@@ -20,6 +20,14 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
   samples. **Behaviour change:** the EXIF orientation of a JPEG, PNG or WebP is applied when the image is drawn, and
   `PdfImage.Width` and `Height` are those of the image shown upright (a portrait photo taken with a phone is no
   longer drawn on its side).
+- HTML/CSS: attribute selectors (`[a]`, `=`, `~=`, `|=`, `^=`, `$=`, `*=`, `i` flag), structural and state
+  pseudo-classes (`:first-child`, `:nth-child()`, `:nth-of-type()`, `:not()`, `:is()`, `:where()`, `:empty`,
+  `:checked`, `:lang()`…; `:hover` and the like never match a page), and the `+` and `~` combinators;
+  `min-width`, `max-width`, `min-height`, `max-height` (images keep their proportions); colours with alpha painted
+  through an opacity; `position: relative` offsets; column flex containers with `align-items` and `align-self`;
+  margins of flex and grid items. **Behaviour change:** a `var()` that refers to nothing now unsets the property, as
+  in browsers, instead of keeping the earlier declaration; and rules whose selectors were dropped as unknown before
+  (`a:hover`, `p[title]`, `h1 + p`…) now apply.
 
 ## 0.1.0-preview.4 (December 2026)
 

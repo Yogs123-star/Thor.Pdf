@@ -88,4 +88,94 @@ public sealed class HtmlLayoutModelTests
         Assert.Equal(PageWidth - 36 - 80, Where(inner, "COIN").Left, 0);
         Assert.InRange(Where(inner, "Texte").Top - Where(inner, "COIN").Top, 15, 25);
     }
+
+    [Fact]
+    public void MinAndMaxSizes_BoundBlocks()
+    {
+        using var centred = Converted("<div style='max-width:200pt;margin:0 auto'>MILIEU</div>");
+        Assert.Equal(36 + ((PageWidth - 72 - 200) / 2), Where(centred, "MILIEU").Left, 0);
+
+        using var narrow = Converted("<div style='max-width:60pt'>ALPHA BETA</div>");
+        Assert.True(Where(narrow, "BETA").Top < Where(narrow, "ALPHA").Bottom, "the words wrap within 60pt");
+
+        using var wide = Converted("<div style='width:10pt;min-width:200pt'>ALPHA BETA</div>");
+        Assert.Equal(Where(wide, "ALPHA").Bottom, Where(wide, "BETA").Bottom, 1);
+
+        using var tall = Converted("<div style='min-height:100pt'>HAUT</div><div>BAS</div>");
+        Assert.InRange(Where(tall, "HAUT").Top - Where(tall, "BAS").Top, 99, 102);
+
+        using var capped = Converted("<div style='height:300pt;max-height:50pt'>HAUT</div><div>BAS</div>");
+        Assert.InRange(Where(capped, "HAUT").Top - Where(capped, "BAS").Top, 49, 52);
+    }
+
+    [Fact]
+    public void MaxWidth_ShrinksAnImage_InProportion()
+    {
+        // A 2 by 1 pixel PNG, drawn 1000 by 500 pixels, then held to the content width.
+        const string Png = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAADUlEQVR4nGP4zwAE/wEHAAH/4iOeWQAAAABJRU5ErkJggg==";
+        using var document = Converted($"<img src='data:image/png;base64,{Png}' style='width:1000px;max-width:100%'>");
+        var image = Assert.Single(document.Pages[0].GetImages());
+        Assert.Equal(PageWidth - 72, image.Bounds.Width, 0);
+        Assert.Equal(image.Bounds.Width / 2, image.Bounds.Height, 0);
+    }
+
+    [Fact]
+    public void ColorsWithAlpha_PaintThroughAnOpacity()
+    {
+        using var document = Converted("<div style='background:rgba(255,0,0,.5);border:2pt solid #0000ff99'><span style='color:rgba(0,0,0,.25)'>VOILE</span></div>");
+        var page = (Thor.Pdf.Model.PdfDictionary)document.GetObject(new Thor.Pdf.Model.PdfReference(document.PageObjectNumbers()[0], 0))!;
+        var resources = (Thor.Pdf.Model.PdfDictionary)document.Resolve(page["Resources"])!;
+        var states = ((Thor.Pdf.Model.PdfDictionary)document.Resolve(resources["ExtGState"])!)
+            .Select(entry => (Thor.Pdf.Model.PdfDictionary)document.Resolve(entry.Value)!)
+            .SelectMany(state => state.Where(e => e.Key is "ca" or "CA").Select(e => Math.Round(((Thor.Pdf.Model.PdfNumber)e.Value).Value, 2)))
+            .ToHashSet();
+        Assert.Contains(0.5, states);
+        Assert.Contains(0.25, states);
+        Assert.Contains(0.6, states); // The border's #0000ff99.
+        Assert.Contains("VOILE", document.ExtractText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RelativePositioning_MovesTheBox_AndLeavesItsPlaceInTheFlow()
+    {
+        using var still = Converted("<div style='position:relative'>DECALE</div><div>SUIVANT</div>");
+        using var moved = Converted("<div style='position:relative;left:30pt;top:20pt'>DECALE<div style='position:absolute;left:0;top:40pt'>ANCRE</div></div><div>SUIVANT</div>");
+        Assert.Equal(Where(still, "DECALE").Left + 30, Where(moved, "DECALE").Left, 0);
+        Assert.Equal(Where(still, "DECALE").Top - 20, Where(moved, "DECALE").Top, 0);
+        Assert.Equal(Where(still, "SUIVANT").Top, Where(moved, "SUIVANT").Top, 0);
+        Assert.Equal(36 + 30, Where(moved, "ANCRE").Left, 0); // Its absolute content moves with it.
+
+        using var fromRight = Converted("<div style='position:relative;right:10pt;bottom:5pt'>DECALE</div>");
+        Assert.Equal(Where(still, "DECALE").Left - 10, Where(fromRight, "DECALE").Left, 0);
+        Assert.Equal(Where(still, "DECALE").Top + 5, Where(fromRight, "DECALE").Top, 0);
+    }
+
+    [Fact]
+    public void AColumnFlexContainer_StacksAlignsAndReverses()
+    {
+        using var centred = Converted("<div style='display:flex;flex-direction:column;align-items:center;row-gap:30pt'><div>MILIEU</div><div style='align-self:flex-end'>DROITE</div></div>");
+        var middle = Where(centred, "MILIEU");
+        Assert.Equal(PageWidth / 2, (middle.Left + middle.Right) / 2, 0);
+        Assert.Equal(PageWidth - 36, Where(centred, "DROITE").Right, 0);
+        Assert.InRange(middle.Bottom - Where(centred, "DROITE").Top, 30, 35); // The gap, and the lines' half-leading.
+
+        using var reversed = Converted("<div style='display:flex;flex-direction:column-reverse'><div>PREMIER</div><div>SECOND</div></div>");
+        Assert.True(Where(reversed, "SECOND").Bottom > Where(reversed, "PREMIER").Top, "the second item comes first");
+    }
+
+    [Fact]
+    public void FlexAndGridItems_KeepTheirMargins_AndAlignSelf()
+    {
+        using var margins = Converted("<div style='display:flex'><div style='margin-left:20pt;margin-top:15pt'>MARGE</div><div>VOISIN</div></div>");
+        Assert.Equal(56, Where(margins, "MARGE").Left, 0);
+        Assert.InRange(Where(margins, "VOISIN").Top - Where(margins, "MARGE").Top, 14, 16);
+
+        using var grid = Converted("<div style='display:grid;grid-template-columns:100pt 100pt'><div style='margin-left:10pt'>CASE</div><div>AUTRE</div></div>");
+        Assert.Equal(46, Where(grid, "CASE").Left, 0);
+        Assert.Equal(136, Where(grid, "AUTRE").Left, 0);
+
+        using var self = Converted("<div style='display:flex;align-items:flex-start'><div style='height:100pt'>GRAND</div><div style='align-self:flex-end'>BAS</div><div>HAUT</div></div>");
+        Assert.Equal(Where(self, "GRAND").Top, Where(self, "HAUT").Top, 0);
+        Assert.True(Where(self, "GRAND").Top - Where(self, "BAS").Top > 80, "align-self puts the item at the line's end");
+    }
 }

@@ -76,7 +76,7 @@ internal sealed partial class HtmlLayout
         /// <summary>The background colour; null when transparent, or painted on the whole page instead.</summary>
         public PdfColor? Background { get; } = background;
 
-        public double Left { get; } = left;
+        public double Left { get; set; } = left;
 
         public double Width { get; } = width;
 
@@ -143,7 +143,7 @@ internal sealed partial class HtmlLayout
 
             if (_canvasColor is { } color)
             {
-                canvas.SaveState().SetFillColor(color).Rectangle(0, 0, _pageWidth, _pageHeight).Fill().RestoreState();
+                Translucent(canvas.SaveState().SetFillColor(color), color, stroke: false).Rectangle(0, 0, _pageWidth, _pageHeight).Fill().RestoreState();
             }
 
             foreach (var box in boxes[page] ?? [])
@@ -279,6 +279,60 @@ internal sealed partial class HtmlLayout
         return new(margins[0], margins[1], margins[2], margins[3]);
     }
 
+    /// <summary>
+    /// Moves what a relatively positioned block drew, itself and its content, by its offsets (CSS 2.1, 9.4.3): left
+    /// over right, top over bottom; the space it took in the flow stays where it was.
+    /// </summary>
+    // shortcut: a percentage top or bottom, of a containing block's height not known ahead, moves nothing.
+    private void Shift(CssComputedStyle style, double containingWidth, (int Boxes, int Texts, int Markers, int Flows) from)
+    {
+        var inset = style.Inset;
+        var dx = inset.Left.Unit is CssUnit.Point or CssUnit.Percent ? Resolve(inset.Left, containingWidth)
+            : inset.Right.Unit is CssUnit.Point or CssUnit.Percent ? -Resolve(inset.Right, containingWidth) : 0;
+        var dy = inset.Top.Unit == CssUnit.Point ? inset.Top.Value : inset.Bottom.Unit == CssUnit.Point ? -inset.Bottom.Value : 0;
+        if (dx == 0 && dy == 0)
+        {
+            return;
+        }
+
+        for (var i = from.Boxes; i < _boxes.Count; i++)
+        {
+            var moved = _boxes[i];
+            (moved.Left, moved.Top, moved.Bottom) = (moved.Left + dx, moved.Top + dy, moved.Bottom + dy);
+        }
+
+        for (var i = from.Texts; i < _texts.Count; i++)
+        {
+            _texts[i] = _texts[i] with { X = _texts[i].X + dx, Top = _texts[i].Top + dy };
+        }
+
+        for (var i = from.Markers; i < _markers.Count; i++)
+        {
+            _markers[i] = _markers[i] with { X = _markers[i].X + dx, Top = _markers[i].Top + dy };
+        }
+
+        for (var i = from.Flows; i < _flows.Count; i++)
+        {
+            _flows[i] = _flows[i] with { Left = _flows[i].Left + dx, Top = _flows[i].Top + dy };
+        }
+    }
+
+    /// <summary>A width clamped by min-width and max-width (CSS 2.1, 10.4): the greatest first, then the least.</summary>
+    private static double Clamped(double width, CssComputedStyle style, double containing)
+    {
+        if (style.MaxWidth.Unit is CssUnit.Point or CssUnit.Percent)
+        {
+            width = Math.Min(width, Resolve(style.MaxWidth, containing));
+        }
+
+        if (style.MinWidth.Unit is CssUnit.Point or CssUnit.Percent)
+        {
+            width = Math.Max(width, Resolve(style.MinWidth, containing));
+        }
+
+        return width;
+    }
+
     private static double Resolve(CssLength length, double reference) => length.Unit switch
     {
         CssUnit.Point => length.Value,
@@ -309,7 +363,7 @@ internal sealed partial class HtmlLayout
     /// </summary>
     private Box LayoutBlock(
         HtmlElement element, CssComputedStyle style, double left, double containingWidth, TextLines lines, string? link,
-        double? cellWidth = null)
+        double? cellWidth = null, bool itemMargins = false)
     {
         if (BreaksPage(style.BreakBefore) && cellWidth is null)
         {
@@ -328,8 +382,9 @@ internal sealed partial class HtmlLayout
         }
 
         _cellDepth += cellWidth is null ? 0 : 1;
+        var drawnBefore = (Boxes: _boxes.Count, Texts: _texts.Count, Markers: _markers.Count, Flows: _flows.Count);
         var (padding, border) = (style.Padding, style.BorderWidth);
-        var margin = cellWidth is null ? style.Margin : new CssSides<CssLength>(CssLength.Points(0), CssLength.Points(0), CssLength.Points(0), CssLength.Points(0));
+        var margin = cellWidth is null || itemMargins ? style.Margin : new CssSides<CssLength>(CssLength.Points(0), CssLength.Points(0), CssLength.Points(0), CssLength.Points(0));
         var (paddingTop, paddingBottom) = (Resolve(padding.Top, containingWidth), Resolve(padding.Bottom, containingWidth));
         var horizontal = Resolve(padding.Left, containingWidth) + Resolve(padding.Right, containingWidth) + border.Left + border.Right;
         var (marginLeft, marginRight) = (Resolve(margin.Left, containingWidth), Resolve(margin.Right, containingWidth));
@@ -342,15 +397,15 @@ internal sealed partial class HtmlLayout
         double width;
         if (cellWidth is { } outer)
         {
-            width = outer - horizontal;
+            width = outer - horizontal - marginLeft - marginRight;
         }
-        else if (style.Width.Unit == CssUnit.Auto && grid is null)
+        else if (style.Width.Unit == CssUnit.Auto && grid is null && (flow is not null || Clamped(containingWidth - marginLeft - marginRight - horizontal, style, containingWidth) == containingWidth - marginLeft - marginRight - horizontal))
         {
             width = flow is { } laid ? laid.Content.ColumnEnd() : containingWidth - marginLeft - marginRight - horizontal;
         }
         else
         {
-            width = grid is null ? Resolve(style.Width, containingWidth)
+            width = grid is null ? Clamped(style.Width.Unit == CssUnit.Auto ? containingWidth - marginLeft - marginRight - horizontal : Resolve(style.Width, containingWidth), style, containingWidth)
                 : TableWidth(grid, style, containingWidth - marginLeft - marginRight - horizontal, containingWidth, horizontal);
             var spare = containingWidth - width - horizontal - marginLeft - marginRight;
             // Auto margins share what is left: both centre the box (CSS 2.1, 10.3.3).
@@ -407,6 +462,10 @@ internal sealed partial class HtmlLayout
         {
             LayoutFlexRows(element, style, contentLeft, width, lines | (TextLines)(int)style.TextDecoration, link);
         }
+        else if (style.Display is "flex" or "inline-flex")
+        {
+            LayoutFlexColumn(element, style, contentLeft, width, lines | (TextLines)(int)style.TextDecoration, link);
+        }
         else if (style.Display is "grid" or "inline-grid")
         {
             LayoutCssGrid(element, style, contentLeft, width, lines | (TextLines)(int)style.TextDecoration, link);
@@ -426,11 +485,23 @@ internal sealed partial class HtmlLayout
         }
 
         var height = style.Height.Unit == CssUnit.Point ? style.Height.Value : (double?)null;
+        if (height is not null && style.MaxHeight.Unit == CssUnit.Point)
+        {
+            height = Math.Min(height.Value, style.MaxHeight.Value);
+        }
+
+        if (style.MinHeight.Unit == CssUnit.Point)
+        {
+            // shortcut: a percentage min- or max-height, of a containing block's height this layout does not know ahead, is not read.
+            height = Math.Max(height ?? 0, style.MinHeight.Value); // Without a height, the content may still go past it.
+        }
+
         if (height is { } fixedHeight)
         {
             ResolveMargins();
-            // A cell's or table's height is a least one: its rows do not overflow it.
-            _y = Math.Max(cellWidth is null && grid is null ? 0 : _y, box.Top!.Value + border.Top + paddingTop + fixedHeight);
+            // A cell's or table's height is a least one: its rows do not overflow it; and so is a min-height.
+            var least = cellWidth is null && grid is null && style.Height.Unit != CssUnit.Point ? _y : cellWidth is null && grid is null ? 0 : _y;
+            _y = Math.Max(least, box.Top!.Value + border.Top + paddingTop + fixedHeight);
         }
 
         if (border.Bottom + paddingBottom > 0 || height is not null || cellWidth is not null)
@@ -452,6 +523,11 @@ internal sealed partial class HtmlLayout
         {
             _positioned.Remove(box);
             PlaceAbsolutes(box);
+        }
+
+        if (style.Position == "relative" && !_measuring)
+        {
+            Shift(style, containingWidth, drawnBefore);
         }
 
         Record(element, box.Top.Value);
@@ -685,6 +761,10 @@ internal sealed partial class HtmlLayout
         }
     }
 
+    /// <summary>Sets the opacity a CSS colour with alpha paints with, in a state saved before.</summary>
+    internal static PdfCanvas Translucent(PdfCanvas canvas, PdfColor color, bool stroke) =>
+        color.Transparency <= 0 ? canvas : stroke ? canvas.SetStrokeOpacity(1 - color.Transparency) : canvas.SetFillOpacity(1 - color.Transparency);
+
     private void DrawBox(PdfCanvas canvas, int page, Box box)
     {
         var top = box.Top!.Value;
@@ -717,6 +797,7 @@ internal sealed partial class HtmlLayout
 
         var (pdfTop, pdfBottom) = (PdfY(page, from), PdfY(page, to));
         canvas.SaveState();
+        Translucent(canvas, paint, stroke: kind is "dashed" or "dotted");
         if (kind is "dashed" or "dotted")
         {
             var horizontal = width >= height;

@@ -92,6 +92,18 @@ internal sealed class CssComputedStyle
     /// <summary>The height of the content box: points, a percentage or <see cref="CssUnit.Auto"/>.</summary>
     public CssLength Height => Get<CssLength>(CssProperty.Height);
 
+    /// <summary>The least width: auto (none) or a length or percentage.</summary>
+    public CssLength MinWidth => Get<CssLength>(CssProperty.MinWidth);
+
+    /// <summary>The greatest width: auto for none, or a length or percentage.</summary>
+    public CssLength MaxWidth => Get<CssLength>(CssProperty.MaxWidth);
+
+    /// <summary>The least height: auto (none) or a length or percentage.</summary>
+    public CssLength MinHeight => Get<CssLength>(CssProperty.MinHeight);
+
+    /// <summary>The greatest height: auto for none, or a length or percentage.</summary>
+    public CssLength MaxHeight => Get<CssLength>(CssProperty.MaxHeight);
+
     /// <summary>The margins: points, percentages or <see cref="CssUnit.Auto"/>.</summary>
     public CssSides<CssLength> Margin => Sides<CssLength>(CssProperty.MarginTop);
 
@@ -145,6 +157,9 @@ internal sealed class CssComputedStyle
     public string JustifyContent => Get<string>(CssProperty.JustifyContent);
 
     public string AlignItems => Get<string>(CssProperty.AlignItems);
+
+    /// <summary>How the item sits in its flex line or grid row, over its container's <see cref="AlignItems"/>; auto to follow it.</summary>
+    public string AlignSelf => Get<string>(CssProperty.AlignSelf);
 
     public CssLength RowGap => Get<CssLength>(CssProperty.RowGap);
 
