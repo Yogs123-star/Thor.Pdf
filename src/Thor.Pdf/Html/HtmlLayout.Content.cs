@@ -321,18 +321,26 @@ internal sealed partial class HtmlLayout
     }
 
     /// <summary>
-    /// Whether a PNG is small enough to decode: a few hundred bytes of PNG can claim gigabytes of pixels, so their
+    /// Whether a PNG or WebP image is small enough to decode: a few hundred bytes can claim gigabytes of pixels, so their
     /// number is read from its header and counted against an image and a document budget. A JPEG is copied undecoded.
     /// </summary>
     private bool TakePixels(byte[] data)
     {
-        if (data.Length < 24 || !data.AsSpan(0, 8).SequenceEqual(PngDecoder.Signature))
+        long pixels;
+        if (data.Length >= 24 && data.AsSpan(0, 8).SequenceEqual(PngDecoder.Signature))
+        {
+            pixels = (long)System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(16)) *
+                System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(20));
+        }
+        else if (WebpDecoder.Size(data) is { } size)
+        {
+            pixels = size.Width * size.Height;
+        }
+        else
         {
             return true;
         }
 
-        var pixels = (long)System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(16)) *
-            System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(20));
         if (pixels > MaxImagePixels || _pixels + pixels > MaxDocumentPixels)
         {
             return false;

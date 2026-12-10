@@ -89,7 +89,14 @@ public sealed class PdfImage
             return new PdfImage(png.Width, png.Height, png.Entries, Deflate(png.Samples.Span), isJpeg: false, alpha, png.AlphaBits);
         }
 
-        throw new PdfUnsupportedFeatureException("The image is neither a JPEG nor a PNG file.");
+        if (data.Length >= 12 && data.StartsWith("RIFF"u8) && data[8..12].SequenceEqual("WEBP"u8))
+        {
+            var webp = WebpDecoder.Decode(data) ?? throw new InvalidDataException("The WebP image is damaged, or of a kind not read here.");
+            var alpha = webp.Alpha is { } mask && !PngDecoder.Opaque(mask) ? Deflate(mask) : null;
+            return new PdfImage(webp.Width, webp.Height, () => PngDecoder.Entries(new PdfName("DeviceRGB"), 8), Deflate(webp.Rgb), isJpeg: false, alpha, 8);
+        }
+
+        throw new PdfUnsupportedFeatureException("The image is neither a JPEG, a PNG nor a WebP file.");
     }
 
     /// <summary>Adds the image, and its soft mask if it has one, to <paramref name="document"/>; returns the image's reference.</summary>

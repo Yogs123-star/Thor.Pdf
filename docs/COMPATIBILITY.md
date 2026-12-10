@@ -3,7 +3,7 @@
 This page answers one question: which everyday PDF jobs Thor.Pdf can do, and which other tools do that it does not.
 It measures coverage, not speed; speed is in the [README](../README.md#performance).
 
-Of 73 jobs, Thor.Pdf does 69: 2 that no other tool here does, 67 that others do too. 2 are done by another tool and
+Of 73 jobs, Thor.Pdf does 70: 2 that no other tool here does, 68 that others do too. 1 are done by another tool and
 not by Thor.Pdf; they are the work list at the end. 2 are done by none of them.
 
 ## How it was measured
@@ -31,7 +31,7 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 | Invoice (table, tfoot, €) | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
 | 250-row report, header repeated on each page | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
 | PNG, JPEG and inline SVG | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
-| WebP image | ❌ | ❌ |  |  |  |  | ✅ | **others only** |
+| WebP image | ✅ | ❌ |  |  |  |  | ✅ | Thor.Pdf and others |
 | `float: right` box beside the text | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
 | Two columns with `display: flex` | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
 | Three columns with `display: grid` | ✅ | ✅ |  |  |  |  | ✅ | Thor.Pdf and others |
@@ -116,7 +116,6 @@ The harness is kept outside this repository, because iText and pdfSweep are lice
 
 Each line is a job another tool here does. They are the work list for coming releases.
 
-- **HTML**: WebP images.
 - **Assembly**: no linearization.
 
 Done by none of the tools tested: extracting Arabic in logical order from Chromium's PDF (all three readers return the
