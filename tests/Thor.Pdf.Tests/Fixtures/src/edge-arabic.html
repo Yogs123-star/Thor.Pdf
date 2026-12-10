@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Source of edge-arabic.pdf, a test fixture of Thor.Pdf. Rebuild with scripts/build_fixtures.py, which inlines
+     the DejaVu Sans fonts (Bitstream Vera license) in place of the FONT_* markers. Chromium draws right-to-left text
+     in visual order: extraction must give it back in logical order, numbers and Latin words left to right. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>عربي</title>
+<style>
+@font-face { font-family: "DV"; font-weight: normal; src: url("FONT_REGULAR") format("truetype"); }
+@font-face { font-family: "DV"; font-weight: bold; src: url("FONT_BOLD") format("truetype"); }
+body { font-family: "DV"; font-size: 16px; margin: 40px; }
+</style>
+</head>
+<body>
+<p>مرحبا بالعالم</p>
+<p>الفاتورة رقم 2026 بصيغة PDF</p>
+<p dir="ltr">Total: مرحبا 15 EUR</p>
+</body>
+</html>

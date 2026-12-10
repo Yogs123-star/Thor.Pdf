@@ -324,6 +324,8 @@ every page, even when the page tree declares a wrong count: size anything by the
   the gutter, are read line by line across; at most 16 gutters are split per page and writing direction. A table drawn
   column by column whose cells average 15 characters or more is read column by column, and right-to-left columns are
   read left column first.
+- Right-to-left lines (Arabic, Hebrew) are put back in logical order by a simplified bidi algorithm: letters, digits
+  and neutrals only, no explicit embeddings, no bracket pairing or mirrored brackets.
 
 ## Known limits of writing
 
