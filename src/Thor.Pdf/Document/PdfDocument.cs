@@ -851,7 +851,12 @@ public sealed partial class PdfDocument : IDisposable
         lock (_editsSync)
         {
             var encryption = EncryptionToWrite(options);
-            var objectStreams = !options.Incremental && (options.ObjectStreams == PdfObjectStreams.Always || (options.ObjectStreams == PdfObjectStreams.AsOpened && Reader.HasObjectStreams));
+            if (options.Linearize && (options.Incremental || encryption is { Encryptor: not null } || (encryption is null && Reader.Decryptor is not null)))
+            {
+                throw new ArgumentException("A linearized file is written whole and in clear: Linearize cannot be combined with Incremental or with encryption.", nameof(options));
+            }
+
+            var objectStreams = !options.Linearize && !options.Incremental && (options.ObjectStreams == PdfObjectStreams.Always || (options.ObjectStreams == PdfObjectStreams.AsOpened && Reader.HasObjectStreams));
             FlushEmbeddedFonts(number: null);
             if (options.Incremental)
             {
@@ -860,11 +865,11 @@ public sealed partial class PdfDocument : IDisposable
             else if (Volatile.Read(ref _edits) is { } edits)
             {
                 var dropped = _pageEdits?.Apply() ?? [];
-                edits.Write(dropped, edited => Writing.DocumentWriter.Write(Reader, edited, edits.RootNumber, edits.InfoNumber, stream, objectStreams, CompressionLevel, encryption, options.CompressStreams));
+                edits.Write(dropped, edited => Writing.DocumentWriter.Write(Reader, edited, edits.RootNumber, edits.InfoNumber, stream, objectStreams, CompressionLevel, encryption, options.CompressStreams, options.Linearize));
             }
             else
             {
-                Writing.DocumentWriter.Write(Reader, edited: null, rootNumber: null, infoNumber: null, stream, objectStreams, CompressionLevel, encryption, options.CompressStreams);
+                Writing.DocumentWriter.Write(Reader, edited: null, rootNumber: null, infoNumber: null, stream, objectStreams, CompressionLevel, encryption, options.CompressStreams, options.Linearize);
             }
         }
     }

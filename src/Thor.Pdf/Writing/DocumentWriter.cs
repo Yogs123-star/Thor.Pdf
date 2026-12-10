@@ -29,7 +29,7 @@ internal static class DocumentWriter
     /// encryption read: a new one, written as a direct dictionary in the trailer, or none. <paramref name="compressStreams"/>
     /// Flate-compresses the streams stored without a filter, XMP metadata aside.
     /// </summary>
-    public static void Write(PdfFileReader reader, Func<int, PdfObject?>? edited, int? rootNumber, int? infoNumber, Stream stream, bool objectStreams, CompressionLevel level = CompressionLevel.Optimal, Security.NewEncryption? encryption = null, bool compressStreams = false)
+    public static void Write(PdfFileReader reader, Func<int, PdfObject?>? edited, int? rootNumber, int? infoNumber, Stream stream, bool objectStreams, CompressionLevel level = CompressionLevel.Optimal, Security.NewEncryption? encryption = null, bool compressStreams = false, bool linearize = false)
     {
         var trailer = reader.Trailer;
         var numbering = new Numbering(reader, edited);
@@ -64,7 +64,11 @@ internal static class DocumentWriter
         }
 
         output.Write("%PDF-" + version + "\n%âãÏÓ\n");
-        if (objectStreams)
+        if (linearize)
+        {
+            LinearizedWriter.Write(output, numbering.Objects, numbering.Map, root, info, firstId);
+        }
+        else if (objectStreams)
         {
             WriteCompact(output, numbering, encryptor, clearCount, trailerEntries, level);
         }

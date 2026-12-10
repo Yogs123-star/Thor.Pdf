@@ -224,7 +224,7 @@ canvas.SaveState()
 | --- | --- |
 | Edit pages of an existing file | `AddPage`, `InsertPage`, `RemovePage`, `MovePage`, `SetPageRotation`, `DrawOnPage` |
 | Merge files | `AddPage(other.Pages[i])`: the page comes with its form fields, joined to this document's form (a name already taken gets `_2`, `_3`…), and the bookmarks of its file that point to the pages added follow it |
-| Save | `Save(path or stream, PdfSaveOptions)`: whole file, or an incremental update (`Incremental = true`); object streams (`ObjectStreams = PdfObjectStreams.Always`, and by default when the opened file had some) |
+| Save | `Save(path or stream, PdfSaveOptions)`: whole file, linearized for fast web view (`Linearize = true`), or an incremental update (`Incremental = true`); object streams (`ObjectStreams = PdfObjectStreams.Always`, and by default when the opened file had some) |
 | Encryption | `PdfSaveOptions.Encryption = new PdfEncryption(userPassword, ownerPassword, permissions)`: AES-256, revision 6. `RemoveEncryption = true` writes an encrypted document in clear. Both need the owner password of a document opened encrypted; a document saved without them keeps its own encryption |
 | Metadata | `document.Info`, `GetXmpMetadata`, `SetXmpMetadata` |
 | Fill forms | `document.Form.Find("name")?.SetValue("...")`, `SetChecked`, `Form.Flatten()` |
@@ -345,7 +345,7 @@ and Chromium do.
 - Redaction: the structure tree, bookmarks, metadata and embedded font programs are left untouched, so a font subset
   can still hold the glyphs of removed text; progressive JPEG, JPEG 2000, JBIG2, CCITT and inline images under an area
   are removed whole (baseline JPEG is cut and stored again with Flate).
-- Editing: no linearization; markup annotations other than highlights (notes, underlines, ink) are added through
+- Editing: markup annotations other than highlights (notes, underlines, ink) are added through
   `GetObject` and `AddObject` only.
 - PDF/A: PDF/A-2b and 3b only (not 2u, 2a, 3u, 3a or 1); an existing PDF is not converted, and the conformance of an
   opened file is not read; device colours must match the output intent (sRGB by default, or the ICC profile given to

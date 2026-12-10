@@ -641,3 +641,5 @@ static Thor.Pdf.Document.PdfTableEnd.operator ==(Thor.Pdf.Document.PdfTableEnd l
 ~override Thor.Pdf.Document.PdfTableEnd.ToString() -> string
 Thor.Pdf.Html.HtmlConversionOptions.Tagged.get -> bool
 Thor.Pdf.Html.HtmlConversionOptions.Tagged.init -> void
+Thor.Pdf.PdfSaveOptions.Linearize.get -> bool
+Thor.Pdf.PdfSaveOptions.Linearize.init -> void

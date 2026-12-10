@@ -6,6 +6,9 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
 
 ### Added
 
+- `PdfSaveOptions.Linearize` writes a linearized file (ISO 32000-1, Annex F): first page first, page offset, shared
+  object and outline hint tables; `qpdf --check-linearization` finds no error.
+
 - WebP images (`PdfImage.FromFile`, `FromBytes`, and HTML `<img>`): lossy (VP8, RFC 6386) and lossless (VP8L, RFC 9649)
   decoders written for the library, alpha drawn as a soft mask.
 
