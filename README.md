@@ -63,11 +63,11 @@ started once, outside the measure; all three give the same page count)
 
 | Page | Pages | Thor.Pdf | iText pdfHTML | Chromium |
 |---|---|---|---|---|
-| Invoice | 1 | 1.2 ms | 41.6 ms | 160.7 ms |
-| Report, 40 sections with lists and tables | 11 | 16.3 ms | 249.8 ms | 250.5 ms |
-| Table of 2,000 rows, header repeated | 45 | 159 ms | 1,885 ms | 830 ms |
-| 200 SVG charts | 25 | 42.5 ms | 267.6 ms | 227.0 ms |
-| 100 PNG images | 8 | 1.8 ms | 51.9 ms | 90.6 ms |
+| Invoice | 1 | 1.1 ms | 41.6 ms | 160.7 ms |
+| Report, 40 sections with lists and tables | 11 | 15.8 ms | 249.8 ms | 250.5 ms |
+| Table of 2,000 rows, header repeated | 45 | 149 ms | 1,885 ms | 830 ms |
+| 200 SVG charts | 25 | 38.8 ms | 267.6 ms | 227.0 ms |
+| 100 PNG images | 8 | 1.7 ms | 51.9 ms | 90.6 ms |
 
 Encrypting costs Thor.Pdf about 0.8 ms more than iText because it writes revision 6, whose password hashing (ISO 32000-2,
 algorithm 2.B) is slow on purpose; iText 9 writes revision 5, deprecated by PDF 2.0 for its single SHA-256. These

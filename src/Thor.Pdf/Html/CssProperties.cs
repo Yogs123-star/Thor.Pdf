@@ -89,6 +89,12 @@ internal static class CssProperties
 {
     public const int Count = (int)CssProperty.GridColumn + 1;
 
+    /// <summary>
+    /// The first of the float, position, flex and grid properties, which come last: none is inherited and few
+    /// elements set any, so the computed styles that leave them all initial share one array of their values.
+    /// </summary>
+    public const CssProperty FirstRare = CssProperty.Float;
+
     private static readonly string[] BorderStyles =
         ["none", "hidden", "dotted", "dashed", "solid", "double", "groove", "ridge", "inset", "outset"];
 

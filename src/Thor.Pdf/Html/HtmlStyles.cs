@@ -84,6 +84,11 @@ internal sealed class HtmlStyles
 
     private static readonly CssProperty[] ComputeOrder = ReadComputeOrder();
 
+    // The rare properties at their initial values, which no computation changes: no em, no currentcolor.
+    private static readonly object?[] InitialRare =
+        [.. Enumerable.Range((int)CssProperties.FirstRare, CssProperties.Count - (int)CssProperties.FirstRare)
+            .Select(p => CssProperties.InitialValue((CssProperty)p))];
+
     private readonly Dictionary<HtmlElement, CssComputedStyle> _styles;
 
     private HtmlStyles(Dictionary<HtmlElement, CssComputedStyle> styles, CssAtRules atRules)
@@ -139,6 +144,7 @@ internal sealed class HtmlStyles
         var rootFontSize = MediumFontSize;
         var cascade = new Cascade();
         var hints = new List<CssDeclaration>(); // filled again for each element: Apply reads it and keeps nothing
+        var computed = new object?[CssProperties.Count]; // likewise: ComputeStyle copies it out
         var customs = new Dictionary<HtmlElement, IReadOnlyDictionary<string, string>>();
         IReadOnlyDictionary<string, string> none = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var element in document.Root.Descendants().Prepend(document.Root))
@@ -190,7 +196,7 @@ internal sealed class HtmlStyles
             }
 
             var parent = element.Parent is { } p ? styles[p] : null;
-            var style = ComputeStyle(cascade.Values, parent, rootFontSize);
+            var style = ComputeStyle(cascade.Values, computed, parent, rootFontSize);
             if (parent is null)
             {
                 rootFontSize = style.FontSize;
@@ -214,11 +220,24 @@ internal sealed class HtmlStyles
     private static bool IsCss(string? type) =>
         string.IsNullOrEmpty(type) || string.Equals(type.Trim(), "text/css", StringComparison.OrdinalIgnoreCase);
 
-    private static CssComputedStyle ComputeStyle(object?[] declared, CssComputedStyle? parent, double rootFontSize)
+    private static CssComputedStyle ComputeStyle(object?[] declared, object?[] values, CssComputedStyle? parent, double rootFontSize)
     {
-        var values = new object?[CssProperties.Count];
+        // Every element's style lives until the layout ends: the rare properties left initial share one array, which
+        // spares the collector, and are not computed.
+        const int first = (int)CssProperties.FirstRare;
+        var initialRare = true;
+        for (var i = first; i < declared.Length && initialRare; i++)
+        {
+            initialRare = declared[i] is null or CssWideKeyword.Initial or CssWideKeyword.Unset;
+        }
+
         foreach (var property in ComputeOrder)
         {
+            if (initialRare && property >= CssProperties.FirstRare)
+            {
+                continue;
+            }
+
             var specified = declared[(int)property];
             var inherits = specified is CssWideKeyword.Inherit ||
                 (specified is null or CssWideKeyword.Unset && CssProperties.IsInherited(property));
@@ -236,7 +255,7 @@ internal sealed class HtmlStyles
             values[(int)property] = ComputeValue(property, specified, values, parent, rootFontSize);
         }
 
-        return new CssComputedStyle(values);
+        return new CssComputedStyle(values[..first], initialRare ? InitialRare : values[first..]);
     }
 
     private static object? ComputeValue(CssProperty property, object specified, object?[] values, CssComputedStyle? parent, double rootFontSize)
