@@ -11,8 +11,8 @@
 Thor.Pdf is an MIT-licensed PDF library for .NET 10. It turns HTML and CSS into PDF with its own layout engine: no
 browser, no Chromium, no external process, and it runs under Native AOT. It also reads PDF files, extracts text in
 reading order with the position of every character and searches it, and creates and edits documents: pages,
-drawing, text, images and tables, form filling and creation, digital signatures, true redaction, PDF/A-2b, and
-PDF/A-3b with embedded files (Factur-X invoices). It has no dependency beyond .NET.
+drawing, text, images and tables, form filling and creation, digital signatures, true redaction, PDF/A-2b and 2u, and
+PDF/A-3b and 3u with embedded files (Factur-X invoices). It has no dependency beyond .NET.
 
 It is written from the PDF specification (ISO 32000-1). It contains no code from iText or PDFsharp. See
 [docs/PROVENANCE.md](docs/PROVENANCE.md).
@@ -147,7 +147,7 @@ handles:
 - **Fonts**: `@font-face` with TrueType, OpenType, WOFF and WOFF2 fonts, embedded as subsets; `FontDirectories` (for
   example `HtmlConversionOptions.SystemFontDirectories`) to draw with the fonts installed on the machine, collections
   (`.ttc`) included, instead of the 14 standard PDF fonts; bold and italic imitated when a family lacks them.
-- **PDF/A-2b and PDF/A-3b**: `Conformance = PdfConformance.PdfA2b` (or `PdfA3b`) writes an archival file, with every
+- **PDF/A-2 and PDF/A-3, levels B and U**: `Conformance = PdfConformance.PdfA2b` (or `PdfA2u`, `PdfA3b`, `PdfA3u`) writes an archival file, with every
   font embedded.
 - **Safe by default**: only files under `BaseDirectory` are read, never the network.
 
@@ -228,14 +228,14 @@ canvas.SaveState()
 | Encryption | `PdfSaveOptions.Encryption = new PdfEncryption(userPassword, ownerPassword, permissions)`: AES-256, revision 6. `RemoveEncryption = true` writes an encrypted document in clear. Both need the owner password of a document opened encrypted; a document saved without them keeps its own encryption |
 | Metadata | `document.Info`, `GetXmpMetadata`, `SetXmpMetadata` |
 | Fill forms | `document.Form.Find("name")?.SetValue("...")`, `SetChecked`, `Form.Flatten()` |
-| Create form fields | `Form.AddTextField`, `AddCheckBox`, `AddRadioGroup`, `AddComboBox`, `AddListBox`, `AddSignatureField` |
+| Create form fields | `Form.AddTextField`, `AddCheckBox`, `AddRadioGroup`, `AddComboBox`, `AddListBox`, `AddSignatureField`; `AddPushButton(pageIndex, name, rectangle, caption, uri)` and `AddResetButton` |
 | Sign | `document.Sign(stream, certificate, PdfSignatureOptions)`: detached CMS, SHA-256, RSA or ECDSA; visible with `Rectangle` (and `Text`, `Font`); encrypted documents too |
 | Check signatures | `document.Signatures`: status, certificate, whether each covers the whole file |
 | Redact | `document.Redact(pageIndex, areas)`: the content under the areas is removed from the file, not just covered |
-| PDF/A-2b and 3b | `PdfDocument.Create(PdfConformance.PdfA2b)` or `PdfA3b`: XMP identification, sRGB output intent, embedded fonts enforced; `Create(conformance, iccProfile, condition)` for a CMYK (print) or gray intent |
+| PDF/A-2b, 2u, 3b and 3u | `PdfDocument.Create(PdfConformance.PdfA2b)`, `PdfA2u`, `PdfA3b` or `PdfA3u`: XMP identification, sRGB output intent, embedded fonts enforced; `Create(conformance, iccProfile, condition)` for a CMYK (print) or gray intent. An opened file reports the level it declares in `Conformance`, and what is drawn into it is checked |
 | Tables over pages | `document.DrawTable(pageIndex, rows, columnWidths, font, size, x, top, bottom, headerRows)`: new pages as needed, header repeated |
 | Bookmarks | `document.Outline` reads them (named destinations followed); `AddOutlineItem(title, pageIndex, parent)` adds one |
-| Links and highlights | `page.Links` reads the links; `AddLink(pageIndex, area, uri)` or `AddLink(pageIndex, area, targetPageIndex)` adds one; `AddHighlight(pageIndex, hit.Quads, color, note)` highlights what a search found |
+| Links and annotations | `page.Links` reads the links; `AddLink(pageIndex, area, uri)` or `AddLink(pageIndex, area, targetPageIndex)` adds one; `AddHighlight(pageIndex, hit.Quads, color, note)` highlights what a search found, and `AddUnderline`, `AddStrikeOut`, `AddSquiggly` mark it the same way; `AddNote(pageIndex, position, text)` adds a sticky note, `AddInk(pageIndex, strokes, color, width)` a freehand drawing |
 | Images | `page.GetImages()`: size, colour space, filter and placement of each image drawn; `ToFile()` gives JPEG as stored, or a PNG |
 | Attachments | `document.AddAttachment(name, data, mimeType, description, relationship)` embeds a file and associates it with the document; `document.Attachments` lists them. With `PdfA3b`, this is a Factur-X or ZUGFeRD invoice |
 | Output size | `DrawingDecimals` (decimals kept in drawn numbers), `CompressionLevel` (Flate level, `Optimal` by default), and `PdfSaveOptions.CompressStreams` to compress the streams an opened file stores uncompressed |
@@ -340,19 +340,17 @@ and Chromium do.
   refused; no automatic pagination in `DrawParagraph` (`PdfDocument.DrawTable` paginates tables).
 - Images: JPEG, PNG and WebP (lossy, lossless, with alpha; an animation gives its first frame); PNG gamma, ICC
   profiles and EXIF orientation are ignored.
-- Forms: no JavaScript actions (formatting, calculation, validation); XFA is ignored and removed when flattening; no
-  push buttons.
+- Forms: no JavaScript actions (formatting, calculation, validation); XFA is ignored and removed when flattening; a
+  push button opens a web address or resets the form, and its caption is drawn in Helvetica (so not in PDF/A).
 - Signatures: no RFC 3161 time stamp, certificate chain, revocation data (LTV) or certification signature. RSA-PSS and
   DSA signatures are reported as unsupported.
 - Redaction: the structure tree, bookmarks, metadata and embedded font programs are left untouched, so a font subset
   can still hold the glyphs of removed text; progressive JPEG, JPEG 2000, JBIG2, CCITT and inline images under an area
   are removed whole (baseline JPEG is cut and stored again with Flate).
-- Editing: markup annotations other than highlights (notes, underlines, ink) are added through
-  `GetObject` and `AddObject` only.
-- PDF/A: PDF/A-2b and 3b only (not 2u, 2a, 3u, 3a or 1); an existing PDF is not converted, and the conformance of an
-  opened file is not read; device colours must match the output intent (sRGB by default, or the ICC profile given to
-  `Create`), and the HTML converter writes under sRGB only. A PDF/A-2b document
-  refuses attachments (its embedded files must be PDF/A themselves): use PDF/A-3b. The Factur-X XMP extension schema
+- PDF/A: PDF/A-2b, 2u, 3b and 3u (not 2a, 3a or 1); an existing PDF is not converted, and an opened PDF/A file is not
+  checked as a whole, only what is drawn, attached or saved from then on; device colours must match the output intent (sRGB by default, or the ICC profile given to
+  `Create`), and the HTML converter writes under sRGB only. A PDF/A-2 document
+  refuses attachments (its embedded files must be PDF/A themselves): use PDF/A-3b or 3u. The Factur-X XMP extension schema
   is not written for you: give it with `SetXmpMetadata`.
 - HTML: no `min-`/`max-` sizes, pseudo-classes other than `:root`, or attribute selectors; a `var()` that
   refers to nothing drops its declaration instead of unsetting the property; colours with alpha are painted opaque;

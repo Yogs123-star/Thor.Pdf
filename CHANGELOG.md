@@ -2,6 +2,15 @@
 
 All notable changes to Thor.Pdf. The API can still change between preview versions; breaking changes are marked.
 
+## Unreleased
+
+- Annotations: `AddUnderline`, `AddStrikeOut` and `AddSquiggly` mark text like `AddHighlight`; `AddNote` adds a sticky
+  note and `AddInk` a freehand drawing, each with its appearance.
+- Forms: `Form.AddPushButton` (opens a web address, or does nothing) and `Form.AddResetButton`.
+- PDF/A: `PdfConformance.PdfA2u` and `PdfA3u`. **Behaviour change:** an opened PDF/A-2 or PDF/A-3 file of level B or U
+  now reports that level in `Conformance` (it was `None`), with its output intent: what is drawn into it is checked,
+  and saving it encrypted is refused, as for a created PDF/A document.
+
 ## 0.1.0-preview.4 (December 2026)
 
 No breaking change: code written for preview.3 builds as is.
