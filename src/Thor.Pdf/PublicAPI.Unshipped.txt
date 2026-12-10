@@ -652,3 +652,22 @@ Thor.Pdf.Forms.PdfForm.AddPushButton(int pageIndex, string! name, Thor.Pdf.Geome
 Thor.Pdf.Forms.PdfForm.AddResetButton(int pageIndex, string! name, Thor.Pdf.Geometry.PdfRectangle rectangle, string! caption) -> Thor.Pdf.Forms.PdfFormField!
 Thor.Pdf.PdfConformance.PdfA2u = 3 -> Thor.Pdf.PdfConformance
 Thor.Pdf.PdfConformance.PdfA3u = 4 -> Thor.Pdf.PdfConformance
+Thor.Pdf.Document.PdfDocument.AddValidationData(System.Collections.Generic.IEnumerable<System.Security.Cryptography.X509Certificates.X509Certificate2!>? certificates = null, System.Collections.Generic.IEnumerable<byte[]!>? crls = null, System.Collections.Generic.IEnumerable<byte[]!>? ocspResponses = null) -> void
+Thor.Pdf.Signatures.PdfCertification
+Thor.Pdf.Signatures.PdfCertification.FormFilling = 2 -> Thor.Pdf.Signatures.PdfCertification
+Thor.Pdf.Signatures.PdfCertification.FormFillingAndAnnotations = 3 -> Thor.Pdf.Signatures.PdfCertification
+Thor.Pdf.Signatures.PdfCertification.NoChanges = 1 -> Thor.Pdf.Signatures.PdfCertification
+Thor.Pdf.Signatures.PdfSignature.Certification.get -> Thor.Pdf.Signatures.PdfCertification?
+Thor.Pdf.Signatures.PdfSignature.Certification.init -> void
+Thor.Pdf.Signatures.PdfSignature.Timestamp.get -> System.DateTimeOffset?
+Thor.Pdf.Signatures.PdfSignature.Timestamp.init -> void
+Thor.Pdf.Signatures.PdfSignatureOptions.Certification.get -> Thor.Pdf.Signatures.PdfCertification?
+Thor.Pdf.Signatures.PdfSignatureOptions.Certification.init -> void
+Thor.Pdf.Signatures.PdfSignatureOptions.Chain.get -> System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>?
+Thor.Pdf.Signatures.PdfSignatureOptions.Chain.init -> void
+Thor.Pdf.Signatures.PdfSignatureOptions.RsaPss.get -> bool
+Thor.Pdf.Signatures.PdfSignatureOptions.RsaPss.init -> void
+Thor.Pdf.Signatures.PdfSignatureOptions.TimestampServer.get -> System.Uri?
+Thor.Pdf.Signatures.PdfSignatureOptions.TimestampServer.init -> void
+Thor.Pdf.Signatures.PdfSignatureOptions.TimestampTimeout.get -> System.TimeSpan
+Thor.Pdf.Signatures.PdfSignatureOptions.TimestampTimeout.init -> void

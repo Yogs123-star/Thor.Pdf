@@ -229,8 +229,8 @@ canvas.SaveState()
 | Metadata | `document.Info`, `GetXmpMetadata`, `SetXmpMetadata` |
 | Fill forms | `document.Form.Find("name")?.SetValue("...")`, `SetChecked`, `Form.Flatten()` |
 | Create form fields | `Form.AddTextField`, `AddCheckBox`, `AddRadioGroup`, `AddComboBox`, `AddListBox`, `AddSignatureField`; `AddPushButton(pageIndex, name, rectangle, caption, uri)` and `AddResetButton` |
-| Sign | `document.Sign(stream, certificate, PdfSignatureOptions)`: detached CMS, SHA-256, RSA or ECDSA; visible with `Rectangle` (and `Text`, `Font`); encrypted documents too |
-| Check signatures | `document.Signatures`: status, certificate, whether each covers the whole file |
+| Sign | `document.Sign(stream, certificate, PdfSignatureOptions)`: detached CMS, SHA-256, RSA (PKCS #1 v1.5 or `RsaPss`) or ECDSA; visible with `Rectangle` (and `Text`, `Font`); encrypted documents too. `Chain` adds the intermediate certificates, `TimestampServer` an RFC 3161 time stamp, `Certification` makes it a certification (DocMDP) signature; `AddValidationData(certificates, crls, ocspResponses)` fills the security store (LTV) |
+| Check signatures | `document.Signatures`: status (RSA, RSA-PSS, ECDSA, DSA), certificate, whether each covers the whole file, time stamp, certification level |
 | Redact | `document.Redact(pageIndex, areas)`: the content under the areas is removed from the file, not just covered |
 | PDF/A-2b, 2u, 3b and 3u | `PdfDocument.Create(PdfConformance.PdfA2b)`, `PdfA2u`, `PdfA3b` or `PdfA3u`: XMP identification, sRGB output intent, embedded fonts enforced; `Create(conformance, iccProfile, condition)` for a CMYK (print) or gray intent. An opened file reports the level it declares in `Conformance`, and what is drawn into it is checked |
 | Tables over pages | `document.DrawTable(pageIndex, rows, columnWidths, font, size, x, top, bottom, headerRows)`: new pages as needed, header repeated |
@@ -342,8 +342,9 @@ and Chromium do.
   profiles and EXIF orientation are ignored.
 - Forms: no JavaScript actions (formatting, calculation, validation); XFA is ignored and removed when flattening; a
   push button opens a web address or resets the form, and its caption is drawn in Helvetica (so not in PDF/A).
-- Signatures: no RFC 3161 time stamp, certificate chain, revocation data (LTV) or certification signature. RSA-PSS and
-  DSA signatures are reported as unsupported.
+- Signatures: revocation data is not fetched (give the CRLs or OCSP responses to `AddValidationData`), and whether a
+  certificate or time stamp authority is trusted is left to the caller; signing with DSA is not offered (DSA signatures
+  are checked).
 - Redaction: the structure tree, bookmarks, metadata and embedded font programs are left untouched, so a font subset
   can still hold the glyphs of removed text; progressive JPEG, JPEG 2000, JBIG2, CCITT and inline images under an area
   are removed whole (baseline JPEG is cut and stored again with Flate).

@@ -17,7 +17,8 @@ public enum PdfSignatureStatus
 
     /// <summary>
     /// The signature is of a kind not checked here: another <c>/SubFilter</c> (<c>adbe.x509.rsa_sha1</c>,
-    /// <c>adbe.pkcs7.sha1</c>, <c>ETSI.RFC3161</c>), RSA-PSS or DSA, a SHA-1 or unknown digest, or no signer certificate.
+    /// <c>adbe.pkcs7.sha1</c>, <c>ETSI.RFC3161</c>), RSA-PSS with other parameters than a salt as long as the digest, an
+    /// unknown algorithm, a SHA-1 or unknown digest, or no signer certificate.
     /// </summary>
     Unsupported,
 

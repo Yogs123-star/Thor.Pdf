@@ -48,4 +48,36 @@ public sealed class PdfSignatureOptions
 
     /// <summary>The font of <see cref="Text"/>; null for Helvetica, which a PDF/A document refuses: give an embedded font there.</summary>
     public Drawing.PdfDrawingFont? Font { get; init; }
+
+    /// <summary>
+    /// The certificates between the signer's and a trusted root (intermediate authorities, the root too if wished),
+    /// written in the CMS beside the signer's, so that a reader can build the chain without fetching them. Null for the
+    /// signer's certificate alone.
+    /// </summary>
+    public IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2>? Chain { get; init; }
+
+    /// <summary>
+    /// The address of an RFC 3161 time stamp authority: the signature is sent to it over HTTP (a SHA-256 digest only)
+    /// and the time stamp token it returns, a trusted time, is added to the CMS (<c>signatureTimeStampToken</c>). Null,
+    /// the default, for no time stamp and no network access.
+    /// </summary>
+    public Uri? TimestampServer { get; init; }
+
+    /// <summary>How long to wait for <see cref="TimestampServer"/>; 30 seconds by default.</summary>
+    public TimeSpan TimestampTimeout { get; init; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// Makes this a certification signature (DocMDP), which says what later updates may change: the first signature of
+    /// the document only. Null, the default, for an ordinary (approval) signature.
+    /// </summary>
+    public PdfCertification? Certification { get; init; }
+
+    /// <summary>
+    /// Signs an RSA key with RSA-PSS (SHA-256, MGF1 with SHA-256, a 32-byte salt) instead of PKCS #1 v1.5. Ignored for
+    /// other keys.
+    /// </summary>
+    public bool RsaPss { get; init; }
+
+    /// <summary>For tests: sends a DER time stamp request and gives back the DER response, in place of HTTP.</summary>
+    internal Func<byte[], byte[]>? TimestampTransport { get; init; }
 }
