@@ -2,7 +2,11 @@
 
 All notable changes to Thor.Pdf. The API can still change between preview versions; breaking changes are marked.
 
-## Unreleased
+## 0.1.0-preview.5 (December 2026)
+
+No breaking change in the API: code written for preview.4 builds as is. Some behaviour changes, marked below.
+
+### Added
 
 - Annotations: `AddUnderline`, `AddStrikeOut` and `AddSquiggly` mark text like `AddHighlight`; `AddNote` adds a sticky
   note and `AddInk` a freehand drawing, each with its appearance.
