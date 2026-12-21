@@ -2,6 +2,17 @@
 
 All notable changes to Thor.Pdf. The API can still change between preview versions; breaking changes are marked.
 
+## Unreleased
+
+### Added
+
+- Images: `PdfImage.FromBytes` and `FromFile` read TIFF, BMP and GIF, with no dependency and AOT-safe (#32). TIFF:
+  the first image, in strips or tiles, bilevel, grey (1 to 16 bits), palette, RGB or CMYK, uncompressed or compressed
+  with PackBits, LZW, Deflate or CCITT (modified Huffman, Group 3 1D and 2D, Group 4), with the horizontal predictor,
+  an alpha extra sample, the ICC profile and the orientation; a bilevel scan stays one bit a pixel. BMP: 1 to 32 bits,
+  RLE8 and RLE4, bit field masks with alpha, bottom-up or top-down. GIF: the first frame, interlaced or not, its
+  transparent colour as a soft mask. The HTML converter takes them too, under the same pixel budget as PNG and WebP.
+
 ## 0.1.0-preview.5 (December 2026)
 
 No breaking change in the API: code written for preview.4 builds as is. Some behaviour changes, marked below.

@@ -382,7 +382,7 @@ internal sealed partial class HtmlLayout
             pixels = (long)System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(16)) *
                 System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(20));
         }
-        else if (WebpDecoder.Size(data) is { } size)
+        else if ((WebpDecoder.Size(data) ?? TiffDecoder.Size(data) ?? BmpDecoder.Size(data) ?? GifDecoder.Size(data)) is { } size)
         {
             pixels = size.Width * size.Height;
         }
