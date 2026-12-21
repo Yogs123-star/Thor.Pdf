@@ -241,11 +241,11 @@ public sealed class FormTests
     [Fact]
     public void Flattening_AnAppearanceWithoutTypeOrSubtype_KeepsTheValueOnThePage()
     {
-        using var document = OpenForm();
-        Field(document, "ville").SetValue("Hello");
-        var appearance = (PdfStream)document.Resolve(((PdfDictionary)Widget(document, "ville")["AP"]!)["N"]);
-        appearance.Dictionary.Remove("Type");
-        appearance.Dictionary.Remove("Subtype");
+        // Made by Fixtures/src/untyped-appearance.cs: the field "name" holds "Hello", its appearance untyped.
+        using var document = PdfDocument.Open(Path.Combine(AppContext.BaseDirectory, "Fixtures", "untyped-appearance.pdf"));
+        var appearance = (PdfStream)document.Resolve(((PdfDictionary)Widget(document, "name")["AP"]!)["N"]);
+        Assert.False(appearance.Dictionary.ContainsKey("Subtype"));
+        Assert.Contains("Hello", document.Pages[0].ExtractText(), StringComparison.Ordinal);
 
         document.Form.Flatten();
 
