@@ -2,6 +2,15 @@
 
 All notable changes to Thor.Pdf. The API can still change between preview versions; breaking changes are marked.
 
+## Unreleased
+
+### Added
+
+- HTML: a character no font of the `font-family` list shows (an emoji, another script) is taken from another font of
+  `FontDirectories` that shows it, as browsers do, before it is drawn as a question mark: `<p>Merci 😊</p>` with
+  `SystemFontDirectories` embeds Segoe UI Emoji on Windows. The fonts' `cmap` tables are read once, the first time a
+  character is missing, and kept with the font index. (#31)
+
 ## 0.1.0-preview.5 (December 2026)
 
 No breaking change in the API: code written for preview.4 builds as is. Some behaviour changes, marked below.
