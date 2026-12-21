@@ -238,6 +238,32 @@ public sealed class FormTests
         Assert.Contains(expected, content, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Flattening_AnAppearanceWithoutTypeOrSubtype_KeepsTheValueOnThePage()
+    {
+        // Made by Fixtures/src/untyped-appearance.cs: the field "name" holds "Hello", its appearance untyped.
+        using var document = PdfDocument.Open(Path.Combine(AppContext.BaseDirectory, "Fixtures", "untyped-appearance.pdf"));
+        var appearance = (PdfStream)document.Resolve(((PdfDictionary)Widget(document, "name")["AP"]!)["N"]);
+        Assert.False(appearance.Dictionary.ContainsKey("Subtype"));
+        Assert.Contains("Hello", document.Pages[0].ExtractText(), StringComparison.Ordinal);
+
+        document.Form.Flatten();
+
+        // Drawn with Do, the appearance becomes a form XObject of the page.
+        Assert.Equal(new PdfName("XObject"), appearance.Dictionary["Type"]);
+        Assert.Equal(new PdfName("Form"), appearance.Dictionary["Subtype"]);
+        using (var reread = SavedAndOpened(document))
+        {
+            Assert.Contains("Hello", reread.Pages[0].ExtractText(), StringComparison.Ordinal);
+        }
+
+        // A page form whose /Subtype was left out is still read.
+        appearance.Dictionary.Remove("Type");
+        appearance.Dictionary.Remove("Subtype");
+        using var untyped = SavedAndOpened(document);
+        Assert.Contains("Hello", untyped.Pages[0].ExtractText(), StringComparison.Ordinal);
+    }
+
     private static string Format(double value) =>
         Thor.Pdf.Writing.PdfObjectWriter.FormatNumber(new Thor.Pdf.Objects.PdfNumber(value == 0 ? 0 : value, isInteger: true));
 
