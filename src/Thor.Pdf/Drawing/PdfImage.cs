@@ -8,7 +8,7 @@ using Thor.Pdf.Model;
 namespace Thor.Pdf.Drawing;
 
 /// <summary>
-/// A JPEG or PNG image to draw with <see cref="PdfCanvas.DrawImage"/>, read once and added to each document that draws it
+/// A JPEG, PNG, WebP, TIFF, BMP or GIF image to draw with <see cref="PdfCanvas.DrawImage"/>, read once and added to each document that draws it
 /// as one image XObject (ISO 32000-1, 8.9), however many times and pages it is drawn on.
 /// <para>
 /// A JPEG is copied as it is, under /DCTDecode: baseline or progressive Huffman coding, 8 bits per sample, in grey, RGB or
@@ -20,6 +20,10 @@ namespace Thor.Pdf.Drawing;
 /// (/ICCBased); the gamma of a PNG without profile nor sRGB chunk (gAMA) is applied to its samples, for a display
 /// gamma of 2.2. An EXIF orientation (JPEG APP1, PNG eXIf, WebP EXIF) is applied when the image is drawn:
 /// <see cref="Width"/> and <see cref="Height"/> are those of the image shown upright.
+/// A TIFF (its first image), a BMP or a GIF (its first frame) is decoded and written again with Flate, as a PNG is: a
+/// TIFF in strips or tiles, bilevel, grey, palette, RGB or CMYK, uncompressed or compressed with PackBits, LZW, Deflate or
+/// CCITT Group 3 or 4 (a bilevel scan stays one bit a pixel); a BMP of 1 to 32 bits, RLE included; a GIF interlaced or
+/// not. Their alpha, or the transparent colour of a GIF, becomes a soft mask; a TIFF keeps its ICC profile and orientation.
 /// The version in the file header is not raised: a soft mask needs PDF 1.4 and 16-bit samples PDF 1.5. A PNG is held
 /// compressed once read; decoding it takes about twice and a half its decoded size in memory at most, and an image whose
 /// decoded samples, filter bytes or one-byte-a-pixel mask exceed the largest .NET array is refused.
@@ -71,21 +75,21 @@ public sealed class PdfImage
         _ => null,
     };
 
-    /// <summary>Reads a JPEG or PNG image from a file; the format is told by its first bytes.</summary>
+    /// <summary>Reads a JPEG, PNG, WebP, TIFF, BMP or GIF image from a file; the format is told by its first bytes.</summary>
     /// <param name="path">The file.</param>
     /// <returns>The image.</returns>
-    /// <exception cref="InvalidDataException">The file is a damaged JPEG or PNG.</exception>
-    /// <exception cref="PdfUnsupportedFeatureException">The file is neither JPEG nor PNG, or a kind of JPEG that PDF does not take.</exception>
-    /// <exception cref="PdfLimitExceededException">The decoded PNG would not fit in memory as one array.</exception>
+    /// <exception cref="InvalidDataException">The file is a damaged image.</exception>
+    /// <exception cref="PdfUnsupportedFeatureException">The file is of none of these formats, or of a kind of one not read here.</exception>
+    /// <exception cref="PdfLimitExceededException">The decoded image would not fit in memory as one array.</exception>
     /// <exception cref="IOException">The file cannot be read.</exception>
     public static PdfImage FromFile(string path) => FromBytes(File.ReadAllBytes(path));
 
-    /// <summary>Reads a JPEG or PNG image from its bytes, which are copied; the format is told by its first bytes.</summary>
+    /// <summary>Reads a JPEG, PNG, WebP, TIFF, BMP or GIF image from its bytes, which are copied; the format is told by its first bytes.</summary>
     /// <param name="data">The bytes of the image file.</param>
     /// <returns>The image.</returns>
-    /// <exception cref="InvalidDataException">The bytes are a damaged JPEG or PNG.</exception>
-    /// <exception cref="PdfUnsupportedFeatureException">The bytes are neither JPEG nor PNG, or a kind of JPEG that PDF does not take.</exception>
-    /// <exception cref="PdfLimitExceededException">The decoded PNG would not fit in memory as one array.</exception>
+    /// <exception cref="InvalidDataException">The bytes are a damaged image.</exception>
+    /// <exception cref="PdfUnsupportedFeatureException">The bytes are of none of these formats, or of a kind of one not read here.</exception>
+    /// <exception cref="PdfLimitExceededException">The decoded image would not fit in memory as one array.</exception>
     public static PdfImage FromBytes(ReadOnlySpan<byte> data)
     {
         if (data.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xD8]))
@@ -110,7 +114,13 @@ public sealed class PdfImage
                 profile is not null && ImageMetadata.IsProfileFor(profile, 3) ? profile : null, orientation);
         }
 
-        throw new PdfUnsupportedFeatureException("The image is neither a JPEG, a PNG nor a WebP file.");
+        var decoded = TiffDecoder.IsTiff(data) ? TiffDecoder.Decode(data)
+            : BmpDecoder.IsBmp(data) ? BmpDecoder.Decode(data)
+            : GifDecoder.IsGif(data) ? GifDecoder.Decode(data)
+            : throw new PdfUnsupportedFeatureException("The image is neither a JPEG, a PNG, a WebP, a TIFF, a BMP nor a GIF file.");
+        var space = decoded.ColorSpace;
+        return new PdfImage(decoded.Width, decoded.Height, () => PngDecoder.Entries(new PdfName(space), decoded.BitsPerComponent), Deflate(decoded.Samples), isJpeg: false,
+            decoded.Alpha is { } opacity && !PngDecoder.Opaque(opacity) ? Deflate(opacity) : null, 8, decoded.Profile, decoded.Orientation);
     }
 
     /// <summary>Adds the image, and its soft mask if it has one, to <paramref name="document"/>; returns the image's reference.</summary>

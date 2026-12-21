@@ -131,7 +131,7 @@ handles:
   `align-items`, `gap`), CSS grid columns (`grid-template-columns` with lengths, percentages, `fr`, `auto`, `repeat()`
   and `minmax()`, `grid-column: span n`, gaps), `float` and `clear`, and `position: absolute` in the nearest positioned
   ancestor or on the page; flex lines and grid rows are kept whole across pages, as table rows are.
-- **Lists, images, links, bookmarks**: numbered and bulleted lists; JPEG, PNG and WebP images, from files or base64
+- **Lists, images, links, bookmarks**: numbered and bulleted lists; JPEG, PNG, WebP, TIFF, BMP and GIF images, from files or base64
   `data:` URLs; internal and external links; a bookmark outline built from the headings.
 - **SVG**: drawings written in the page or read as images (`.svg` files, `data:` URLs), drawn as vector paths: shapes
   and paths, groups, `use` and `symbol`, transforms, `viewBox`, fill and stroke (colour, opacity, width, dashes, caps,
@@ -339,7 +339,10 @@ and Chromium do.
   visual order by a simplified bidi algorithm); `PdfDocument.DrawParagraph` and `DrawTable` go on to new pages,
   `PdfCanvas.DrawParagraph` draws on one.
 - Images: JPEG, PNG and WebP (lossy, lossless, with alpha; an animation gives its first frame); the PNG `cHRM`
-  chunk is ignored, and a gray PNG of fewer than 8 bits keeps its samples under a `gAMA` chunk.
+  chunk is ignored, and a gray PNG of fewer than 8 bits keeps its samples under a `gAMA` chunk. TIFF, BMP and GIF give
+  their first image or frame; a TIFF compressed with JPEG, JPEG 2000 or another codec than PackBits, LZW, Deflate and
+  CCITT is refused, and so are planar (separate-plane) and YCbCr, Lab or floating-point TIFFs, BigTIFF and CCITT
+  uncompressed mode; a BMP holding a JPEG or PNG is refused.
 - Forms: no JavaScript actions (formatting, calculation, validation); XFA is ignored and removed when flattening; a
   push button opens a web address or resets the form, and its caption is drawn in Helvetica (so not in PDF/A).
 - Signatures: revocation data is not fetched (give the CRLs or OCSP responses to `AddValidationData`), and whether a

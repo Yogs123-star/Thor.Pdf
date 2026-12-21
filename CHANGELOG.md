@@ -12,6 +12,12 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
   `FontDirectories` that shows it, as browsers do, before it is drawn as a question mark: `<p>Merci 😊</p>` with
   `SystemFontDirectories` embeds Segoe UI Emoji on Windows. The fonts' `cmap` tables are read once, the first time a
   character is missing, and kept with the font index. (#31)
+- Images: `PdfImage.FromBytes` and `FromFile` read TIFF, BMP and GIF, with no dependency and AOT-safe (#32). TIFF:
+  the first image, in strips or tiles, bilevel, grey (1 to 16 bits), palette, RGB or CMYK, uncompressed or compressed
+  with PackBits, LZW, Deflate or CCITT (modified Huffman, Group 3 1D and 2D, Group 4), with the horizontal predictor,
+  an alpha extra sample, the ICC profile and the orientation; a bilevel scan stays one bit a pixel. BMP: 1 to 32 bits,
+  RLE8 and RLE4, bit field masks with alpha, bottom-up or top-down. GIF: the first frame, interlaced or not, its
+  transparent colour as a soft mask. The HTML converter takes them too, under the same pixel budget as PNG and WebP.
 
 ### Fixed
 
