@@ -252,6 +252,9 @@ public sealed partial class PdfForm
             stream.Dictionary["Resources"] = resources;
         }
 
+        // Readers lend an appearance its type too; drawn with Do, readers that check /Subtype skip a form without it.
+        stream.Dictionary["Type"] = new PdfName("XObject");
+        stream.Dictionary["Subtype"] = new PdfName("Form");
         return (form, matrix);
     }
 }
