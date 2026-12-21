@@ -4,6 +4,11 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
 
 ## Unreleased
 
+### Added
+
+- Annotations: `PdfDocument.FlattenAnnotations` draws every annotation that is not a link or a form field (free text,
+  stamps, ink, highlights, notes) on its page as its appearance shows it, then removes it (#35).
+
 ### Fixed
 
 - Forms: `Form.Flatten()` gives the appearance it draws on the page `/Type /XObject` and `/Subtype /Form`. An

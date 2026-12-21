@@ -102,6 +102,45 @@ public sealed partial class PdfForm
             }
         }
 
+        Draw(drawings);
+        RemoveAnnotations(pageNumbers, removed);
+        _document.Catalog.Remove("AcroForm");
+    }
+
+    /// <summary>
+    /// Draws every annotation that is neither a link nor a form field's widget as <see cref="Flatten"/> draws widgets,
+    /// then removes it from its page; see <see cref="PdfDocument.FlattenAnnotations"/>.
+    /// </summary>
+    /// <exception cref="PdfException">An object of a page cannot be read.</exception>
+    internal void FlattenAnnotations()
+    {
+        var pageNumbers = _document.PageObjectNumbers();
+        var removed = new HashSet<int>();
+        var drawings = new List<(int Page, PdfReference Form, double[] Matrix)>();
+        for (var index = 0; index < pageNumbers.Length; index++)
+        {
+            if (_document.Resolve(Page(pageNumbers[index])["Annots"]) is not PdfArray annots)
+            {
+                continue;
+            }
+
+            foreach (var annot in annots.OfType<PdfReference>())
+            {
+                if (_document.Resolve(annot) is PdfDictionary annotation
+                    && annotation["Subtype"] is not PdfName { Value: "Link" or "Widget" }
+                    && removed.Add(annot.Number) && Appearance(annot) is { } drawing)
+                {
+                    drawings.Add((index, drawing.Form, drawing.Matrix));
+                }
+            }
+        }
+
+        Draw(drawings);
+        RemoveAnnotations(pageNumbers, removed);
+    }
+
+    private void Draw(List<(int Page, PdfReference Form, double[] Matrix)> drawings)
+    {
         foreach (var page in drawings.GroupBy(drawing => drawing.Page))
         {
             using var canvas = _document.DrawOnPage(page.Key);
@@ -110,9 +149,6 @@ public sealed partial class PdfForm
                 canvas.DrawForm(form, m[0], m[1], m[2], m[3], m[4], m[5]);
             }
         }
-
-        RemoveAnnotations(pageNumbers, removed);
-        _document.Catalog.Remove("AcroForm");
     }
 
     /// <summary>
