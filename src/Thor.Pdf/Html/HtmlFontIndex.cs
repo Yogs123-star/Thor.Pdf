@@ -14,17 +14,18 @@ internal sealed record HtmlSystemFace(string Path, int Weight, string Style, int
 /// <summary>
 /// The TrueType and OpenType files and collections of font directories, by family name (typographic and legacy, every language) and by
 /// full and PostScript name for <c>local()</c>. Only the table directory and the <c>name</c>, <c>OS/2</c> and
-/// <c>head</c> tables of each file are read, once, when a name is first looked for; the result is shared by later
-/// conversions over the same directories until one of their folders changes.
+/// <c>head</c> tables of each file are read, once, when a name is first looked for, and their <c>cmap</c> tables when
+/// a character is first looked for; the result is shared by later conversions over the same directories until one of
+/// their folders changes.
 /// </summary>
 internal sealed class HtmlFontIndex(IReadOnlyList<string> directories)
 {
     private const int MaxFiles = 20_000;
     private const int MaxTables = 256;
     private const int MaxNameTable = 1 << 20;
+    private const int MaxCmapTable = 1 << 22;
 
-    private Dictionary<string, List<HtmlSystemFace>>? _families;
-    private Dictionary<string, HtmlSystemFace>? _names;
+    private Index? _index;
 
     /// <summary>Whether there are directories to look in.</summary>
     public bool IsEmpty => directories.Count == 0;
@@ -33,25 +34,46 @@ internal sealed class HtmlFontIndex(IReadOnlyList<string> directories)
     public IReadOnlyList<HtmlSystemFace> Family(string family)
     {
         Build();
-        return _families!.TryGetValue(family, out var faces) ? faces : [];
+        return _index!.Families.TryGetValue(family, out var faces) ? faces : [];
     }
 
     /// <summary>The face whose full or PostScript name is <paramref name="name"/>, compared without case.</summary>
     public HtmlSystemFace? Local(string name)
     {
         Build();
-        return _names!.GetValueOrDefault(name);
+        return _index!.Names.GetValueOrDefault(name);
+    }
+
+    /// <summary>
+    /// The families with a face whose <c>cmap</c> maps <paramref name="codePoint"/>, in the order of the faces' paths so
+    /// that every machine with the same fonts finds the same.
+    /// </summary>
+    public IEnumerable<string> FamiliesShowing(int codePoint)
+    {
+        Build();
+        var coverage = _index!.Coverage ??= Cover(_index.Families); // Two threads may both read it: the same result.
+        return coverage.Where(item => Contains(item.Ranges, codePoint)).Select(item => item.Family).Distinct(StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The faces of an index by family and by name, and the characters each draws once they are looked for.</summary>
+    private sealed class Index(Dictionary<string, List<HtmlSystemFace>> families, Dictionary<string, HtmlSystemFace> names)
+    {
+        public Dictionary<string, List<HtmlSystemFace>> Families { get; } = families;
+
+        public Dictionary<string, HtmlSystemFace> Names { get; } = names;
+
+        public (string Family, int[] Ranges)[]? Coverage { get; set; }
     }
 
     /// <summary>The indexes already built, by directory list, kept while no directory below them changes.</summary>
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (long Stamp, Dictionary<string, List<HtmlSystemFace>> Families, Dictionary<string, HtmlSystemFace> Names)> Built = new();
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (long Stamp, Index Index)> Built = new();
 
     // Linked files and folders are followed (Linux font folders hold links); the depth and the file count bound loops.
     private static readonly EnumerationOptions Walk = new() { RecurseSubdirectories = true, IgnoreInaccessible = true, MaxRecursionDepth = 8, AttributesToSkip = FileAttributes.None };
 
     private void Build()
     {
-        if (_families is not null)
+        if (_index is not null)
         {
             return;
         }
@@ -60,7 +82,7 @@ internal sealed class HtmlFontIndex(IReadOnlyList<string> directories)
         var stamp = Stamp();
         if (stamp is { } known && Built.TryGetValue(key, out var built) && built.Stamp == known)
         {
-            (_families, _names) = (built.Families, built.Names);
+            _index = built.Index;
             return;
         }
 
@@ -73,7 +95,7 @@ internal sealed class HtmlFontIndex(IReadOnlyList<string> directories)
                 Built.Clear();
             }
 
-            Built[key] = (fresh, _families!, _names!);
+            Built[key] = (fresh, _index!);
         }
     }
 
@@ -132,7 +154,7 @@ internal sealed class HtmlFontIndex(IReadOnlyList<string> directories)
             // A folder that goes away while it is read: the fonts found so far are kept.
         }
 
-        (_families, _names) = (families, names);
+        _index = new(families, names);
     }
 
     private static void Add(string path, Dictionary<string, List<HtmlSystemFace>> families, Dictionary<string, HtmlSystemFace> names)
@@ -169,22 +191,7 @@ internal sealed class HtmlFontIndex(IReadOnlyList<string> directories)
         }
 
         var tables = Read(file, start + 12, 16 * count);
-        byte[] Table(string tag, int max)
-        {
-            for (var i = 0; i < count; i++)
-            {
-                var entry = tables.AsSpan(16 * i);
-                if (entry[..4].SequenceEqual(Encoding.ASCII.GetBytes(tag)))
-                {
-                    var (offset, length) = (BinaryPrimitives.ReadUInt32BigEndian(entry[8..]), BinaryPrimitives.ReadUInt32BigEndian(entry[12..]));
-                    return length <= max ? Read(file, offset, (int)length) : [];
-                }
-            }
-
-            return [];
-        }
-
-        var (name, os2, head) = (Table("name", MaxNameTable), Table("OS/2", 4096), Table("head", 4096));
+        var (name, os2, head) = (Table(file, tables, "name", MaxNameTable), Table(file, tables, "OS/2", 4096), Table(file, tables, "head", 4096));
         var weight = os2.Length >= 6 ? BinaryPrimitives.ReadUInt16BigEndian(os2.AsSpan(4)) : 400;
         weight = weight is >= 1 and <= 9 ? weight * 100 : Math.Clamp((int)weight, 1, 1000); // Some fonts write 1 to 9.
         var selection = os2.Length >= 64 ? BinaryPrimitives.ReadUInt16BigEndian(os2.AsSpan(62)) : 0;
@@ -207,6 +214,77 @@ internal sealed class HtmlFontIndex(IReadOnlyList<string> directories)
                 names.TryAdd(text, face);
             }
         }
+    }
+
+    /// <summary>The table <paramref name="tag"/> of a font whose table directory entries are <paramref name="tables"/>; empty when it is missing or longer than <paramref name="max"/>.</summary>
+    private static byte[] Table(FileStream file, byte[] tables, string tag, int max)
+    {
+        for (var i = 0; i + 16 <= tables.Length; i += 16)
+        {
+            var entry = tables.AsSpan(i);
+            if (entry[..4].SequenceEqual(Encoding.ASCII.GetBytes(tag)))
+            {
+                var (offset, length) = (BinaryPrimitives.ReadUInt32BigEndian(entry[8..]), BinaryPrimitives.ReadUInt32BigEndian(entry[12..]));
+                return length <= max ? Read(file, offset, (int)length) : [];
+            }
+        }
+
+        return [];
+    }
+
+    /// <summary>The characters each face of <paramref name="families"/> draws, faces in the order of their paths; faces that draw none are left out.</summary>
+    private static (string Family, int[] Ranges)[] Cover(Dictionary<string, List<HtmlSystemFace>> families) =>
+        [.. families.SelectMany(pair => pair.Value.Select(face => (Family: pair.Key, Face: face)))
+            .DistinctBy(item => (item.Face.Path, item.Face.Index))
+            .OrderBy(item => item.Face.Path, StringComparer.Ordinal).ThenBy(item => item.Face.Index)
+            .Select(item => (item.Family, Ranges: Ranges(item.Face)))
+            .Where(item => item.Ranges.Length > 0)];
+
+    /// <summary>The code points the <c>cmap</c> of <paramref name="face"/> maps, as <see cref="Fonts.TrueTypeCmap.ReadRanges"/> gives them; none when it cannot be read.</summary>
+    private static int[] Ranges(HtmlSystemFace face)
+    {
+        try
+        {
+            using var file = File.OpenRead(face.Path);
+            var header = Read(file, 0, (int)Math.Min(file.Length, 12 + (4 * FontCollection.MaxFonts)));
+            var offsets = FontCollection.IsCollection(header) ? FontCollection.Offsets(header) : [0];
+            if (face.Index >= offsets.Length || offsets[face.Index] > file.Length - 12)
+            {
+                return [];
+            }
+
+            var start = offsets[face.Index];
+            var count = BinaryPrimitives.ReadUInt16BigEndian(Read(file, start + 4, 2));
+            return count > MaxTables ? [] : Fonts.TrueTypeCmap.ReadRanges(Table(file, Read(file, start + 12, 16 * count), "cmap", MaxCmapTable));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return []; // A file changed or gone since it was indexed draws nothing.
+        }
+    }
+
+    /// <summary>Whether the ascending ranges <paramref name="ranges"/>, first and last laid end to end, hold <paramref name="codePoint"/>.</summary>
+    private static bool Contains(int[] ranges, int codePoint)
+    {
+        var (low, high) = (0, (ranges.Length / 2) - 1);
+        while (low <= high)
+        {
+            var middle = (low + high) / 2;
+            if (codePoint < ranges[2 * middle])
+            {
+                high = middle - 1;
+            }
+            else if (codePoint > ranges[(2 * middle) + 1])
+            {
+                low = middle + 1;
+            }
+            else
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>The family (1, 16, 21), full (4) and PostScript (6) names of a <c>name</c> table, of the Windows and Macintosh platforms.</summary>

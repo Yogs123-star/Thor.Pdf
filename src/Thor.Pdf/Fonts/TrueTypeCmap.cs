@@ -57,6 +57,39 @@ internal static class TrueTypeCmap
         return characters;
     }
 
+    /// <summary>
+    /// The code points the best Unicode subtable of the <c>cmap</c> table <paramref name="cmap"/> maps to a glyph other
+    /// than 0, as ascending ranges: first and last of each laid end to end. Empty without such a subtable; a code point
+    /// out of order (a hostile font) is left out.
+    /// </summary>
+    public static int[] ReadRanges(ReadOnlySpan<byte> cmap)
+    {
+        var ranges = new List<int>();
+        var subtable = UnicodeSubtable(cmap);
+        if (!subtable.IsEmpty)
+        {
+            Read(subtable, 0x10000, (c, g) =>
+            {
+                if (g == 0 || (ranges.Count > 0 && c <= ranges[^1]))
+                {
+                    return;
+                }
+
+                if (ranges.Count > 0 && ranges[^1] == c - 1)
+                {
+                    ranges[^1] = c;
+                }
+                else
+                {
+                    ranges.Add(c);
+                    ranges.Add(c);
+                }
+            });
+        }
+
+        return [.. ranges];
+    }
+
     private static void Read(ReadOnlySpan<byte> subtable, int glyphCount, Action<int, int> map)
     {
         var budget = MaxCodePoints;

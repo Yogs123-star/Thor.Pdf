@@ -20,7 +20,9 @@ public sealed class HtmlConversionOptions
     /// Directories of TrueType and OpenType fonts and font collections (<c>.ttf</c>, <c>.otf</c>, <c>.ttc</c>), searched with their subdirectories: a <c>font-family</c> or
     /// <c>local()</c> name not given by an <c>@font-face</c> rule is looked for there, and the standard fonts are
     /// replaced by fonts found there (Arial, Liberation Sans or DejaVu Sans for Helvetica, Times New Roman for Times,
-    /// Courier New for Courier, and the like), which are embedded. Null or empty: none, the standard fonts are drawn.
+    /// Courier New for Courier, and the like), which are embedded. A character no font of the <c>font-family</c> list
+    /// shows is taken from another font there that shows it (an emoji from an emoji font) before it is drawn as a
+    /// question mark. Null or empty: none, the standard fonts are drawn.
     /// <see cref="SystemFontDirectories"/> are those of the system. A family without a bold or italic face is drawn bold
     /// or slanted, as browsers do.
     /// </summary>
@@ -79,7 +81,7 @@ public sealed class HtmlConversionOptions
 /// Blocks, text, lists, tables and images (JPEG, PNG and SVG drawings) are laid out; links become link annotations and headings the
 /// document outline. Text is drawn in the fonts of <c>@font-face</c> rules, else in those of the font directories of
 /// <see cref="HtmlConversionOptions.FontDirectories"/>, else in the 14 standard fonts, a character none can show being
-/// a question mark.
+/// taken from another font of the font directories, else a question mark.
 /// </remarks>
 public static class HtmlConverter
 {
