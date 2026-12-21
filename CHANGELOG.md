@@ -9,6 +9,12 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
 - Annotations: `PdfDocument.FlattenAnnotations` draws every annotation that is not a link or a form field (free text,
   stamps, ink, highlights, notes) on its page as its appearance shows it, then removes it (#35).
 
+### Fixed
+
+- Forms: `Form.Flatten()` gives the appearance it draws on the page `/Type /XObject` and `/Subtype /Form`. An
+  appearance stream without them was drawn as is, and readers that check `/Subtype` skipped it: the value was gone.
+  Text extraction also reads a page form whose `/Subtype` is missing when it has a `/BBox`.
+
 ## 0.1.0-preview.5 (December 2026)
 
 No breaking change in the API: code written for preview.4 builds as is. Some behaviour changes, marked below.

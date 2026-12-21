@@ -67,7 +67,9 @@ internal sealed partial class TextInterpreter
             return;
         }
 
-        if (form.Dictionary.GetName("Subtype", _reader) != "Form")
+        // An untyped stream with a box is a form whose /Subtype was left out, as in some flattened appearances.
+        if (form.Dictionary.GetName("Subtype", _reader) is var subtype && subtype != "Form"
+            && (subtype is not null || !form.Dictionary.ContainsKey("BBox")))
         {
             return;
         }
