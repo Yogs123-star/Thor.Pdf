@@ -104,6 +104,7 @@ Thor.Pdf.Document.PdfDocument.DrawingDecimals.set -> void
 Thor.Pdf.Document.PdfDocument.DrawOnPage(int index) -> Thor.Pdf.Drawing.PdfCanvas!
 Thor.Pdf.Document.PdfDocument.ExtractText() -> string!
 Thor.Pdf.Document.PdfDocument.Form.get -> Thor.Pdf.Forms.PdfForm!
+Thor.Pdf.Document.PdfDocument.FlattenAnnotations() -> void
 Thor.Pdf.Document.PdfDocument.GetObject(Thor.Pdf.Model.PdfReference! reference) -> Thor.Pdf.Model.PdfObject!
 Thor.Pdf.Document.PdfDocument.GetXmpMetadata() -> byte[]?
 Thor.Pdf.Document.PdfDocument.Info.get -> Thor.Pdf.Document.PdfDocumentInfo!

@@ -219,6 +219,30 @@ public sealed class HtmlFontTests : IDisposable
     }
 
     [Fact]
+    public void ACharacterNoFontOfTheListShows_IsTakenFromAnotherFontOfTheDirectories()
+    {
+        CopyFont("test-glyf.ttf", "a.ttf");
+        CopyFont("test-cff.otf", "b.otf");
+
+        using var document = Reread(HtmlConverter.Convert("<p>a中𝐀</p>", new HtmlConversionOptions { FontDirectories = [Fonts] }));
+
+        Assert.Equal("a中𝐀", document.ExtractText().Trim());
+        Assert.Equal(["Times-Roman", "ThorTestGlyf-Regular", "ThorTestGlyf-Regular"], FontNames(document)); // The first file by path.
+    }
+
+    [Fact]
+    public void ACharacterIsTakenFromAFontOfACollection_ThatIsNotItsFirst()
+    {
+        Directory.CreateDirectory(Fonts);
+        File.WriteAllBytes(Path.Combine(Fonts, "both.ttc"), Collection(File.ReadAllBytes(Fixture("Fonts", "test-cid.otf")), File.ReadAllBytes(Fixture("Fonts", "test-cff.otf"))));
+
+        using var document = Reread(HtmlConverter.Convert("<p>Ω</p>", new HtmlConversionOptions { FontDirectories = [Fonts], Conformance = PdfConformance.PdfA2b }));
+
+        Assert.Equal("Ω", document.ExtractText().Trim());
+        Assert.Equal(["ThorTestCff-Regular"], FontNames(document));
+    }
+
+    [Fact]
     public void Collections_AreIndexedFontByFont_AndTheirFirstFontIsReadFromAUrl()
     {
         Directory.CreateDirectory(Fonts);

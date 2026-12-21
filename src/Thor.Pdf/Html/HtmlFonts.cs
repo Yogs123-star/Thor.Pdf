@@ -19,13 +19,14 @@ internal readonly record struct HtmlFont(PdfDrawingFont Font, CssFontFace? Face 
 /// The fonts an element's text is drawn in (CSS Fonts 4, 5): for each family of its <c>font-family</c> in order, the
 /// <c>@font-face</c> rules of the style and weight closest to the element's (all of them, for their unicode ranges),
 /// else the closest face of that family in the font directories, else for a generic or well-known family a standard
-/// font; a character goes to the first of them that shows it, and is a question mark when none does. With font
-/// directories, a standard font is replaced by a font of the same kind found there (Arial for Helvetica, and so on).
+/// font; a character goes to the first of them that shows it, else to a font of the font directories that shows it
+/// (as a browser takes an emoji from an emoji font), and is a question mark when none does. With font directories, a
+/// standard font is replaced by a font of the same kind found there (Arial for Helvetica, and so on).
 /// A face or font lighter or more upright than asked for is drawn bold or slanted as Chrome does (3.6, font-synthesis);
 /// when <c>embeddedOnly</c> (PDF/A), a standard font with no replacement is left out, and is drawn, which fails, only
 /// when no other font can draw the question mark.
 /// </summary>
-// shortcut: one standard font stands for every generic family, and a character no font of the chain shows is not looked for in the font directories.
+// shortcut: one standard font stands for every generic family, and a character no font of the chain shows is taken from the font directories in the order of their files, not by script or language as browsers do.
 internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources resources, HtmlFontIndex directories, bool embeddedOnly)
 {
     // A font's tables are expanded in memory: a few dozen faces are plenty for a document, and bound what it can cost.
@@ -49,6 +50,7 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
     private readonly Dictionary<CssFontFace, PdfEmbeddedFont?> _loaded = [];
     private readonly Dictionary<(string Families, int Weight, string Style), IReadOnlyList<HtmlFont>> _chains = [];
     private readonly Dictionary<(Family, int, string), HtmlFont?> _standards = [];
+    private readonly Dictionary<(int, int, string), HtmlFont?> _others = [];
     private long _fontBytes;
     private int _fontFiles; // Files that loaded: those that did not are remembered but do not count.
 
@@ -71,7 +73,7 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
             return cached;
         }
 
-        var chain = new List<HtmlFont>();
+        var chain = new FontChain(codePoint => Other(codePoint, weight, fontStyle));
         foreach (var family in families)
         {
             var generic = Generics.Contains(family, StringComparer.Ordinal);
@@ -110,8 +112,8 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
 
     /// <summary>
     /// Cuts <paramref name="text"/> into pieces each drawn in one font of <paramref name="chain"/>: a character in the
-    /// first that shows it, a space in the font before it when it can, a character none shows as a question mark in
-    /// the first font that shows one, else the fallback. Invisible format characters (soft hyphen, zero-width spaces and joiners, byte order
+    /// first that shows it, a space in the font before it when it can, else in a font of the font directories that
+    /// shows it, a character none shows as a question mark in the first font that shows one, else the fallback. Invisible format characters (soft hyphen, zero-width spaces and joiners, byte order
     /// mark) are dropped.
     /// </summary>
     public static List<(string Text, PdfDrawingFont Font, TextSynthesis Synthetic)> Split(string text, IReadOnlyList<HtmlFont> chain)
@@ -131,7 +133,7 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
             var shown = rune.ToString();
             var chosen = c == '\n' ? font ?? chain[0]
                 : font is { } current && c is ' ' or 0xA0 && current.Font.CanShow(c) ? current
-                : chain.FirstOrDefault(candidate => candidate.Shows(c)) is { Font: not null } first ? first : (HtmlFont?)null;
+                : chain.FirstOrDefault(candidate => candidate.Shows(c)) is { Font: not null } first ? first : (chain as FontChain)?.Other(c);
             if (chosen is null)
             {
                 (chosen, shown) = (mark, "?");
@@ -153,6 +155,42 @@ internal sealed class HtmlFonts(IReadOnlyList<CssFontFace> faces, HtmlResources 
         }
 
         return pieces;
+    }
+
+    /// <summary>
+    /// The face of the font directories closest to <paramref name="weight"/> and <paramref name="style"/> that shows
+    /// <paramref name="codePoint"/>, of the first family that has one; null when none does. Looked for once per character.
+    /// </summary>
+    private HtmlFont? Other(int codePoint, int weight, string style)
+    {
+        if (directories.IsEmpty)
+        {
+            return null;
+        }
+
+        if (_others.TryGetValue((codePoint, weight, style), out var cached))
+        {
+            return cached;
+        }
+
+        HtmlFont? found = null;
+        foreach (var family in directories.FamiliesShowing(codePoint))
+        {
+            if (DirectoryFace(family, weight, style) is [var face] && face.Shows(codePoint))
+            {
+                found = face;
+                break;
+            }
+        }
+
+        _others[(codePoint, weight, style)] = found;
+        return found;
+    }
+
+    /// <summary>The fonts of a chain, and the font directories' other fonts for the characters none of them shows.</summary>
+    private sealed class FontChain(Func<int, HtmlFont?> other) : List<HtmlFont>
+    {
+        public HtmlFont? Other(int codePoint) => other(codePoint);
     }
 
     /// <summary>

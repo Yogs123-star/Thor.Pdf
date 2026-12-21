@@ -6,6 +6,12 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
 
 ### Added
 
+- Annotations: `PdfDocument.FlattenAnnotations` draws every annotation that is not a link or a form field (free text,
+  stamps, ink, highlights, notes) on its page as its appearance shows it, then removes it (#35).
+- HTML: a character no font of the `font-family` list shows (an emoji, another script) is taken from another font of
+  `FontDirectories` that shows it, as browsers do, before it is drawn as a question mark: `<p>Merci 😊</p>` with
+  `SystemFontDirectories` embeds Segoe UI Emoji on Windows. The fonts' `cmap` tables are read once, the first time a
+  character is missing, and kept with the font index. (#31)
 - Images: `PdfImage.FromBytes` and `FromFile` read TIFF, BMP and GIF, with no dependency and AOT-safe (#32). TIFF:
   the first image, in strips or tiles, bilevel, grey (1 to 16 bits), palette, RGB or CMYK, uncompressed or compressed
   with PackBits, LZW, Deflate or CCITT (modified Huffman, Group 3 1D and 2D, Group 4), with the horizontal predictor,
