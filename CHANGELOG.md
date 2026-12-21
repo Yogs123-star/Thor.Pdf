@@ -2,6 +2,13 @@
 
 All notable changes to Thor.Pdf. The API can still change between preview versions; breaking changes are marked.
 
+## Unreleased
+
+### Added
+
+- Annotations: `PdfDocument.FlattenAnnotations` draws every annotation that is not a link or a form field (free text,
+  stamps, ink, highlights, notes) on its page as its appearance shows it, then removes it (#35).
+
 ## 0.1.0-preview.5 (December 2026)
 
 No breaking change in the API: code written for preview.4 builds as is. Some behaviour changes, marked below.
