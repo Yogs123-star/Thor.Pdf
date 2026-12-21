@@ -184,6 +184,63 @@ public sealed class AnnotationTests
         Assert.Equal(new PdfRectangle(250, 600, 350, 700), Round(images[1].Bounds));
     }
 
+    [Fact]
+    public void FlatteningAnnotations_DrawsThemOnTheirPage_AndKeepsLinksAndFields()
+    {
+        using var built = ThreePages();
+        built.AddLink(0, new PdfRectangle(72, 700, 200, 725), "https://example.org/aide");
+        built.AddInk(0, [[new PdfPoint(100, 100), new PdfPoint(200, 150)]], note: "Signé");
+        built.AddHighlight(1, [new PdfQuad(new PdfPoint(72, 760), new PdfPoint(200, 760), new PdfPoint(200, 775), new PdfPoint(72, 775))], note: "À revoir");
+        built.Form.AddTextField(0, "nom", new PdfRectangle(300, 600, 450, 620), "Durand");
+        using var document = Reread(built);
+
+        // A free text whose appearance, typed by no /Subtype, is turned a quarter by its /Matrix.
+        var appearance = new PdfStream();
+        appearance.SetData("BT /F1 12 Tf 2 2 Td (Bonjour) Tj ET"u8, compress: false);
+        appearance.Dictionary["BBox"] = new PdfArray([new PdfNumber(0), new PdfNumber(0), new PdfNumber(80), new PdfNumber(20)]);
+        appearance.Dictionary["Matrix"] = new PdfArray([new PdfNumber(0), new PdfNumber(1), new PdfNumber(-1), new PdfNumber(0), new PdfNumber(0), new PdfNumber(0)]);
+        var font = new PdfDictionary { ["Type"] = new PdfName("Font"), ["Subtype"] = new PdfName("Type1"), ["BaseFont"] = new PdfName("Helvetica") };
+        appearance.Dictionary["Resources"] = new PdfDictionary { ["Font"] = new PdfDictionary { ["F1"] = font } };
+        var form = document.AddObject(appearance);
+        var freeText = new PdfDictionary
+        {
+            ["Type"] = new PdfName("Annot"),
+            ["Subtype"] = new PdfName("FreeText"),
+            ["Rect"] = new PdfArray([new PdfNumber(400), new PdfNumber(300), new PdfNumber(420), new PdfNumber(380)]),
+            ["DA"] = new PdfString("/Helv 12 Tf 0 g"),
+            ["AP"] = new PdfDictionary { ["N"] = form },
+        };
+        var page = Page(document, 0);
+        page["Annots"] = new PdfArray([.. (PdfArray)document.Resolve(page["Annots"]), document.AddObject(freeText)]);
+
+        document.FlattenAnnotations();
+        Assert.Equal(new PdfName("Form"), appearance.Dictionary["Subtype"]);
+        Assert.Equal(new PdfName("XObject"), appearance.Dictionary["Type"]);
+
+        using var reread = Reread(document);
+        string[] Subtypes(int index) => reread.Resolve(Page(reread, index)["Annots"]) is PdfArray annots
+            ? [.. annots.Select(a => ((PdfName)((PdfDictionary)reread.Resolve(a))["Subtype"]!).Value).Order()]
+            : [];
+        Assert.Equal(["Link", "Widget"], Subtypes(0));
+        Assert.Empty(Subtypes(1));
+        Assert.Equal("Durand", Assert.Single(reread.Form.Fields).Value);
+        Assert.Contains("Bonjour", reread.Pages[0].ExtractText(), StringComparison.Ordinal);
+
+        // The turned box spans x -20..0, y 0..80: moved, unscaled, onto the 20 x 80 rectangle.
+        Assert.Contains("1 0 0 1 420 300 cm", Content(reread, 0), StringComparison.Ordinal);
+        Assert.Contains(" Do", Content(reread, 1), StringComparison.Ordinal);
+    }
+
+    private static string Content(PdfDocument document, int index) => document.Resolve(Page(document, index)["Contents"]) switch
+    {
+        PdfArray parts => string.Concat(parts.Select(part => System.Text.Encoding.ASCII.GetString(((PdfStream)document.Resolve(part)).GetData()))),
+        PdfStream stream => System.Text.Encoding.ASCII.GetString(stream.GetData()),
+        _ => string.Empty,
+    };
+
+    private static PdfDictionary Page(PdfDocument document, int index) =>
+        (PdfDictionary)document.Resolve(((PdfArray)document.Resolve(((PdfDictionary)document.Resolve(document.Catalog["Pages"]))["Kids"]))[index]);
+
     private static PdfRectangle Round(PdfRectangle r) => new(Math.Round(r.Left, 3), Math.Round(r.Bottom, 3), Math.Round(r.Right, 3), Math.Round(r.Top, 3));
 
     [Fact]

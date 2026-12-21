@@ -6,6 +6,8 @@ All notable changes to Thor.Pdf. The API can still change between preview versio
 
 ### Added
 
+- Annotations: `PdfDocument.FlattenAnnotations` draws every annotation that is not a link or a form field (free text,
+  stamps, ink, highlights, notes) on its page as its appearance shows it, then removes it (#35).
 - HTML: a character no font of the `font-family` list shows (an emoji, another script) is taken from another font of
   `FontDirectories` that shows it, as browsers do, before it is drawn as a question mark: `<p>Merci 😊</p>` with
   `SystemFontDirectories` embeds Segoe UI Emoji on Windows. The fonts' `cmap` tables are read once, the first time a

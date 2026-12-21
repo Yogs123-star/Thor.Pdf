@@ -692,6 +692,21 @@ public sealed partial class PdfDocument : IDisposable
         }
     }
 
+    /// <summary>
+    /// Draws every annotation that is not a link or a form field (free text, stamps, ink, highlights, notes...) on its
+    /// page as its normal appearance (<c>/AP /N</c>) shows it, placed in its rectangle, then removes it: what it showed
+    /// becomes page content that can no longer be changed. An annotation that is hidden, or has no appearance (a pop-up
+    /// window), is removed without being drawn. Links are kept; form fields are left to <see cref="Forms.PdfForm.Flatten"/>.
+    /// The drawing goes on the pages as <see cref="DrawOnPage"/> adds it.
+    /// </summary>
+    /// <exception cref="PdfException">An object of a page cannot be read.</exception>
+    /// <exception cref="ObjectDisposedException">The document was disposed.</exception>
+    public void FlattenAnnotations()
+    {
+        ThrowIfDisposed();
+        new Forms.PdfForm(this).FlattenAnnotations();
+    }
+
     /// <summary>The object numbers of the pages, in order, edits included.</summary>
     internal int[] PageObjectNumbers()
     {
