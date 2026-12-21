@@ -2,7 +2,9 @@
 
 All notable changes to Thor.Pdf. The API can still change between preview versions; breaking changes are marked.
 
-## Unreleased
+## 0.1.0-preview.6 (December 2026)
+
+No breaking change in the API: code written for preview.5 builds as is.
 
 ### Added
 
